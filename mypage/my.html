@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Belluna Pet - MY 대시보드</title>
+    <title>펫짱 (PetJjang) - MY 대시보드</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Supabase JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
+
     <!-- Daum(Kakao) 우편번호 서비스 공식 스크립트 -->
     <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 
@@ -20,127 +20,150 @@
 </head>
 <body class="bg-slate-50 text-slate-800 pb-20">
 
-    <!-- 통합 공통 헤더가 삽입될 위치 -->
-    <div id="common-header"></div>
+    <!-- 펫짱 네이비 헤더 -->
+    <header class="bg-[#001952] text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-1.5">
+                    <span class="text-2xl font-black tracking-tight text-white">petjjang</span>
+                    <span class="text-[11px] font-extrabold text-amber-300 border border-amber-300/60 px-1.5 py-0.5 rounded-md">펫짱</span>
+                </a>
+                <span class="hidden sm:inline-block text-xs text-blue-200 font-semibold">· 마이페이지</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+                    홈으로
+                </a>
+                <a href="../shopping/shopping.html" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#001952] text-xs font-black transition">
+                    쇼핑하기
+                </a>
+                <button type="button" onclick="handleMyLogout()" class="px-3 py-1.5 rounded-lg border border-white/30 hover:bg-white/10 text-xs font-bold transition">
+                    로그아웃
+                </button>
+            </div>
+        </div>
+    </header>
 
     <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
         <!-- MY 대시보드 메인 -->
-        <section class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
             <!-- 상단 요약 카드 -->
-            <div class="bg-slate-900 text-white p-6 border-b border-slate-800">
-                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+            <div class="bg-[#001952] text-white p-6 sm:p-7">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
                     <!-- 사용자 이름 표기 및 회원정보 확인 버튼 -->
-                    <div class="flex items-center space-x-3">
-                        <h1 class="text-xl font-bold flex items-center">
-                            <i class="fa-solid fa-circle-user mr-2 text-amber-400"></i>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="text-xl sm:text-2xl font-black flex items-center">
+                            <i class="fa-solid fa-circle-user mr-2 text-amber-300"></i>
                             <span id="user-name">불러오는 중...</span> 님
                         </h1>
-                        <button onclick="openInfoModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-lg transition flex items-center">
-                            <i class="fa-solid fa-user-gear mr-1"></i> 회원정보 확인
+                        <button type="button" onclick="openInfoModal()" class="text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1.5 rounded-xl font-bold transition flex items-center">
+                            <i class="fa-solid fa-user-gear mr-1.5 text-amber-300"></i> 회원정보 확인
                         </button>
                     </div>
 
-                    <span id="user-grade" class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-full">
-                        애견연맹 하나카드 회원
+                    <span id="user-grade" class="text-xs font-extrabold bg-amber-400 text-[#001952] px-3 py-1 rounded-full">
+                        한국애견연맹 제휴 멤버십
                     </span>
                 </div>
 
                 <!-- 포인트 보유 현황 및 사용 안내 카드 -->
-                <div class="bg-slate-800/80 rounded-xl p-5 border border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div>
-                        <p class="text-xs text-slate-400 font-medium mb-1">사용 가능한 나의 포인트</p>
-                        <div id="total-saved" class="text-3xl font-black text-amber-400 mb-2">0 P</div>
-                        <div class="grid grid-cols-3 gap-2 text-center text-xs text-slate-300 pt-1">
+                <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-5 border border-white/15 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="w-full md:w-auto">
+                        <p class="text-xs text-blue-100 font-semibold mb-1">사용 가능한 나의 절약 포인트</p>
+                        <div id="total-saved" class="text-3xl font-black text-amber-300 mb-3">0 P</div>
+                        <div class="grid grid-cols-3 gap-3 text-center text-xs text-blue-100 pt-2 border-t border-white/15">
                             <div>
-                                <span class="block text-slate-400 text-[10px]">회원가 적립</span>
-                                <span id="member-saved" class="font-bold text-xs text-slate-200">0P</span>
+                                <span class="block text-blue-200 text-[11px]">회원가 적립</span>
+                                <span id="member-saved" class="font-extrabold text-xs text-white">0P</span>
                             </div>
-                            <div class="border-x border-slate-700/80">
-                                <span class="block text-slate-400 text-[10px]">공동구매 적립</span>
-                                <span id="group-saved" class="font-bold text-xs text-slate-200">0P</span>
+                            <div class="border-x border-white/15">
+                                <span class="block text-blue-200 text-[11px]">공동구매 적립</span>
+                                <span id="group-saved" class="font-extrabold text-xs text-white">0P</span>
                             </div>
                             <div>
-                                <span class="block text-slate-400 text-[10px]">하나카드 혜택</span>
-                                <span id="card-saved" class="font-bold text-xs text-amber-400">0P</span>
+                                <span class="block text-blue-200 text-[11px]">제휴카드 혜택</span>
+                                <span id="card-saved" class="font-extrabold text-xs text-amber-300">0P</span>
                             </div>
                         </div>
                     </div>
+
                     <!-- 포인트로 보험/상조 가입하러 가기 버튼 -->
-                    <button onclick="openInsuranceModal()" class="w-full md:w-auto bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-xs transition shadow-md flex items-center justify-center gap-2 shrink-0">
-                        <i class="fa-solid fa-shield-heart text-sm"></i> 포인트로 보험·상조 가입하기
+                    <button type="button" onclick="openInsuranceModal()" class="w-full md:w-auto bg-amber-400 hover:bg-amber-300 text-[#001952] font-black px-5 py-3.5 rounded-xl text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-shield-heart text-base"></i> 포인트로 보험·상조 가입하기
                     </button>
                 </div>
             </div>
 
             <!-- MY 퀵메뉴 6종 -->
-            <div class="p-6 grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
-                <a href="/orders.html" class="p-4 rounded-xl bg-slate-50 hover:bg-amber-500/10 transition border border-slate-100 flex flex-col items-center">
-                    <i class="fa-solid fa-box-open text-slate-900 text-2xl mb-2"></i>
-                    <span class="text-xs font-bold text-slate-700">내 주문</span>
+            <div class="p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 text-center">
+                <a href="../shopping/shopping.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-box-open text-[#001952] text-2xl mb-2"></i>
+                    <span class="text-xs font-extrabold text-slate-800">내 주문</span>
                 </a>
-                <a href="/coupons.html" class="p-4 rounded-xl bg-slate-50 hover:bg-amber-500/10 transition border border-slate-100 flex flex-col items-center">
-                    <i class="fa-solid fa-ticket text-slate-900 text-2xl mb-2"></i>
-                    <span class="text-xs font-bold text-slate-700">내 쿠폰</span>
+                <a href="membership.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-ticket text-[#001952] text-2xl mb-2"></i>
+                    <span class="text-xs font-extrabold text-slate-800">내 쿠폰</span>
                 </a>
-                <a href="/mileage.html" class="p-4 rounded-xl bg-slate-50 hover:bg-amber-500/10 transition border border-slate-100 flex flex-col items-center">
-                    <i class="fa-solid fa-coins text-slate-900 text-2xl mb-2"></i>
-                    <span class="text-xs font-bold text-slate-700">내 마일리지</span>
+                <a href="membership.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-coins text-[#001952] text-2xl mb-2"></i>
+                    <span class="text-xs font-extrabold text-slate-800">내 마일리지</span>
                 </a>
-                <a href="/savings.html" class="p-4 rounded-xl bg-slate-50 hover:bg-amber-500/10 transition border border-slate-100 flex flex-col items-center">
-                    <i class="fa-solid fa-piggy-bank text-slate-900 text-2xl mb-2"></i>
-                    <span class="text-xs font-bold text-slate-700">내 절약금액</span>
+                <a href="membership.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-piggy-bank text-[#001952] text-2xl mb-2"></i>
+                    <span class="text-xs font-extrabold text-slate-800">내 절약금액</span>
                 </a>
-                <a href="/group-buy.html" class="p-4 rounded-xl bg-slate-50 hover:bg-amber-500/10 transition border border-slate-100 flex flex-col items-center">
-                    <i class="fa-solid fa-users text-slate-900 text-2xl mb-2"></i>
-                    <span class="text-xs font-bold text-slate-700">내 공동구매</span>
+                <a href="index.html#today-hotdeal" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-users text-[#001952] text-2xl mb-2"></i>
+                    <span class="text-xs font-extrabold text-slate-800">내 공동구매</span>
                 </a>
-                <a href="/delivery.html" class="p-4 rounded-xl bg-slate-50 hover:bg-amber-500/10 transition border border-slate-100 flex flex-col items-center">
-                    <i class="fa-solid fa-truck-fast text-slate-900 text-2xl mb-2"></i>
-                    <span class="text-xs font-bold text-slate-700">내 배송조회</span>
+                <a href="../shopping/shopping.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-truck-fast text-[#001952] text-2xl mb-2"></i>
+                    <span class="text-xs font-extrabold text-slate-800">내 배송조회</span>
                 </a>
             </div>
         </section>
     </main>
 
-    <!-- [신규] 포인트로 보험 및 상조 가입 모달 팝업 -->
-    <div id="insuranceModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl text-slate-100 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-4">
-                <h3 class="text-lg font-bold text-amber-400 flex items-center gap-2">
-                    <i class="fa-solid fa-shield-heart"></i> 포인트 보험·상조 간편 가입
+    <!-- 포인트로 보험 및 상조 가입 모달 팝업 -->
+    <div id="insuranceModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
+                <h3 class="text-lg font-black text-[#001952] flex items-center gap-2">
+                    <i class="fa-solid fa-shield-heart text-orange-500"></i> 포인트 보험·상조 간편 가입
                 </h3>
-                <button onclick="closeInsuranceModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeInsuranceModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <div class="space-y-4 text-xs">
-                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
-                    <span class="text-slate-400">보유 포인트 잔액</span>
-                    <span id="modal-user-points" class="text-base font-extrabold text-amber-400">0 P</span>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex justify-between items-center">
+                    <span class="text-slate-600 font-bold">보유 포인트 잔액</span>
+                    <span id="modal-user-points" class="text-base font-black text-[#001952]">0 P</span>
                 </div>
 
-                <p class="text-slate-300 font-medium">가입을 원하시는 제휴 상품을 선택해 주세요. 보유하신 포인트로 가입비 및 첫 달 납입금을 결제할 수 있습니다.</p>
+                <p class="text-slate-600 font-medium">가입을 원하시는 제휴 상품을 선택해 주세요. 보유하신 포인트로 가입비 및 첫 달 납입금을 결제할 수 있습니다.</p>
 
                 <div class="space-y-3">
                     <!-- 상품 1: 삼성화재 펫보험 -->
-                    <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-400/50 transition space-y-2">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orange-400 transition space-y-2">
                         <div class="flex justify-between items-center">
-                            <span class="font-bold text-sm text-slate-100">삼성화재 다이렉트 펫보험</span>
-                            <span class="text-amber-400 font-bold">월 30,000 P</span>
+                            <span class="font-extrabold text-sm text-[#001952]">삼성화재 다이렉트 펫보험</span>
+                            <span class="text-orange-600 font-black">월 30,000 P</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">반려견 수술비, 통원비 및 피부병까지 든든하게 보장하는 제휴 안심 플랜입니다.</p>
-                        <button onclick="applyInsurance('삼성화재 다이렉트 펫보험', 30000)" class="w-full mt-2 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-lg transition">
+                        <p class="text-[11px] text-slate-500">반려견 수술비, 통원비 및 피부병까지 든든하게 보장하는 제휴 안심 플랜입니다.</p>
+                        <button type="button" onclick="applyInsurance('삼성화재 다이렉트 펫보험', 30000)" class="w-full mt-2 py-2.5 bg-[#001952] hover:bg-blue-900 text-white font-extrabold rounded-xl transition">
                             포인트로 펫보험 가입하기
                         </button>
                     </div>
 
                     <!-- 상품 2: 반려동물 전용 상조 서비스 -->
-                    <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-400/50 transition space-y-2">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orange-400 transition space-y-2">
                         <div class="flex justify-between items-center">
-                            <span class="font-bold text-sm text-slate-100">벨루나 펫 전용 상조 서비스</span>
-                            <span class="text-amber-400 font-bold">월 20,000 P</span>
+                            <span class="font-extrabold text-sm text-[#001952]">펫짱 반려동물 전용 상조 서비스</span>
+                            <span class="text-orange-600 font-black">월 20,000 P</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">아이와의 아름다운 이별을 준비하는 프리미엄 장례 및 추모 서비스입니다.</p>
-                        <button onclick="applyInsurance('벨루나 펫 전용 상조 서비스', 20000)" class="w-full mt-2 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold rounded-lg transition">
+                        <p class="text-[11px] text-slate-500">아이와의 아름다운 이별을 준비하는 프리미엄 장례 및 추모 서비스입니다.</p>
+                        <button type="button" onclick="applyInsurance('펫짱 반려동물 전용 상조 서비스', 20000)" class="w-full mt-2 py-2.5 bg-amber-400 hover:bg-amber-300 text-[#001952] font-black rounded-xl transition">
                             포인트로 상조 가입하기
                         </button>
                     </div>
@@ -150,34 +173,34 @@
     </div>
 
     <!-- 회원정보 확인 및 수정 모달 팝업 -->
-    <div id="infoModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl text-slate-100 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-4">
-                <h3 id="modalTitle" class="text-lg font-bold text-amber-400">회원정보 확인</h3>
-                <button onclick="closeInfoModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="infoModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
+                <h3 id="modalTitle" class="text-lg font-black text-[#001952]">회원정보 확인</h3>
+                <button type="button" onclick="closeInfoModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <!-- 1. 정보 확인 뷰 (Read-only) -->
             <div id="infoViewMode" class="space-y-4 text-sm">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">아이디</label>
-                    <div id="view-username" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-slate-200">-</div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">아이디</label>
+                    <div id="view-username" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">이름</label>
-                    <div id="view-name" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-slate-200">-</div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">이름</label>
+                    <div id="view-name" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">전화번호</label>
-                    <div id="view-phone" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-slate-200">-</div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">전화번호</label>
+                    <div id="view-phone" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">주소</label>
-                    <div id="view-address" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-slate-200 min-h-[42px]">-</div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">주소</label>
+                    <div id="view-address" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium min-h-[42px]">-</div>
                 </div>
 
-                <div class="pt-4">
-                    <button type="button" onclick="switchToEditMode()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 py-3 rounded-lg text-xs font-bold transition shadow-md">
+                <div class="pt-3">
+                    <button type="button" onclick="switchToEditMode()" class="w-full bg-[#001952] hover:bg-blue-900 text-white py-3 rounded-xl text-xs sm:text-sm font-extrabold transition shadow-xs">
                         회원정보 수정하기
                     </button>
                 </div>
@@ -186,60 +209,94 @@
             <!-- 2. 정보 수정 뷰 (Editable Form) -->
             <form id="infoEditMode" onsubmit="handleUpdateProfile(event)" class="space-y-3 hidden">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">아이디 (수정 불가)</label>
-                    <input type="text" id="edit-username" disabled class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-500 cursor-not-allowed">
+                    <label class="block text-xs font-bold text-slate-500 mb-1">아이디 (수정 불가)</label>
+                    <input type="text" id="edit-username" disabled class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-500 cursor-not-allowed">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">이름</label>
-                    <input type="text" id="edit-name" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">이름</label>
+                    <input type="text" id="edit-name" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#001952]">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">전화번호</label>
-                    <input type="tel" id="edit-phone" required maxlength="13" oninput="formatPhoneNumber(this)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">전화번호</label>
+                    <input type="tel" id="edit-phone" required maxlength="13" oninput="formatPhoneNumber(this)" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#001952]">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">주소</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">주소</label>
                     <div class="flex gap-2 mb-1.5">
-                        <input type="text" id="edit-postcode" readonly placeholder="우편번호" class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-300">
-                        <button type="button" onclick="execDaumPostcode()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3 rounded-lg transition whitespace-nowrap">
+                        <input type="text" id="edit-postcode" readonly placeholder="우편번호" class="w-28 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700">
+                        <button type="button" onclick="execDaumPostcode()" class="bg-[#001952] hover:bg-blue-900 text-white text-xs font-bold px-3 rounded-xl transition whitespace-nowrap">
                             우편번호 검색
                         </button>
                     </div>
-                    <input type="text" id="edit-address" readonly placeholder="기본 주소" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-300 mb-1.5">
-                    <input type="text" id="edit-detailAddress" placeholder="상세 주소 입력" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                    <input type="text" id="edit-address" readonly placeholder="기본 주소" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-700 mb-1.5">
+                    <input type="text" id="edit-detailAddress" placeholder="상세 주소 입력" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#001952]">
                 </div>
-                <div class="border-t border-slate-800 pt-2 mt-2">
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">새 비밀번호 (변경 시에만 입력)</label>
-                    <input type="password" id="edit-password" placeholder="6자 이상 입력" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                <div class="border-t border-slate-100 pt-2.5 mt-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">새 비밀번호 (변경 시에만 입력)</label>
+                    <input type="password" id="edit-password" placeholder="6자 이상 입력" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#001952]">
                 </div>
 
                 <div class="flex space-x-2 pt-3">
-                    <button type="button" onclick="switchToViewMode()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-lg text-xs font-bold transition">취소</button>
-                    <button type="submit" id="updateBtn" class="w-1/2 bg-amber-400 hover:bg-amber-300 text-slate-950 py-2.5 rounded-lg text-xs font-bold transition">저장하기</button>
+                    <button type="button" onclick="switchToViewMode()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-xs font-extrabold transition">취소</button>
+                    <button type="submit" id="updateBtn" class="w-1/2 bg-amber-400 hover:bg-amber-300 text-[#001952] py-2.5 rounded-xl text-xs font-black transition">저장하기</button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- 깔끔한 알림 모달 -->
+    <div id="petjjang-notice-modal" class="hidden fixed inset-0 bg-black/50 z-[70] flex items-center justify-center px-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center shadow-2xl border border-slate-200">
+            <p id="petjjang-notice-message" class="text-sm sm:text-base font-extrabold text-[#001952] mb-5"></p>
+            <button type="button" id="petjjang-notice-ok-btn"
+                    class="w-full bg-[#001952] hover:bg-blue-900 text-white text-xs sm:text-sm font-black py-2.5 rounded-xl transition">
+                확인
+            </button>
+        </div>
+    </div>
+
     <!-- Footer -->
-    <footer class="bg-slate-950 text-slate-400 text-xs py-8 border-t border-slate-800 mt-12">
-        <div class="max-w-7xl mx-auto px-4 space-y-3">
-            <div class="flex items-center space-x-2">
-                <img src="beluna_logo.png" alt="Belluna Pet Logo" class="h-6 w-auto opacity-80">
-                <span class="text-slate-200 font-bold">Belluna Pet (벨루나펫 Alpha Version)</span>
+    <footer class="bg-[#001952] text-blue-100 text-xs py-8 border-t border-blue-950 mt-12">
+        <div class="max-w-7xl mx-auto px-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+                <span class="text-base font-black text-white">petjjang</span>
+                <span class="text-amber-300 font-bold">펫짱 멤버십 복지몰</span>
             </div>
-            <p class="leading-relaxed">Belluna Pet은 한국애견연맹과 협력하여 반려인에게 저렴한 쇼핑과 다양한 혜택을 제공하는 플랫폼입니다.</p>
-            <p class="text-slate-600 pt-2">© Belluna Pet. All rights reserved.</p>
+            <p class="leading-relaxed text-blue-200">펫짱(PetJjang)은 한국애견연맹과 협력하여 반려인에게 합리적인 쇼핑과 포인트 혜택을 제공하는 멤버십 플랫폼입니다.</p>
+            <p class="text-blue-300/70 pt-1">© PetJjang. All rights reserved.</p>
         </div>
     </footer>
-
-    <!-- 공통 헤더 스크립트 불러오기 -->
-    <script src="header.js"></script>
 
     <script>
         const SUPABASE_URL = 'https://qemfpmnsywfzuyzozkqj.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_m6B4hq2B-txvZ09ha5bLrQ_CG7HcnhS';
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        function resolveUrl(relPath) {
+            try {
+                return new URL(relPath, window.location.href).href;
+            } catch (_) {
+                return relPath;
+            }
+        }
+
+        function showMyNotice(message, onConfirm) {
+            const modal = document.getElementById('petjjang-notice-modal');
+            const msgEl = document.getElementById('petjjang-notice-message');
+            const okBtn = document.getElementById('petjjang-notice-ok-btn');
+
+            if (!modal || !msgEl || !okBtn) {
+                if (typeof onConfirm === 'function') onConfirm();
+                return;
+            }
+
+            msgEl.textContent = message;
+            modal.classList.remove('hidden');
+            okBtn.onclick = () => {
+                modal.classList.add('hidden');
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+        }
 
         let currentUserProfile = {
             username: '',
@@ -248,7 +305,7 @@
             address: ''
         };
 
-        let currentTotalPoints = 39500; // 기본 모의 포인트 설정 (필요시 DB 연동 가능)
+        let currentTotalPoints = 39500;
 
         function formatPhoneNumber(input) {
             let value = typeof input === 'string' ? input : input.value;
@@ -271,15 +328,25 @@
             return Number(amount || 0).toLocaleString('ko-KR');
         }
 
-        // 사용자 데이터 및 profiles 테이블 정보 로드
+        function handleMyLogout() {
+            ['isLoggedIn', 'justLoggedIn', 'userName', 'userPhone', 'userUsername'].forEach(key => {
+                localStorage.removeItem(key);
+                sessionStorage.removeItem(key);
+            });
+            showMyNotice('로그아웃되었습니다.', () => {
+                window.location.href = resolveUrl('index.html');
+            });
+        }
+
         async function loadUserDashboardData() {
             try {
-                const isLoggedIn = localStorage.getItem('isLoggedIn');
-                const username = localStorage.getItem('userUsername');
+                const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true' || sessionStorage.getItem('isLoggedIn') === 'true';
+                const username = localStorage.getItem('userUsername') || sessionStorage.getItem('userUsername');
 
-                if (isLoggedIn !== 'true' || !username) {
-                    alert("로그인 세션이 만료되었거나 비로그인 상태입니다. 로그인 페이지로 이동합니다.");
-                    window.location.href = "login.html";
+                if (!isLoggedIn || !username) {
+                    showMyNotice('로그인이 필요합니다.', () => {
+                        window.location.href = resolveUrl('../sign/login.html');
+                    });
                     return;
                 }
 
@@ -290,65 +357,57 @@
                     .maybeSingle();
 
                 if (error || !profileData) {
-                    console.error("프로필 조회 실패:", error);
-                    alert("회원 정보를 불러오지 못했습니다. 다시 로그인해 주세요.");
-                    window.location.href = "login.html";
+                    console.error('프로필 조회 실패:', error);
+                    showMyNotice('회원 정보를 불러오지 못했습니다.', () => {
+                        window.location.href = resolveUrl('../sign/login.html');
+                    });
                     return;
                 }
 
                 currentUserProfile.username = profileData.username;
-                currentUserProfile.name = profileData.name || localStorage.getItem('userName') || "회원";
-                currentUserProfile.phone = profileData.phone || localStorage.getItem('userPhone') || "-";
-                currentUserProfile.address = profileData.address || "-";
+                currentUserProfile.name = profileData.name || localStorage.getItem('userName') || '회원';
+                currentUserProfile.phone = profileData.phone || localStorage.getItem('userPhone') || '-';
+                currentUserProfile.address = profileData.address || '-';
 
                 localStorage.setItem('userName', currentUserProfile.name);
-                if (currentUserProfile.phone !== "-") localStorage.setItem('userPhone', currentUserProfile.phone);
+                if (currentUserProfile.phone !== '-') localStorage.setItem('userPhone', currentUserProfile.phone);
 
-                // 절약금액을 포인트로 환산 표기 (적립 항목별 구성)
                 const mockPoints = { member: 12300, group: 18500, card: 8700 };
                 currentTotalPoints = mockPoints.member + mockPoints.group + mockPoints.card;
 
                 document.getElementById('user-name').textContent = currentUserProfile.name;
-                document.getElementById('user-grade').textContent = "애견연맹 하나카드 회원";
+                document.getElementById('user-grade').textContent = '한국애견연맹 제휴 멤버십';
                 document.getElementById('total-saved').textContent = `${formatCurrency(currentTotalPoints)} P`;
                 document.getElementById('member-saved').textContent = `${formatCurrency(mockPoints.member)}P`;
                 document.getElementById('group-saved').textContent = `${formatCurrency(mockPoints.group)}P`;
                 document.getElementById('card-saved').textContent = `${formatCurrency(mockPoints.card)}P`;
-
             } catch (error) {
-                console.error("대시보드 데이터 로드 실패:", error);
+                console.error('대시보드 데이터 로드 실패:', error);
             }
         }
 
-        // 보험/상조 가입 모달 열기
         function openInsuranceModal() {
             document.getElementById('modal-user-points').textContent = `${formatCurrency(currentTotalPoints)} P`;
             document.getElementById('insuranceModal').classList.remove('hidden');
         }
 
-        // 보험/상조 가입 모달 닫기
         function closeInsuranceModal() {
             document.getElementById('insuranceModal').classList.add('hidden');
         }
 
-        // 포인트로 보험/상조 신청 처리
         function applyInsurance(productName, requiredPoints) {
             if (currentTotalPoints < requiredPoints) {
-                alert(`포인트가 부족합니다. (필요 포인트: ${formatCurrency(requiredPoints)} P)`);
+                showMyNotice(`포인트가 부족합니다. (필요 ${formatCurrency(requiredPoints)} P)`);
                 return;
             }
 
-            if (confirm(`'${productName}' 상품에 보유 포인트를 사용하여 가입하시겠습니까?`)) {
-                currentTotalPoints -= requiredPoints;
-                document.getElementById('total-saved').textContent = `${formatCurrency(currentTotalPoints)} P`;
-                document.getElementById('modal-user-points').textContent = `${formatCurrency(currentTotalPoints)} P`;
-                
-                alert(`축하합니다! '${productName}' 가입이 완료되었습니다.\n차감된 포인트: ${formatCurrency(requiredPoints)} P`);
-                closeInsuranceModal();
-            }
+            currentTotalPoints -= requiredPoints;
+            document.getElementById('total-saved').textContent = `${formatCurrency(currentTotalPoints)} P`;
+            document.getElementById('modal-user-points').textContent = `${formatCurrency(currentTotalPoints)} P`;
+            closeInsuranceModal();
+            showMyNotice(`'${productName}' 가입이 완료되었습니다.`);
         }
 
-        // 회원정보 확인 모달 열기
         async function openInfoModal() {
             await loadUserDashboardData();
 
@@ -385,7 +444,7 @@
             const postcodeMatch = addrFull.match(/\[(.*?)\]/);
             if (postcodeMatch) {
                 document.getElementById('edit-postcode').value = postcodeMatch[1];
-                let remain = addrFull.replace(`[${postcodeMatch[1]}]`, '').trim();
+                const remain = addrFull.replace(`[${postcodeMatch[1]}]`, '').trim();
                 document.getElementById('edit-address').value = remain;
                 document.getElementById('edit-detailAddress').value = '';
             } else {
@@ -398,7 +457,7 @@
         function execDaumPostcode() {
             new daum.Postcode({
                 oncomplete: function(data) {
-                    let addr = data.userSelectedType === 'R' ? data.roadAddress : data.jibunAddress;
+                    const addr = data.userSelectedType === 'R' ? data.roadAddress : data.jibunAddress;
                     document.getElementById('edit-postcode').value = data.zonecode;
                     document.getElementById('edit-address').value = addr;
                     document.getElementById('edit-detailAddress').focus();
@@ -423,14 +482,15 @@
             updateBtn.innerText = '수정 중...';
 
             try {
-                const username = localStorage.getItem('userUsername');
+                const username = localStorage.getItem('userUsername') || sessionStorage.getItem('userUsername');
                 if (!username) {
-                    alert('세션이 만료되었습니다. 다시 로그인해 주세요.');
-                    window.location.href = 'login.html';
+                    showMyNotice('세션이 만료되었습니다.', () => {
+                        window.location.href = resolveUrl('../sign/login.html');
+                    });
                     return;
                 }
 
-                let updateData = {
+                const updateData = {
                     name: newName,
                     phone: newPhone,
                     address: fullAddress
@@ -438,7 +498,7 @@
 
                 if (newPassword) {
                     if (newPassword.length < 6) {
-                        alert('새 비밀번호는 최소 6자 이상이어야 합니다.');
+                        showMyNotice('비밀번호는 6자 이상이어야 합니다.');
                         updateBtn.disabled = false;
                         updateBtn.innerText = '저장하기';
                         return;
@@ -455,26 +515,22 @@
                     throw profileError;
                 }
 
-                alert('회원정보가 성공적으로 수정되었습니다.');
                 localStorage.setItem('userName', newName);
                 localStorage.setItem('userPhone', newPhone);
 
                 closeInfoModal();
                 await loadUserDashboardData();
-
+                showMyNotice('회원정보가 수정되었습니다.');
             } catch (err) {
                 console.error('Update Profile Error:', err);
-                alert('수정 처리 중 오류가 발생했습니다: ' + (err.message || ''));
+                showMyNotice('수정 중 오류가 발생했습니다.');
             } finally {
                 updateBtn.disabled = false;
                 updateBtn.innerText = '저장하기';
             }
         }
 
-        document.addEventListener("DOMContentLoaded", function() {
-            if (typeof renderHeader === 'function') {
-                renderHeader('my.html');
-            }
+        document.addEventListener('DOMContentLoaded', function() {
             loadUserDashboardData();
         });
     </script>

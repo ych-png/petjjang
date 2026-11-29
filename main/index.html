@@ -131,18 +131,19 @@
                 </div>
             </div>
 
-            <!-- 우측 로그인/회원가입 또는 마이페이지 + 장바구니 아이콘 -->
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <div id="header-auth-area" class="flex items-center gap-1.5 sm:gap-2"></div>
+<!-- 우측 계정(로그인/회원가입 또는 마이페이지) + 장바구니 아이콘 -->
+            <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                <div id="header-auth-area" class="relative"></div>
 
                 <button type="button" onclick="if(typeof openCartModal === 'function') openCartModal()"
-                        class="relative flex flex-col items-center justify-center text-white hover:text-amber-300 transition pl-1.5">
+                        class="relative flex flex-col items-center justify-center text-white hover:text-amber-300 transition pl-1">
                     <i class="fa-solid fa-cart-shopping text-lg"></i>
                     <span class="text-[10px] font-bold mt-0.5 hidden sm:inline">장바구니</span>
                     <span id="header-cart-badge" class="absolute -top-1 -right-2 bg-orange-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
                 </button>
             </div>
-        </div>
+            </div>
+       
 
         <!-- 서브 유틸리티 바 -->
         <div class="bg-white text-slate-700 border-b border-slate-200 text-xs">

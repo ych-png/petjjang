@@ -1,4 +1,5 @@
 const CART_STORAGE_KEY = 'petjjang_cart';
+let isAccountMenuOpen = false;
 
 // 현재 페이지 기준 상대 경로 안전 계산
 function resolveRelativeUrl(relativePath) {
@@ -9,7 +10,7 @@ function resolveRelativeUrl(relativePath) {
     }
 }
 
-// 깔끔한 문구만 출력하는 알림 모달 (브라우저 alert의 file:/// 경로 노출 방지)
+// 깔끔한 문구만 출력하는 알림 모달
 function showNotice(message, onConfirm) {
     const modal = document.getElementById('petjjang-notice-modal');
     const msgEl = document.getElementById('petjjang-notice-message');
@@ -53,11 +54,24 @@ function consumeWelcomeNotice() {
     }
 }
 
+// 계정 드롭다운 토글 / 닫기
+function toggleAccountMenu(e) {
+    if (e) e.stopPropagation();
+    isAccountMenuOpen = !isAccountMenuOpen;
+    syncAuthUI();
+}
+
+function closeAccountMenu() {
+    if (!isAccountMenuOpen) return;
+    isAccountMenuOpen = false;
+    syncAuthUI();
+}
+
 // 마이페이지 클릭 시 로그인 여부 및 경로 확인
 function handleMyPageClick(e) {
     if (checkIsLoggedIn()) {
         if (e) e.preventDefault();
-        window.location.href = resolveRelativeUrl('my.html');
+        window.location.href = resolveRelativeUrl('../mypage/my.html');
         return false;
     }
 
@@ -78,37 +92,61 @@ function syncAuthUI() {
     const bannerActionBtn = document.getElementById('banner-action-btn');
 
     if (headerAuth) {
-        if (loggedIn) {
-            headerAuth.innerHTML = `
-                <a href="my.html" onclick="return handleMyPageClick(event)"
-                   class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition whitespace-nowrap">
-                    <i class="fa-regular fa-user text-sm text-amber-300"></i>
-                    <span class="text-xs font-extrabold">${userName} · 마이페이지</span>
-                </a>
-                <button type="button" onclick="handleLogout()"
-                        class="px-2.5 py-1.5 rounded-lg border border-white/30 hover:bg-white/10 text-blue-100 hover:text-white text-[11px] font-bold transition whitespace-nowrap">
-                    로그아웃
-                </button>
-            `;
-        } else {
-            headerAuth.innerHTML = `
-                <a href="../sign/login.html"
-                   class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold transition whitespace-nowrap">
-                    로그인
-                </a>
-                <a href="../sign/signup.html" onclick="return handleSignupClick(event)"
-                   class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#001952] text-xs font-black transition whitespace-nowrap">
-                    회원가입
-                </a>
-            `;
-        }
+        const labelText = loggedIn ? `${userName}님` : 'Account';
+        const chevronClass = isAccountMenuOpen ? 'fa-chevron-up' : 'fa-chevron-down';
+        const loginHref = resolveRelativeUrl('../sign/login.html');
+        const signupHref = resolveRelativeUrl('../sign/signup.html');
+        const myPageHref = resolveRelativeUrl('../mypage/my.html');
+
+        const dropdownMenuHtml = isAccountMenuOpen
+            ? (loggedIn
+                ? `
+                    <div id="account-dropdown-menu" onclick="event.stopPropagation()"
+                         class="absolute right-0 top-[calc(100%+10px)] w-52 bg-white text-slate-900 rounded-md shadow-2xl border border-slate-200 p-3 z-50 space-y-2">
+                        <a href="${myPageHref}" onclick="return handleMyPageClick(event)"
+                           class="w-full h-11 bg-[#001952] hover:bg-blue-950 text-white text-xs sm:text-sm font-bold rounded-md flex items-center justify-center transition">
+                            마이페이지
+                        </a>
+                        <button type="button" onclick="handleLogout()"
+                                class="w-full h-11 bg-white hover:bg-slate-50 text-[#001952] border-[1.5px] border-[#001952] text-xs sm:text-sm font-bold rounded-md flex items-center justify-center transition">
+                            로그아웃
+                        </button>
+                    </div>
+                `
+                : `
+                    <div id="account-dropdown-menu" onclick="event.stopPropagation()"
+                         class="absolute right-0 top-[calc(100%+10px)] w-52 bg-white text-slate-900 rounded-md shadow-2xl border border-slate-200 p-3 z-50 space-y-2">
+                        <a href="${loginHref}"
+                           class="w-full h-11 bg-[#001952] hover:bg-blue-950 text-white text-xs sm:text-sm font-bold rounded-md flex items-center justify-center transition">
+                            로그인
+                        </a>
+                        <a href="${signupHref}" onclick="return handleSignupClick(event)"
+                           class="w-full h-11 bg-white hover:bg-slate-50 text-[#001952] border-[1.5px] border-[#001952] text-xs sm:text-sm font-bold rounded-md flex items-center justify-center transition">
+                            회원가입
+                        </a>
+                    </div>
+                `)
+            : '';
+
+        headerAuth.innerHTML = `
+            <button type="button" id="account-trigger-btn" onclick="toggleAccountMenu(event)"
+                    aria-expanded="${isAccountMenuOpen}" aria-haspopup="true"
+                    class="flex flex-col items-center justify-center text-white hover:text-amber-300 transition py-1 px-1.5 rounded-lg">
+                <span class="relative inline-flex items-center justify-center">
+                    <i class="fa-regular fa-user text-lg sm:text-xl"></i>
+                    <i class="fa-solid ${chevronClass} text-[10px] ml-1.5"></i>
+                </span>
+                <span class="text-[11px] font-medium mt-0.5 leading-none">${labelText}</span>
+            </button>
+            ${dropdownMenuHtml}
+        `;
     }
 
     if (drawerAuth) {
         if (loggedIn) {
             drawerAuth.className = "p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2";
             drawerAuth.innerHTML = `
-                <a href="my.html" onclick="closeCategoryDrawer(); return handleMyPageClick(event);"
+                <a href="../mypage/my.html" onclick="closeCategoryDrawer(); return handleMyPageClick(event);"
                    class="bg-[#001952] hover:bg-blue-900 text-white text-center text-xs font-extrabold py-2.5 rounded-lg transition">
                     마이페이지
                 </a>
@@ -135,7 +173,7 @@ function syncAuthUI() {
     if (bannerActionBtn) {
         if (loggedIn) {
             bannerActionBtn.innerText = '마이페이지 바로가기';
-            bannerActionBtn.href = 'my.html';
+            bannerActionBtn.href = '../mypage/my.html';
             bannerActionBtn.onclick = handleMyPageClick;
         } else {
             bannerActionBtn.innerText = '정회원 · 준회원 가입';
@@ -146,6 +184,7 @@ function syncAuthUI() {
 }
 
 function handleLogout() {
+    isAccountMenuOpen = false;
     ['isLoggedIn', 'justLoggedIn', 'userName', 'userPhone', 'userUsername'].forEach(key => {
         localStorage.removeItem(key);
         sessionStorage.removeItem(key);
@@ -403,4 +442,17 @@ document.addEventListener('DOMContentLoaded', () => {
     updateHeaderCartBadge();
     consumeWelcomeNotice();
     setInterval(() => changeBanner(1), 5000);
+});
+
+document.addEventListener('click', (e) => {
+    const authArea = document.getElementById('header-auth-area');
+    if (isAccountMenuOpen && authArea && !authArea.contains(e.target)) {
+        closeAccountMenu();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeAccountMenu();
+    }
 });
