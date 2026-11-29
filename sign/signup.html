@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>펫짱 (PetJjang) - 회원가입</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Daum(Kakao) 우편번호 서비스 공식 스크립트 -->
+    <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen justify-between">
+
+    <!-- Header -->
+    <header class="bg-[#001952] text-white border-b border-blue-900 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center gap-3">
+            <a href="index.html" class="flex items-center gap-2 shrink-0">
+                <img src="petjjang_character.png" alt="펫짱 로고" class="h-8 w-8 rounded-lg object-cover bg-amber-300 border border-white/60"
+                     onerror="this.style.display='none';">
+                <span class="text-lg sm:text-xl font-black tracking-tight text-white">petjjang</span>
+                <span class="text-[10px] font-black text-[#001952] bg-amber-400 px-2 py-0.5 rounded-full">펫짱</span>
+            </a>
+            <a href="login.html" class="text-xs font-bold text-blue-100 hover:text-amber-300 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>로그인으로 이동</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Signup Form Section -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-lg bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <div class="text-center mb-7">
+                <span class="inline-block bg-amber-100 text-[#001952] text-[11px] font-black px-3 py-1 rounded-full mb-2">
+                    한국애견연맹 협업 · 반려가구 멤버십
+                </span>
+                <h1 class="text-2xl font-black text-[#001952]">펫짱 회원가입</h1>
+                <p class="text-xs text-slate-500 mt-1.5">반려동물 용품 및 생필품 최저가 혜택과 리워드를 이용해 보세요.</p>
+            </div>
+
+            <form onsubmit="handleSignUp(event)" class="space-y-4">
+                <!-- 이름 -->
+                <div>
+                    <label for="name" class="block text-xs font-extrabold text-slate-700 mb-1.5">이름</label>
+                    <input type="text" id="name" required oninput="validateForm()" placeholder="홍길동"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                </div>
+
+                <!-- 아이디 및 중복확인 버튼 -->
+                <div>
+                    <label for="username" class="block text-xs font-extrabold text-slate-700 mb-1.5">아이디</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="username" required oninput="onUsernameInput()" placeholder="영문/숫자 조합 4~12자"
+                               class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                        <button type="button" onclick="checkUsernameDuplicate()" id="usernameCheckBtn"
+                                class="bg-[#001952] hover:bg-blue-900 text-amber-300 text-xs font-extrabold px-4 py-3 rounded-xl transition whitespace-nowrap">
+                            중복확인
+                        </button>
+                    </div>
+                    <p id="usernameStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
+                </div>
+
+                <!-- 비밀번호 -->
+                <div>
+                    <label for="password" class="block text-xs font-extrabold text-slate-700 mb-1.5">비밀번호</label>
+                    <input type="password" id="password" required oninput="onPasswordInput()" placeholder="6자 이상, 특수기호 포함 입력"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                    <!-- 비밀번호 조건 충족 여부 안내 메시지 -->
+                    <p id="passwordRuleStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
+                </div>
+
+                <!-- 비밀번호 확인 -->
+                <div>
+                    <label for="confirmPassword" class="block text-xs font-extrabold text-slate-700 mb-1.5">비밀번호 확인</label>
+                    <input type="password" id="confirmPassword" required oninput="onPasswordInput()" placeholder="비밀번호 다시 입력"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                    <p id="passwordMatchStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
+                </div>
+
+                <!-- 전화번호 -->
+                <div>
+                    <label for="phone" class="block text-xs font-extrabold text-slate-700 mb-1.5">전화번호</label>
+                    <input type="tel" id="phone" required maxlength="13" oninput="formatPhoneNumber(this); validateForm();" placeholder="010-1234-5678"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                </div>
+
+                <!-- 주소 (카카오 우편번호 검색 및 상세주소) -->
+                <div>
+                    <label for="detailAddress" class="block text-xs font-extrabold text-slate-700 mb-1.5">주소</label>
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" id="postcode" readonly placeholder="우편번호"
+                               class="w-32 bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 font-medium focus:outline-none">
+                        <button type="button" onclick="execDaumPostcode()"
+                                class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 rounded-xl transition whitespace-nowrap">
+                            <i class="fa-solid fa-magnifying-glass mr-1"></i> 우편번호 검색
+                        </button>
+                    </div>
+                    <input type="text" id="address" readonly placeholder="기본 주소"
+                           class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 font-medium focus:outline-none mb-2">
+                    <input type="text" id="detailAddress" required oninput="validateForm()" placeholder="상세 주소를 입력해 주세요"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                </div>
+
+                <!-- 필수 항목 완료 전에는 비활성화(disabled)되는 가입 버튼 -->
+                <button type="submit" id="submitBtn" disabled
+                        class="w-full bg-slate-200 text-slate-400 font-extrabold py-3.5 rounded-xl text-sm transition mt-4 cursor-not-allowed">
+                    모든 항목을 입력하고 아이디 중복확인을 완료해주세요
+                </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+                이미 계정이 있으신가요?
+                <a href="login.html" class="text-orange-600 font-extrabold hover:underline ml-1">로그인하기</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#001952] text-blue-200/80 py-5 text-center text-xs border-t border-blue-900">
+        © PetJjang. All rights reserved.
+    </footer>
+
+    <script>
+        const SUPABASE_URL = 'https://qemfpmnsywfzuyzozkqj.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_m6B4hq2B-txvZ09ha5bLrQ_CG7HcnhS';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let isUsernameChecked = false;
+
+        function evaluatePassword(password) {
+            const hasMinLength = password.length >= 6;
+            const hasSpecialChar = /[^A-Za-z0-9가-힣\s]/.test(password);
+            const missing = [];
+            if (!hasMinLength) missing.push('6자 이상');
+            if (!hasSpecialChar) missing.push('특수기호 포함');
+
+            return {
+                hasMinLength,
+                hasSpecialChar,
+                isValid: hasMinLength && hasSpecialChar,
+                missing
+            };
+        }
+
+        function formatPhoneNumber(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value.length > 11) value = value.substring(0, 11);
+
+            if (value.length < 4) {
+                input.value = value;
+            } else if (value.length < 7) {
+                input.value = `${value.substring(0, 3)}-${value.substring(3)}`;
+            } else if (value.length < 11) {
+                input.value = `${value.substring(0, 3)}-${value.substring(3, 6)}-${value.substring(6)}`;
+            } else {
+                input.value = `${value.substring(0, 3)}-${value.substring(3, 7)}-${value.substring(7)}`;
+            }
+        }
+
+        function onUsernameInput() {
+            isUsernameChecked = false;
+            const status = document.getElementById('usernameStatus');
+            status.classList.add('hidden');
+            validateForm();
+        }
+
+        async function checkUsernameDuplicate() {
+            const usernameInput = document.getElementById('username').value.trim();
+            const status = document.getElementById('usernameStatus');
+
+            if (!usernameInput || usernameInput.length < 4) {
+                status.className = "text-xs text-rose-600 mt-1.5 flex items-center gap-1 font-semibold";
+                status.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> 아이디는 4자 이상 입력해 주세요.`;
+                status.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const { data, error } = await _supabase
+                    .from('profiles')
+                    .select('username')
+                    .eq('username', usernameInput)
+                    .maybeSingle();
+
+                if (error) {
+                    console.error('중복 체크 쿼리 에러:', error);
+                    alert('중복 체크 중 DB 오류가 발생했습니다: ' + error.message);
+                    return;
+                }
+
+                if (data) {
+                    isUsernameChecked = false;
+                    status.className = "text-xs text-rose-600 mt-1.5 flex items-center gap-1 font-semibold";
+                    status.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> 이미 사용 중인 아이디입니다.`;
+                    status.classList.remove('hidden');
+                } else {
+                    isUsernameChecked = true;
+                    status.className = "text-xs text-emerald-600 mt-1.5 flex items-center gap-1 font-semibold";
+                    status.innerHTML = `<i class="fa-solid fa-check"></i> 사용 가능한 아이디입니다.`;
+                    status.classList.remove('hidden');
+                    validateForm();
+                }
+            } catch (err) {
+                console.error('아이디 중복 체크 예외:', err);
+                alert('중복 체크 중 오류가 발생했습니다.');
+            }
+        }
+
+        function onPasswordInput() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const ruleStatus = document.getElementById('passwordRuleStatus');
+            const matchStatus = document.getElementById('passwordMatchStatus');
+
+            const pwCheck = evaluatePassword(password);
+
+            if (password.length > 0) {
+                ruleStatus.classList.remove('hidden');
+                if (pwCheck.isValid) {
+                    ruleStatus.className = "text-xs text-emerald-600 mt-1.5 flex items-center gap-1 font-semibold";
+                    ruleStatus.innerHTML = `<i class="fa-solid fa-check"></i> 6자 이상 및 특수기호 포함 조건을 충족했습니다.`;
+                } else {
+                    ruleStatus.className = "text-xs text-rose-600 mt-1.5 flex items-center gap-1 font-semibold";
+                    ruleStatus.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> 미충족 조건: ${pwCheck.missing.join(', ')}이 필요합니다.`;
+                }
+            } else {
+                ruleStatus.classList.add('hidden');
+            }
+
+            if (confirmPassword.length > 0) {
+                matchStatus.classList.remove('hidden');
+                if (password === confirmPassword) {
+                    matchStatus.className = "text-xs text-emerald-600 mt-1.5 flex items-center gap-1 font-semibold";
+                    matchStatus.innerHTML = `<i class="fa-solid fa-check"></i> 비밀번호가 일치합니다.`;
+                } else {
+                    matchStatus.className = "text-xs text-rose-600 mt-1.5 flex items-center gap-1 font-semibold";
+                    matchStatus.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> 비밀번호가 일치하지 않습니다.`;
+                }
+            } else {
+                matchStatus.classList.add('hidden');
+            }
+
+            validateForm();
+        }
+
+        function execDaumPostcode() {
+            if (typeof daum === 'undefined' || !daum.Postcode) {
+                alert('우편번호 서비스 스크립트가 아직 로드되지 않았습니다. 잠시 후 다시 시도해 주세요.');
+                return;
+            }
+
+            new daum.Postcode({
+                oncomplete: function (data) {
+                    const addr = data.userSelectedType === 'R' ? data.roadAddress : data.jibunAddress;
+                    document.getElementById('postcode').value = data.zonecode;
+                    document.getElementById('address').value = addr;
+                    document.getElementById('detailAddress').focus();
+                    validateForm();
+                }
+            }).open();
+        }
+
+        function validateForm() {
+            const name = document.getElementById('name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const phone = document.getElementById('phone').value.trim();
+            const postcode = document.getElementById('postcode').value.trim();
+            const detailAddress = document.getElementById('detailAddress').value.trim();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const pwCheck = evaluatePassword(password);
+
+            const isAllFilled = name && username && password && confirmPassword && phone && postcode && detailAddress;
+            const isPasswordValid = pwCheck.isValid && (password === confirmPassword);
+
+            if (isAllFilled && isPasswordValid && isUsernameChecked) {
+                submitBtn.disabled = false;
+                submitBtn.className = "w-full bg-[#001952] hover:bg-blue-900 text-white font-black py-3.5 rounded-xl text-sm transition shadow-sm mt-4 cursor-pointer";
+                submitBtn.innerText = "가입 완료하기";
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.className = "w-full bg-slate-200 text-slate-400 font-extrabold py-3.5 rounded-xl text-sm transition mt-4 cursor-not-allowed";
+
+                if (!isUsernameChecked) {
+                    submitBtn.innerText = "아이디 중복확인을 진행해 주세요";
+                } else if (!pwCheck.isValid) {
+                    submitBtn.innerText = `비밀번호 조건 확인 (${pwCheck.missing.join(', ')})`;
+                } else if (password !== confirmPassword) {
+                    submitBtn.innerText = "비밀번호가 일치하지 않습니다";
+                } else if (!isAllFilled) {
+                    submitBtn.innerText = "모든 필수 항목을 입력해 주세요";
+                }
+            }
+        }
+
+        ['name', 'detailAddress'].forEach(id => {
+            document.getElementById(id).addEventListener('input', validateForm);
+        });
+
+        async function handleSignUp(e) {
+            e.preventDefault();
+
+            const nameInput = document.getElementById('name').value.trim();
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value;
+            const phoneInput = document.getElementById('phone').value.trim();
+            const postcode = document.getElementById('postcode').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const detailAddress = document.getElementById('detailAddress').value.trim();
+
+            const pwCheck = evaluatePassword(passwordInput);
+            if (!pwCheck.isValid) {
+                onPasswordInput();
+                alert(`비밀번호 조건을 확인해 주세요: ${pwCheck.missing.join(', ')}`);
+                return;
+            }
+
+            const fullAddress = `[${postcode}] ${address} ${detailAddress}`;
+
+            try {
+                const { data, error } = await _supabase
+                    .from('profiles')
+                    .insert([
+                        {
+                            username: usernameInput,
+                            name: nameInput,
+                            password: passwordInput,
+                            phone: phoneInput,
+                            address: fullAddress
+                        }
+                    ]);
+
+                if (error) {
+                    console.error('Supabase INSERT 에러 발생:', error);
+                    alert('회원가입 처리 실패: ' + error.message);
+                    return;
+                }
+
+                localStorage.setItem('userName', nameInput);
+                localStorage.setItem('userPhone', phoneInput);
+                localStorage.setItem('userUsername', usernameInput);
+
+                alert('회원가입이 성공적으로 완료되었습니다! 로그인 페이지로 이동합니다.');
+                window.location.href = 'login.html';
+
+            } catch (err) {
+                console.error('회원가입 실행 중 예외 발생:', err);
+                alert('회원가입 중 오류가 발생했습니다. 개발자 도구(F12) 콘솔을 확인해주세요.');
+            }
+        }
+    </script>
+</body>
+</html>

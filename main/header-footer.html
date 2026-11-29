@@ -1,0 +1,101 @@
+<!-- [HEADER_PART] -->
+<div class="bg-[#001952] text-white text-xs py-2 px-4 border-b border-blue-900">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 overflow-hidden">
+            <span class="bg-orange-500 text-white font-black px-2 py-0.5 rounded-full text-[10px] shrink-0">TODAY NEWS</span>
+            <p id="news-ticker" class="truncate font-medium text-blue-100">
+                🎉 벨루나펫이 '펫짱'으로 새롭게 태어났습니다! 쇼핑 절약 포인트로 펫보험·상조·훈련까지 한 번에 누리세요.
+            </p>
+        </div>
+        <div class="hidden sm:flex items-center gap-3 shrink-0 text-[11px] text-amber-300 font-bold">
+            <span>🚚 3만원 이상 무료배송</span>
+            <span>|</span>
+            <a href="#partner-apply" onclick="openPartnerModal()" class="hover:underline">입점업체 신청</a>
+        </div>
+    </div>
+</div>
+
+<header class="bg-white sticky top-0 z-40 border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <!-- 브랜드 로고 -->
+        <a href="index.html" class="flex items-center gap-2 shrink-0">
+            <img src="beluna_logo.png" alt="펫짱 로고" class="h-9 w-auto rounded-lg" onerror="this.style.display='none'">
+            <div class="flex flex-col">
+                <span class="text-xl font-black text-[#001952] tracking-tight leading-none">펫짱 <span class="text-orange-500 text-sm">PetJjang</span></span>
+                <span class="text-[10px] font-bold text-slate-400">한국애견연맹 제휴 복지몰</span>
+            </div>
+        </a>
+
+        <!-- 중앙 검색창 -->
+        <form onsubmit="handleQuickSearch(event)" class="hidden md:flex flex-1 max-w-xl relative">
+            <input type="text" id="top-search-input" placeholder="강아지·고양이 용품, 집사용 생필품 1,700여 종 검색..."
+                class="w-full pl-4 pr-11 py-2.5 bg-slate-100 border border-slate-200 rounded-full text-sm focus:outline-none focus:bg-white focus:border-[#001952] transition">
+            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#001952] text-white rounded-full flex items-center justify-center hover:bg-orange-500 transition" aria-label="검색">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </button>
+        </form>
+
+        <!-- 우측 아이콘 메뉴 -->
+        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+            <div id="auth-guest-group" class="flex items-center gap-1.5 sm:gap-3">
+                <a href="login.html" class="flex flex-col items-center justify-center px-2 py-1 text-slate-700 hover:text-[#001952] transition">
+                    <i class="fa-regular fa-user text-lg"></i>
+                    <span class="text-[10px] font-bold mt-0.5">로그인</span>
+                </a>
+                <a href="signup.html" onclick="handleSignupClick(event)" class="flex flex-col items-center justify-center px-2 py-1 text-slate-700 hover:text-orange-600 transition">
+                    <i class="fa-solid fa-user-plus text-lg"></i>
+                    <span class="text-[10px] font-bold mt-0.5">회원가입</span>
+                </a>
+                <button onclick="openGuestModal()" class="flex flex-col items-center justify-center px-2 py-1 text-slate-600 hover:text-[#001952] transition">
+                    <i class="fa-regular fa-envelope-open text-lg"></i>
+                    <span class="text-[10px] font-bold mt-0.5">게스트입장</span>
+                </button>
+            </div>
+
+            <div id="auth-logged-group" class="hidden flex items-center gap-2 sm:gap-3">
+                <a href="my.html" class="flex flex-col items-center justify-center px-2 py-1 text-[#001952] hover:text-orange-600 transition">
+                    <i class="fa-solid fa-id-card-clip text-lg"></i>
+                    <span id="user-badge-label" class="text-[10px] font-extrabold mt-0.5">회원정보</span>
+                </a>
+                <button onclick="handleLogout()" class="flex flex-col items-center justify-center px-2 py-1 text-slate-400 hover:text-rose-500 transition">
+                    <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                    <span class="text-[10px] font-bold mt-0.5">로그아웃</span>
+                </button>
+            </div>
+
+            <button onclick="openCartModal()" class="relative flex flex-col items-center justify-center px-2.5 py-1 text-[#001952] hover:text-orange-500 transition">
+                <i class="fa-solid fa-cart-shopping text-xl"></i>
+                <span class="text-[10px] font-extrabold mt-0.5">장바구니</span>
+                <span id="header-cart-badge" class="absolute -top-0.5 right-0.5 bg-orange-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 모바일 전용 검색바 -->
+    <div class="md:hidden px-4 pb-2.5">
+        <form onsubmit="handleQuickSearch(event)" class="relative">
+            <input type="text" id="mobile-search-input" placeholder="상품명, 브랜드 검색..."
+                class="w-full pl-4 pr-10 py-2 bg-slate-100 border border-slate-200 rounded-full text-xs focus:outline-none focus:bg-white focus:border-[#001952]">
+            <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 text-[#001952] p-1">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </button>
+        </form>
+    </div>
+</header>
+
+<!-- [FOOTER_PART] -->
+<footer class="bg-[#001952] text-blue-100/80 text-xs py-10 border-t border-blue-900">
+    <div class="max-w-7xl mx-auto px-4 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center space-x-2">
+                <img src="beluna_logo.png" alt="펫짱 로고" class="h-6 w-auto opacity-90" onerror="this.style.display='none'">
+                <span class="text-white font-black text-sm">펫짱 (PetJjang) - 반려가구 전용 멤버십 복지몰</span>
+            </div>
+            <span class="text-[11px] text-amber-300 font-bold">한국애견연맹 공식 협업 플랫폼</span>
+        </div>
+        <p class="leading-relaxed text-blue-200/80">
+            펫짱(구 벨루나펫)은 반려동물 용품과 집사용 생필품 최저가 쇼핑을 통해 절약된 금액을 포인트로 적립하여, 반려동물 보험·상조·훈련·병원·미용 등에 활용할 수 있도록 지원하는 초통합(All-in-One) 펫 라이프 플랫폼입니다.
+        </p>
+        <p class="text-blue-300/60 pt-2">© PetJjang (펫짱). All rights reserved.</p>
+    </div>
+</footer>
