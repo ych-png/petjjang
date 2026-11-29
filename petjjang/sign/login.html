@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>펫짱 (PetJjang) - 로그인</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen justify-between">
+
+    <!-- Header -->
+    <header class="bg-[#001952] text-white border-b border-blue-900 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center gap-3">
+            <a href="index.html" class="flex items-center gap-2 shrink-0">
+                <img src="petjjang_character.png" alt="펫짱 로고" class="h-8 w-8 rounded-lg object-cover bg-amber-300 border border-white/60"
+                     onerror="this.style.display='none';">
+                <span class="text-lg sm:text-xl font-black tracking-tight text-white">petjjang</span>
+                <span class="text-[10px] font-black text-[#001952] bg-amber-400 px-2 py-0.5 rounded-full">펫짱</span>
+            </a>
+            <a href="signup.html" class="text-xs font-bold text-blue-100 hover:text-amber-300 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>회원가입으로 이동</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Login Form Section -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-md bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <div class="text-center mb-7">
+                <span class="inline-block bg-amber-100 text-[#001952] text-[11px] font-black px-3 py-1 rounded-full mb-2">
+                    반려가구 전용 멤버십 복지몰
+                </span>
+                <h1 class="text-2xl font-black text-[#001952]">펫짱 로그인</h1>
+                <p class="text-xs text-slate-500 mt-1.5">서비스 이용을 위해 아이디와 비밀번호를 입력해 주세요.</p>
+            </div>
+
+            <form onsubmit="handleSignIn(event)" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-xs font-extrabold text-slate-700 mb-1.5">아이디</label>
+                    <input type="text" id="username" required placeholder="아이디 입력"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-extrabold text-slate-700 mb-1.5">비밀번호</label>
+                    <input type="password" id="password" required placeholder="비밀번호 입력"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1">
+                    <label class="flex items-center text-slate-600 font-semibold cursor-pointer select-none">
+                        <input type="checkbox" id="remember-me" checked
+                               class="rounded border-slate-300 text-[#001952] focus:ring-[#001952] mr-2">
+                        로그인 상태 유지
+                    </label>
+                    <a href="#" onclick="alert('비밀번호 재설정 기능은 준비 중입니다.'); return false;"
+                       class="text-slate-500 hover:text-[#001952] underline font-semibold">비밀번호 찾기</a>
+                </div>
+
+                <button type="submit" id="submitBtn"
+                        class="w-full bg-[#001952] hover:bg-blue-900 text-white font-black py-3.5 rounded-xl text-sm transition shadow-sm mt-3">
+                    로그인하기
+                </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+                아직 펫짱 계정이 없으신가요?
+                <a href="signup.html" class="text-orange-600 font-extrabold hover:underline ml-1">회원가입하기</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#001952] text-blue-200/80 py-5 text-center text-xs border-t border-blue-900">
+        © PetJjang. All rights reserved.
+    </footer>
+
+    <script>
+        // 1. Supabase 연동 정보 및 표준 클라이언트 생성
+        const SUPABASE_URL = 'https://qemfpmnsywfzuyzozkqj.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_m6B4hq2B-txvZ09ha5bLrQ_CG7HcnhS';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        function getSafeRedirectUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const redirect = params.get('redirect');
+            if (!redirect) return 'index.html';
+
+            try {
+                const targetUrl = new URL(redirect, window.location.origin);
+                if (targetUrl.origin === window.location.origin) {
+                    return targetUrl.href;
+                }
+            } catch (_) {
+                // 잘못된 URL 형식인 경우 기본 메인 페이지로 이동
+            }
+            return 'index.html';
+        }
+
+        // 2. 로그인 처리 함수 (DB의 verify_password 함수를 통해 암호화된 비밀번호 검증)
+        async function handleSignIn(e) {
+            e.preventDefault();
+
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value;
+            const rememberMe = document.getElementById('remember-me').checked;
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (!usernameInput || !passwordInput) {
+                alert('아이디와 비밀번호를 모두 입력해 주세요.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = '로그인 중...';
+
+            try {
+                const { data, error } = await _supabase.rpc('verify_password', {
+                    input_username: usernameInput,
+                    input_password: passwordInput
+                });
+
+                if (error) {
+                    console.error('로그인 검증 에러:', error);
+                    alert('로그인 중 오류가 발생했습니다.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = '로그인하기';
+                    return;
+                }
+
+                if (!data || data.length === 0 || !data[0].matched) {
+                    alert('아이디 또는 비밀번호가 일치하지 않습니다.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = '로그인하기';
+                    return;
+                }
+
+                const userInfo = data[0];
+                const storage = rememberMe ? localStorage : sessionStorage;
+
+                storage.setItem('isLoggedIn', 'true');
+                storage.setItem('userName', userInfo.user_name);
+                storage.setItem('userPhone', userInfo.user_phone || '');
+                storage.setItem('userUsername', usernameInput);
+
+                // 기존 호환성을 위해 localStorage에도 동기화
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userName', userInfo.user_name);
+                localStorage.setItem('userPhone', userInfo.user_phone || '');
+                localStorage.setItem('userUsername', usernameInput);
+
+                alert(`${userInfo.user_name}님, 환영합니다!`);
+
+                const nextUrl = getSafeRedirectUrl();
+                setTimeout(() => {
+                    window.location.href = nextUrl;
+                }, 150);
+
+            } catch (err) {
+                console.error('로그인 실행 예외:', err);
+                alert('네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+                submitBtn.disabled = false;
+                submitBtn.innerText = '로그인하기';
+            }
+        }
+    </script>
+</body>
+</html>
