@@ -1,0 +1,28 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+body {
+    font-family: 'Pretendard', sans-serif;
+    background-color: #f4f6fa;
+}
+
+/* 메인 히어로 배너 슬라이드 전환 */
+.banner-slide {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.45s ease-in-out;
+}
+
+.banner-slide.active {
+    display: flex;
+    opacity: 1;
+}
+
+/* 가로 스크롤바 숨김 처리 (좌우 스와이프 카드용) */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
