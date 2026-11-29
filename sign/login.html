@@ -16,7 +16,7 @@
     <!-- Header -->
     <header class="bg-[#001952] text-white border-b border-blue-900 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center gap-3">
-            <a href="index.html" class="flex items-center gap-2 shrink-0">
+            <a href="../main/../main/index.html" class="flex items-center gap-2 shrink-0">
                 <img src="petjjang_character.png" alt="펫짱 로고" class="h-8 w-8 rounded-lg object-cover bg-amber-300 border border-white/60"
                      onerror="this.style.display='none';">
                 <span class="text-lg sm:text-xl font-black tracking-tight text-white">petjjang</span>
@@ -90,7 +90,7 @@
         function getSafeRedirectUrl() {
             const params = new URLSearchParams(window.location.search);
             const redirect = params.get('redirect');
-            if (!redirect) return 'index.html';
+            if (!redirect) return '../main/index.html';
 
             try {
                 const targetUrl = new URL(redirect, window.location.origin);
@@ -100,7 +100,7 @@
             } catch (_) {
                 // 잘못된 URL 형식인 경우 기본 메인 페이지로 이동
             }
-            return 'index.html';
+            return '../main/index.html';
         }
 
         // 2. 로그인 처리 함수 (DB의 verify_password 함수를 통해 암호화된 비밀번호 검증)
