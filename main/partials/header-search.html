@@ -1,11 +1,69 @@
 <!-- 1. 최상단 프로모션 바 -->
-<div class="bg-[#111111] text-white text-xs py-2 px-4">
-    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2.5 text-center">
-        <span class="bg-[#22c55e] text-[#052e16] font-black text-[10px] px-2 py-0.5 rounded-full tracking-wide">DEAL</span>
-        <a href="#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5">
-            <span>오늘의 펫짱 장터 특가 · 최대 50% 절약 + 포인트 자동적립</span>
-            <i class="fa-solid fa-arrow-right text-[11px]"></i>
-        </a>
+<style>
+    @keyframes petjjangTickerScroll {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    .petjjang-ticker-track {
+        display: flex;
+        width: max-content;
+        animation: petjjangTickerScroll 28s linear infinite;
+    }
+
+    .petjjang-ticker-wrap:hover .petjjang-ticker-track,
+    .petjjang-ticker-wrap:active .petjjang-ticker-track {
+        animation-play-state: paused;
+    }
+</style>
+
+<div class="bg-[#111111] text-white text-xs py-2 overflow-hidden petjjang-ticker-wrap">
+    <div class="petjjang-ticker-track items-center">
+        <!-- 1세트 -->
+        <div class="flex items-center shrink-0">
+            <a href="../main/index.html#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5 px-6 whitespace-nowrap">
+                <span><strong class="text-amber-300 font-black">한국애견연맹 공식복지몰</strong> 오픈기념 특별 할인이벤트(포인트 자동적립)</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </a>
+            <span class="text-white/30 select-none">|</span>
+
+            <a href="../main/index.html#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5 px-6 whitespace-nowrap">
+                <span><strong class="text-emerald-400 font-black">떨이장터</strong> : 깜짝 놀랄만한 파격세일을 경험해 보세요!</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </a>
+            <span class="text-white/30 select-none">|</span>
+
+            <a href="../main/index.html#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5 px-6 whitespace-nowrap">
+                <span><strong class="text-sky-300 font-black">인터넷 최저가</strong>로 구매하고 <strong class="text-amber-300 font-black">포인트도 자동적립</strong>, <strong class="text-emerald-400 font-black">반려동물 복지</strong>로 활용</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </a>
+            <span class="text-white/30 select-none">|</span>
+        </div>
+
+        <!-- 2세트 (끊김 없는 연속 루프용 동일 복제) -->
+        <div class="flex items-center shrink-0" aria-hidden="true">
+            <a href="../main/index.html#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5 px-6 whitespace-nowrap">
+                <span><strong class="text-amber-300 font-black">한국애견연맹 공식복지몰</strong> 오픈기념 특별 할인이벤트(포인트 자동적립)</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </a>
+            <span class="text-white/30 select-none">|</span>
+
+            <a href="../main/index.html#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5 px-6 whitespace-nowrap">
+                <span><strong class="text-emerald-400 font-black">떨이장터</strong> : 깜짝 놀랄만한 파격세일을 경험해 보세요!</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </a>
+            <span class="text-white/30 select-none">|</span>
+
+            <a href="../main/index.html#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5 px-6 whitespace-nowrap">
+                <span><strong class="text-sky-300 font-black">인터넷 최저가</strong>로 구매하고 <strong class="text-amber-300 font-black">포인트도 자동적립</strong>, <strong class="text-emerald-400 font-black">반려동물 복지</strong>로 활용</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </a>
+            <span class="text-white/30 select-none">|</span>
+        </div>
     </div>
 </div>
 
