@@ -8,7 +8,7 @@ function escapeHtml(str) {
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/'/g, '');
 }
 
 // 현재 페이지 기준 상대 경로 안전 계산
