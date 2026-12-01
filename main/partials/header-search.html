@@ -81,24 +81,28 @@
     </a>
 
         <!-- 중앙 검색창 + 드롭다운 -->
-        <div id="search-box-wrapper" class="relative flex-1 max-w-3xl mx-auto">
-            <form action="../shopping/shopping.html" method="get" onsubmit="return handleSearchFormSubmit(event)">
-                <div class="relative flex items-center">
-                    <input type="text" id="header-search-input" name="keyword" autocomplete="off"
-                           onfocus="openSearchDropdown()"
-                           oninput="handleLiveSearch(this.value, event)"
-                           oncompositionend="handleLiveSearch(this.value, { isComposing: false })"
-                           placeholder="우리 아이 사료, 간식, 생필품까지 검색해보세요..."
-                           class="w-full h-10 sm:h-11 pl-4 pr-16 rounded-md bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
-                    <button type="button" id="search-clear-btn" onclick="clearSearchInput()" aria-label="검색어 지우기"
-                            class="hidden absolute right-9 top-0 h-full px-2 text-slate-400 hover:text-slate-600 text-xs">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                    <button type="submit" aria-label="검색" class="absolute right-0 top-0 h-full px-3.5 text-slate-600 hover:text-[#001952]">
-                        <i class="fa-solid fa-magnifying-glass text-base"></i>
-                    </button>
-                </div>
-            </form>
+    <div id="search-box-wrapper" class="relative flex-1 max-w-3xl mx-auto">
+    <form action="../shopping/shopping.html" method="get" onsubmit="return handleSearchFormSubmit(event)">
+        <div class="relative flex items-center">
+            <input type="text" id="header-search-input" name="keyword"
+                   autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                   onfocus="openSearchDropdown()"
+                   onclick="openSearchDropdown()"
+                   oncompositionstart="handleLiveSearch(this.value)"
+                   oncompositionupdate="handleLiveSearch(this.value)"
+                   oncompositionend="handleLiveSearch(this.value)"
+                   oninput="handleLiveSearch(this.value)"
+                   placeholder="우리 아이 사료, 간식, 생필품까지 검색해보세요..."
+                   class="w-full h-10 sm:h-11 pl-4 pr-16 rounded-md bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <button type="button" id="search-clear-btn" onclick="clearSearchInput()" aria-label="검색어 지우기"
+                    class="hidden absolute right-9 top-0 h-full px-2 text-slate-400 hover:text-slate-600 text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="submit" aria-label="검색" class="absolute right-0 top-0 h-full px-3.5 text-slate-600 hover:text-[#001952]">
+                <i class="fa-solid fa-magnifying-glass text-base"></i>
+            </button>
+        </div>
+    </form>
 
             <div id="search-dropdown"
                  class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 max-h-[78vh] overflow-y-auto">
