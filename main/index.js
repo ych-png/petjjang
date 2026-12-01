@@ -1,6 +1,16 @@
 const CART_STORAGE_KEY = 'petjjang_cart';
 let isAccountMenuOpen = false;
 
+// HTML 특수문자 이스케이프
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+}
+
 // 현재 페이지 기준 상대 경로 안전 계산
 function resolveRelativeUrl(relativePath) {
     try {
@@ -86,7 +96,7 @@ function handleMyPageClick(e) {
 // 헤더 / 드로어 / 히어로 버튼의 로그인·회원가입·마이페이지 UI 일괄 동기화
 function syncAuthUI() {
     const loggedIn = checkIsLoggedIn();
-    const userName = getLoggedInUserName();
+    const userName = escapeHtml(getLoggedInUserName());
     const headerAuth = document.getElementById('header-auth-area');
     const drawerAuth = document.getElementById('drawer-auth-area');
     const bannerActionBtn = document.getElementById('banner-action-btn');
@@ -277,7 +287,7 @@ function renderCartItems() {
         row.className = 'pt-2.5 first:pt-0 flex items-center justify-between gap-2 text-xs';
         row.innerHTML = `
             <div class="truncate">
-                <p class="font-bold text-slate-900 truncate">${item.name}</p>
+                <p class="font-bold text-slate-900 truncate">${escapeHtml(item.name)}</p>
                 <span class="text-slate-500">${Number(item.price || 0).toLocaleString()}원 × ${qty}개</span>
                 <span class="text-emerald-600 font-bold ml-1">(+${((Number(item.saved) || 0) * qty).toLocaleString()}P 절약)</span>
             </div>
@@ -304,8 +314,8 @@ function clearCart() {
 
 function updateCartSummary() {
     const cart = getCart();
-    const totalPrice = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (item.quantity || 1)), 0);
-    const totalSaved = cart.reduce((sum, item) => sum + ((Number(item.saved) || 0) * (item.quantity || 1)), 0);
+    const totalPrice = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
+    const totalSaved = cart.reduce((sum, item) => sum + ((Number(item.saved) || 0) * (Number(item.quantity) || 1)), 0);
 
     let usedOptionPoints = 0;
     document.querySelectorAll('.care-option-chk:checked').forEach(chk => {
@@ -329,7 +339,7 @@ function checkoutOrder() {
         showNotice('장바구니에 상품을 먼저 담아주세요.');
         return;
     }
-    const totalSaved = cart.reduce((sum, item) => sum + ((Number(item.saved) || 0) * (item.quantity || 1)), 0);
+    const totalSaved = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
     let usedOptionPoints = 0;
     document.querySelectorAll('.care-option-chk:checked').forEach(chk => {
         usedOptionPoints += Number(chk.getAttribute('data-cost') || 0);
@@ -437,10 +447,63 @@ function changeBanner(direction) {
     showSlide(currentSlide);
 }
 
+// 7. 검색 드롭다운 제어 (모바일에서 화면 가로폭에 맞춰 넓게 표시)
+function syncMobileSearchDropdownWidth() {
+    const dropdown = document.getElementById('search-dropdown');
+    if (!dropdown) return;
+
+    if (window.innerWidth < 640) {
+        const sideMargin = 12;
+        const targetWidth = Math.max(260, document.documentElement.clientWidth - sideMargin * 2);
+
+        dropdown.style.position = 'fixed';
+        dropdown.style.left = `${sideMargin}px`;
+        dropdown.style.right = `${sideMargin}px`;
+        dropdown.style.width = `${targetWidth}px`;
+        dropdown.style.maxWidth = `${targetWidth}px`;
+        dropdown.style.transform = 'none';
+    } else {
+        dropdown.style.position = '';
+        dropdown.style.left = '';
+        dropdown.style.right = '';
+        dropdown.style.width = '';
+        dropdown.style.maxWidth = '';
+        dropdown.style.transform = '';
+    }
+}
+
+function openSearchDropdown() {
+    const dropdown = document.getElementById('search-dropdown');
+    const input = document.getElementById('header-search-input');
+    if (!dropdown) return;
+
+    dropdown.classList.remove('hidden');
+    syncMobileSearchDropdownWidth();
+
+    if (input && typeof handleLiveSearch === 'function') {
+        handleLiveSearch(input.value);
+    }
+}
+
+function closeSearchDropdown() {
+    document.getElementById('search-dropdown')?.classList.add('hidden');
+}
+
+function clearSearchInput() {
+    const input = document.getElementById('header-search-input');
+    if (!input) return;
+    input.value = '';
+    input.focus();
+    if (typeof handleLiveSearch === 'function') {
+        handleLiveSearch('');
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     syncAuthUI();
     updateHeaderCartBadge();
     consumeWelcomeNotice();
+    syncMobileSearchDropdownWidth();
     setInterval(() => changeBanner(1), 5000);
 });
 
@@ -449,10 +512,28 @@ document.addEventListener('click', (e) => {
     if (isAccountMenuOpen && authArea && !authArea.contains(e.target)) {
         closeAccountMenu();
     }
+
+    const searchWrapper = document.getElementById('search-box-wrapper');
+    const searchDropdown = document.getElementById('search-dropdown');
+    const clickedInsideSearch =
+        (searchWrapper && searchWrapper.contains(e.target)) ||
+        (searchDropdown && searchDropdown.contains(e.target));
+
+    if (!clickedInsideSearch) {
+        closeSearchDropdown();
+    }
 });
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         closeAccountMenu();
+        closeSearchDropdown();
+    }
+});
+
+window.addEventListener('resize', () => {
+    const dropdown = document.getElementById('search-dropdown');
+    if (dropdown && !dropdown.classList.contains('hidden')) {
+        syncMobileSearchDropdownWidth();
     }
 });
