@@ -1,770 +1,677 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>펫짱 (PetJjang) - 쇼핑몰</title>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- 메인 CSS -->
     <link rel="stylesheet" href="../main/index.css">
 </head>
+
 <body class="bg-slate-50 text-slate-800 pb-28">
 
-    <!-- 1. Petco 스타일 최상단 블랙 프로모션 바 -->
-    <div class="bg-[#111111] text-white text-xs py-2 px-4">
-        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2.5 text-center">
-            <span class="bg-[#22c55e] text-[#052e16] font-black text-[10px] px-2 py-0.5 rounded-full tracking-wide">DEAL</span>
-            <a href="../main/index.html#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5">
-                <span>오늘의 펫짱 장터 특가 · 최대 50% 절약 + 포인트 자동적립</span>
-                <i class="fa-solid fa-arrow-right text-[11px]"></i>
-            </a>
-        </div>
-    </div>
 
-    <!-- 2. Petco 스타일 네이비 메인 헤더 -->
-    <header class="bg-[#001952] text-white sticky top-0 z-50 shadow-md">
-        <div class="max-w-7xl mx-auto px-4 h-16 sm:h-[72px] flex items-center gap-3 sm:gap-5">
-            <!-- 좌측 카테고리 햄버거 버튼 -->
-            <button type="button" id="category-menu-btn" onclick="if(typeof toggleCategoryDrawer === 'function') toggleCategoryDrawer()" aria-label="전체 카테고리 열기" aria-expanded="false"
-                    class="w-10 h-10 rounded-lg hover:bg-white/10 flex items-center justify-center text-white text-xl shrink-0 transition">
-                <i id="category-menu-icon" class="fa-solid fa-bars"></i>
-            </button>
+    <!-- ==========================================
+         1. 공통 Header 삽입 영역
+    =========================================== -->
 
-            <!-- 브랜드 로고 -->
-            <a href="../main/index.html" class="flex items-center gap-1.5 shrink-0 group">
-                <span class="text-2xl sm:text-[26px] font-black tracking-tight text-white">petjjang</span>
-                <span class="text-[11px] font-extrabold text-amber-300 border border-amber-300/60 px-1.5 py-0.5 rounded-md hidden sm:inline-block">펫짱</span>
-            </a>
+    <div id="shared-header-container"></div>
 
-            <!-- 중앙 대형 화이트 검색창 + 실시간 추천/검색 드롭다운 -->
-            <div id="search-box-wrapper" class="relative flex-1 max-w-3xl mx-auto">
-                <form action="shopping.html" method="get" onsubmit="return handleSearchFormSubmit(event)">
-                    <div class="relative flex items-center">
-                        <input type="text" id="header-search-input" name="keyword" autocomplete="off"
-                               onfocus="openSearchDropdown()"
-                               oninput="handleLiveSearch(this.value, event)"
-                               oncompositionend="handleLiveSearch(this.value, { isComposing: false })"
-                               placeholder="우리 아이 사료, 간식, 생필품까지 검색해보세요..."
-                               class="w-full h-10 sm:h-11 pl-4 pr-16 rounded-md bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <button type="button" id="search-clear-btn" onclick="clearSearchInput()" aria-label="검색어 지우기"
-                                class="hidden absolute right-9 top-0 h-full px-2 text-slate-400 hover:text-slate-600 text-xs">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                        <button type="submit" aria-label="검색" class="absolute right-0 top-0 h-full px-3.5 text-slate-600 hover:text-[#001952]">
-                            <i class="fa-solid fa-magnifying-glass text-base"></i>
-                        </button>
-                    </div>
-                </form>
 
-                <!-- 검색창 클릭 / 입력 시 펼쳐지는 패널 -->
-                <div id="search-dropdown"
-                     class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 max-h-[78vh] overflow-y-auto">
-                    <div id="search-default-view" class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-                        <!-- 좌측: 추천 카테고리 & 추천 브랜드 -->
-                        <div class="md:col-span-4 p-4 sm:p-5 space-y-5 bg-slate-50/50">
-                            <div>
-                                <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-2.5">
-                                    추천 카테고리 · TRENDING CATEGORIES
-                                </h4>
-                                <ul id="trending-category-list" class="space-y-1 text-xs font-bold text-slate-700 divide-y divide-slate-100">
-                                    <li class="pt-1 first:pt-0">
-                                        <button type="button" data-filter-type="category" data-filter-value="애완견용 사료 · 간식" data-cat="pet" data-keyword="사료"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            애완견용 사료 · 간식
-                                        </button>
-                                    </li>
-                                    <li class="pt-1">
-                                        <button type="button" data-filter-type="category" data-filter-value="애완묘용 모래 · 주식캔" data-cat="cat" data-keyword="모래"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            애완묘용 모래 · 주식캔
-                                        </button>
-                                    </li>
-                                    <li class="pt-1">
-                                        <button type="button" data-filter-type="category" data-filter-value="집사용 생필품 최저가" data-cat="human" data-keyword="세제"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            집사용 생필품 최저가
-                                        </button>
-                                    </li>
-                                    <li class="pt-1">
-                                        <button type="button" data-filter-type="category" data-filter-value="대용량 배변패드 · 위생" data-cat="pet" data-keyword="배변패드"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            대용량 배변패드 · 위생
-                                        </button>
-                                    </li>
-                                    <li class="pt-1">
-                                        <button type="button" data-filter-type="category" data-filter-value="관절 · 눈물 · 유산균" data-cat="pet" data-keyword="영양제"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            관절 · 눈물 · 유산균
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
-
-                            <div>
-                                <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-2.5">
-                                    추천 브랜드 · TRENDING BRANDS
-                                </h4>
-                                <ul id="trending-brand-list" class="space-y-1 text-xs font-bold text-slate-700">
-                                    <li>
-                                        <button type="button" data-filter-type="brand" data-filter-value="내츄럴코어" data-keyword="내츄럴코어"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            내츄럴코어
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" data-filter-type="brand" data-filter-value="로얄캐닌" data-keyword="로얄캐닌"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            로얄캐닌
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" data-filter-type="brand" data-filter-value="ANF" data-keyword="ANF"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            ANF
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" data-filter-type="brand" data-filter-value="템테이션" data-keyword="템테이션"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            템테이션
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" data-filter-type="brand" data-filter-value="펫짱 PB" data-keyword="펫짱"
-                                                onclick="selectRightPanelFilter(this)"
-                                                class="search-filter-btn w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-[#001952] transition">
-                                            펫짱 PB
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <!-- 우측: 선택된 카테고리/브랜드 상품 & 펫 케어 가이드 표시 영역 -->
-                        <div id="search-right-panel" class="md:col-span-8 p-4 sm:p-5 space-y-6">
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-3">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <h4 id="search-right-title" class="text-[11px] font-black tracking-wider text-slate-500 uppercase">
-                                            추천 상품 · TRENDING PRODUCTS
-                                        </h4>
-                                        <button type="button" id="search-reset-filter-btn" onclick="resetRightPanelFilter()"
-                                                class="hidden text-[11px] font-bold text-slate-500 hover:text-[#001952] bg-slate-100 px-2 py-0.5 rounded-md transition">
-                                            ✕ 전체 추천 보기
-                                        </button>
-                                    </div>
-                                    <a id="search-view-all-link" href="shopping.html" class="text-[11px] font-bold text-[#001952] hover:underline shrink-0">
-                                        전체보기 →
-                                    </a>
-                                </div>
-                                <div id="search-trending-products" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
-                            </div>
-
-                            <div class="pt-3 border-t border-slate-100">
-                                <h4 id="search-guide-title" class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-3">
-                                    펫 케어 가이드 · TRENDING ARTICLES
-                                </h4>
-                                <div id="search-guide-list" class="space-y-2.5 text-xs">
-                                    <a href="../main/insurance.html" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-                                        <div class="w-14 h-10 rounded-lg bg-amber-100 flex items-center justify-center text-lg shrink-0">🛡️</div>
-                                        <span class="font-bold text-slate-800">절약 포인트로 펫보험 가입하고 병원비 부담 줄이는 법</span>
-                                    </a>
-                                    <a href="../main/membership.html" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-                                        <div class="w-14 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-lg shrink-0">🎓</div>
-                                        <span class="font-bold text-slate-800">한국애견연맹 협업 정회원·준회원 혜택 한눈에 보기</span>
-                                    </a>
-                                    <a href="../main/index.html#today-hotdeal" onclick="closeSearchDropdown()" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-                                        <div class="w-14 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-lg shrink-0">🔥</div>
-                                        <span class="font-bold text-slate-800">매일 열리는 3일장·5일장 특가로 연회비 이상 절약하기</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="search-live-view" class="hidden p-4 sm:p-5">
-                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                            <p id="search-live-summary" class="text-xs font-extrabold text-[#001952]"></p>
-                            <button type="button" onclick="goToFullSearchPage()" class="text-xs font-bold text-orange-600 hover:underline">
-                                쇼핑몰에서 자세히 보기 →
-                            </button>
-                        </div>
-                        <div id="search-live-results" class="divide-y divide-slate-100"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 우측 계정(로그인/회원가입 또는 마이페이지) + 장바구니 아이콘 -->
-            <div class="flex items-center gap-3 sm:gap-5 shrink-0">
-                <div id="header-auth-area" class="relative"></div>
-
-                <button type="button" onclick="if(typeof openCartModal === 'function') openCartModal()"
-                        class="relative flex flex-col items-center justify-center text-white hover:text-amber-300 transition pl-1">
-                    <i class="fa-solid fa-cart-shopping text-lg"></i>
-                    <span class="text-[10px] font-bold mt-0.5 hidden sm:inline">장바구니</span>
-                    <span id="header-cart-badge" class="absolute -top-1 -right-2 bg-orange-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
-                </button>
-            </div>
-        </div>
-    </header>
+    <!-- ==========================================
+         2. 쇼핑몰 메인 콘텐츠
+    =========================================== -->
 
     <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
-        <!-- 상단 타이틀 & 카테고리 필터 -->
+
         <section class="bg-white rounded-3xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-5">
+
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+
                 <div>
-                    <span class="inline-block bg-amber-100 text-[#001952] text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">PETJJANG SHOP</span>
-                    <h1 class="text-xl sm:text-2xl font-black text-[#001952]">🛍️ 펫짱 쇼핑몰</h1>
-                    <p class="text-xs text-slate-500 mt-1">반려동물 용품부터 집사용 생필품까지 한눈에 비교하고 골라담아 보세요.</p>
+                    <span class="inline-block bg-amber-100 text-[#001952] text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">
+                        PETJJANG SHOP
+                    </span>
+
+                    <h1 class="text-xl sm:text-2xl font-black text-[#001952]">
+                        🛍️ 펫짱 쇼핑몰
+                    </h1>
+
+                    <p class="text-xs text-slate-500 mt-1">
+                        반려동물 용품부터 집사용 생필품까지 한눈에 비교하고 골라담아 보세요.
+                    </p>
                 </div>
-                <a href="../main/index.html" class="text-xs font-extrabold text-[#001952] hover:text-orange-600 flex items-center gap-1.5">
-                    <i class="fa-solid fa-house"></i> 메인으로 돌아가기
+
+                <a href="../main/index.html"
+                   class="text-xs font-extrabold text-[#001952] hover:text-orange-600 flex items-center gap-1.5">
+
+                    <i class="fa-solid fa-house"></i>
+                    메인으로 돌아가기
+
                 </a>
+
             </div>
 
-            <!-- 메인 카테고리 필터 버튼 영역 -->
-            <div>
-                <h2 class="text-xs sm:text-sm font-black text-[#001952] mb-3">카테고리 선택</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs sm:text-sm font-extrabold">
-                    <button type="button" onclick="filterMainCategory('all', this)"
-                            class="p-3.5 border rounded-2xl transition main-cat-btn bg-[#001952] text-white border-[#001952] shadow-xs" data-cat="all">
-                        전체 상품
-                    </button>
-                    <button type="button" onclick="filterMainCategory('pet', this)"
-                            class="p-3.5 border border-slate-200 rounded-2xl hover:border-orange-500 hover:text-orange-600 transition main-cat-btn bg-white text-slate-700" data-cat="pet">
-                        🐾 애완견용 (내츄럴코어)
-                    </button>
-                    <button type="button" onclick="filterMainCategory('human', this)"
-                            class="p-3.5 border border-slate-200 rounded-2xl hover:border-orange-500 hover:text-orange-600 transition main-cat-btn bg-white text-slate-700" data-cat="human">
-                        🏠 반려인을 위한 생활용품
-                    </button>
-                </div>
+
+            <!-- 상품 카테고리 필터 -->
+
+            <div class="flex flex-wrap gap-2">
+
+                <button type="button"
+                        data-cat-filter="all"
+                        onclick="selectShopCategory('all')"
+                        class="shop-cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-[#001952] text-white transition">
+
+                    전체 상품
+
+                </button>
+
+                <button type="button"
+                        data-cat-filter="pet"
+                        onclick="selectShopCategory('pet')"
+                        class="shop-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+
+                    애완견용 (내츄럴코어)
+
+                </button>
+
+                <button type="button"
+                        data-cat-filter="human"
+                        onclick="selectShopCategory('human')"
+                        class="shop-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+
+                    반려인 생활용품
+
+                </button>
+
             </div>
+
         </section>
 
-        <!-- 분리된 상품 목록 HTML(product-list.html)이 동적으로 삽입될 영역 -->
+
+        <!-- 상품 목록 -->
+
         <div id="product-list-container"></div>
+
     </main>
 
-    <!-- 우측 하단 골라담기 플로팅 버튼 -->
-    <div id="cart-floating-container" class="fixed bottom-20 sm:bottom-20 right-5 z-40">
-        <button type="button" onclick="openCartModal()"
-                class="flex items-center gap-2 bg-[#001952] hover:bg-blue-900 text-white px-4 py-3 rounded-full shadow-lg transition-transform hover:scale-105 font-extrabold text-xs sm:text-sm">
-            <i class="fa-solid fa-basket-shopping text-amber-300 text-base"></i>
-            <span>골라담기</span>
-            <span id="cart-badge" class="bg-amber-400 text-[#001952] px-2 py-0.5 rounded-full text-xs font-black">0</span>
-        </button>
-    </div>
 
-    <!-- 골라담기 목록 모달 팝업 -->
-    <div id="cart-modal" class="fixed inset-0 bg-black/55 backdrop-blur-2xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden border border-slate-200">
-            <div class="flex items-center justify-between px-6 py-4 bg-[#001952] text-white">
-                <h3 class="text-base font-black flex items-center gap-2">
-                    <i class="fa-solid fa-basket-shopping text-amber-300"></i> 내 골라담기 목록
-                </h3>
-                <button type="button" onclick="closeCartModal()" class="text-blue-200 hover:text-white p-1 rounded-lg">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+    <!-- ==========================================
+         3. 골라담기 장바구니 모달
+    =========================================== -->
+
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+
+        <div onclick="closeCartModal()"
+             class="fixed inset-0 bg-black/50"></div>
+
+        <div class="relative z-10 max-w-lg mx-auto mt-16 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden mx-4 sm:mx-auto">
+
+            <div class="bg-[#001952] text-white px-5 py-4 flex items-center justify-between">
+
+                <div class="flex items-center gap-2">
+
+                    <h2 class="text-sm font-black">
+                        골라담기 장바구니
+                    </h2>
+
+                    <span id="modal-saved-badge"
+                          class="bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold px-2 py-0.5 rounded-full">
+                        절약 0P
+                    </span>
+
+                </div>
+
+                <button type="button"
+                        onclick="closeCartModal()"
+                        aria-label="장바구니 닫기"
+                        class="text-white/80 hover:text-white">
+
+                    <i class="fa-solid fa-xmark text-base"></i>
+
                 </button>
+
             </div>
-            <div id="cart-modal-body" class="p-6 overflow-y-auto flex-1 space-y-3 divide-y divide-slate-100"></div>
-            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
-                <div>
-                    <span class="text-[11px] text-slate-500 block">총 합계금액</span>
-                    <span id="cart-total-price" class="text-base font-black text-[#001952]">0원</span>
-                </div>
-                <div class="flex gap-2">
-                    <button type="button" onclick="clearCart()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition">전체 비우기</button>
-                    <button type="button" onclick="alert('주문/결제 연동 준비 중입니다!')" class="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xs font-extrabold transition">주문하기</button>
-                </div>
+
+            <div id="cart-items-list"
+                 class="p-5 max-h-72 overflow-y-auto divide-y divide-slate-100">
             </div>
+
+            <div class="px-5 py-4 bg-slate-50 border-t border-slate-200 space-y-2 text-xs">
+
+                <div class="flex items-center justify-between">
+
+                    <span class="text-slate-500 font-bold">
+                        총 결제 금액
+                    </span>
+
+                    <span id="modal-total-price"
+                          class="text-base font-black text-[#001952]">
+                        0원
+                    </span>
+
+                </div>
+
+                <div class="flex items-center justify-between">
+
+                    <span class="text-slate-500 font-bold">
+                        절약 혜택
+                    </span>
+
+                    <span id="modal-total-saved"
+                          class="font-extrabold text-emerald-600">
+                        0원 (잔여 0P)
+                    </span>
+
+                </div>
+
+                <div class="pt-2 flex items-center gap-2">
+
+                    <button type="button"
+                            onclick="clearCart()"
+                            class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold hover:bg-slate-100 transition">
+                        비우기
+                    </button>
+
+                    <button type="button"
+                            onclick="checkoutOrder()"
+                            class="flex-1 py-2.5 rounded-xl bg-[#001952] hover:bg-blue-950 text-white font-extrabold transition">
+                        주문하기
+                    </button>
+
+                </div>
+
+            </div>
+
         </div>
+
     </div>
 
-    <div id="layout-modals"></div>
-    <div id="layout-footer"></div>
 
-    <!-- Footer -->
-    <footer class="bg-[#001952] text-blue-100 text-xs py-8 border-t border-blue-900 mt-12">
-        <div class="max-w-7xl mx-auto px-4 space-y-2">
-            <p class="text-white font-black text-sm">펫짱 (PetJjang) 반려가구 멤버십 복지몰</p>
-            <p class="text-blue-200/80 leading-relaxed">반려동물 용품부터 생활용품까지 합리적인 쇼핑과 절약 리워드를 제공합니다.</p>
-            <p class="text-blue-300/60 pt-1">© PetJjang. All rights reserved.</p>
+    <!-- ==========================================
+         4. 안내 모달
+    =========================================== -->
+
+    <div id="petjjang-notice-modal"
+         class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+
+        <div class="fixed inset-0 bg-black/50"></div>
+
+        <div class="relative z-10 bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 text-center space-y-4">
+
+            <p id="petjjang-notice-message"
+               class="text-sm font-bold text-slate-800">
+            </p>
+
+            <button type="button"
+                    id="petjjang-notice-ok-btn"
+                    class="w-full py-2.5 rounded-xl bg-[#001952] text-white text-xs font-extrabold">
+                확인
+            </button>
+
         </div>
-    </footer>
+
+    </div>
+
+
+    <!-- ==========================================
+         5. URL 파라미터 처리
+    =========================================== -->
 
     <script>
-        const CART_STORAGE_KEY = 'petjjang_cart';
-        let cachedSearchProducts = null;
-        let activeRightFilter = null;
 
-        function safeEscape(str) {
-            return typeof escapeHtml === 'function'
-                ? escapeHtml(str)
-                : String(str ?? '')
-                    .replace(/&/g, '\u0026amp;')
-                    .replace(/</g, '\u0026lt;')
-                    .replace(/>/g, '\u0026gt;')
-                    .replace(/"/g, '\u0026quot;')
-                    .replace(/'/g, '\u0026#39;');
-        }
+        const urlParams = new URLSearchParams(
+            window.location.search
+        );
 
-        // --- 장바구니 상태 관리 ---
-        function getCart() {
+        window.initialKeyword =
+            urlParams.get('keyword') || '';
+
+        window.initialCategoryFilter =
+            urlParams.get('cat') || 'all';
+
+        window.initialPage =
+            parseInt(urlParams.get('page') || '1', 10) || 1;
+
+    </script>
+
+
+    <!-- ==========================================
+         6. JavaScript 파일 불러오기
+
+         순서 중요:
+         header.js → index.js
+    =========================================== -->
+
+    <script src="../main/partials/header.js"></script>
+
+    <script src="../main/index.js"></script>
+
+
+    <!-- ==========================================
+         7. 쇼핑몰 페이지 JavaScript
+    =========================================== -->
+
+    <script>
+
+        /* ==========================================
+           Header URL 경로 처리
+        =========================================== */
+
+        function resolveHeaderAssetUrl(relPath) {
+
             try {
-                return JSON.parse(localStorage.getItem(CART_STORAGE_KEY))
-                    || JSON.parse(localStorage.getItem('belluna_cart'))
-                    || [];
-            } catch (e) {
-                return [];
-            }
-        }
 
-        function saveCart(cart) {
-            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-            updateCartBadge();
-        }
+                return new URL(
+                    relPath,
+                    window.location.href
+                ).href;
 
-        function addToCart(product) {
-            const cart = getCart();
-            const existingIndex = cart.findIndex(item => item.name === product.name);
+            } catch (error) {
 
-            if (existingIndex > -1) {
-                cart[existingIndex].quantity = (cart[existingIndex].quantity || 1) + 1;
-            } else {
-                cart.push({
-                    name: product.name,
-                    brand: product.brand || 'PetJjang',
-                    price: Number(product.price) || 0,
-                    image: product.image || 'https://via.placeholder.com/300?text=PetJjang',
-                    quantity: 1
-                });
+                return relPath;
+
             }
 
-            saveCart(cart);
-            alert(`'${product.name}' 상품이 골라담기에 추가되었습니다.`);
         }
 
-        function updateCartBadge() {
-            const cart = getCart();
-            const totalCount = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
-            const badge = document.getElementById('cart-badge');
-            if (badge) badge.innerText = totalCount;
 
-            const headerBadge = document.getElementById('header-cart-badge');
-            if (headerBadge) headerBadge.innerText = totalCount;
-        }
+        /* ==========================================
+           Header 링크 경로 정리
+        =========================================== */
 
-        function openCartModal() {
-            renderCartModalList();
-            document.getElementById('cart-modal')?.classList.remove('hidden');
-        }
+        function normalizeHeaderPartialLinks(rootEl) {
 
-        function closeCartModal() {
-            document.getElementById('cart-modal')?.classList.add('hidden');
-        }
+            if (!rootEl) return;
 
-        function renderCartModalList() {
-            const container = document.getElementById('cart-modal-body');
-            const totalPriceEl = document.getElementById('cart-total-price');
-            if (!container) return;
+            const linkMap = {
 
-            const cart = getCart();
-            container.innerHTML = '';
+                'index.html': '../main/index.html',
 
-            if (cart.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12 text-slate-400 text-xs">
-                        <i class="fa-solid fa-basket-shopping text-3xl mb-2 block text-slate-300"></i>
-                        골라담은 상품이 없습니다.
-                    </div>
-                `;
-                if (totalPriceEl) totalPriceEl.innerText = '0원';
-                return;
-            }
+                'membership.html': '../main/membership.html',
 
-            let totalPrice = 0;
-            cart.forEach((item, index) => {
-                const qty = item.quantity || 1;
-                const price = Number(item.price) || 0;
-                const itemTotal = price * qty;
-                totalPrice += itemTotal;
+                'hanacard.html': '../main/hanacard.html',
 
-                const row = document.createElement('div');
-                row.className = "pt-3 first:pt-0 flex items-center justify-between gap-3";
-                row.innerHTML = `
-                    <div class="flex items-center gap-3 overflow-hidden">
-                        <img src="${safeEscape(item.image)}" alt="${safeEscape(item.name)}"
-                             class="w-12 h-12 object-cover rounded-xl bg-slate-100 shrink-0"
-                             onerror="this.src='https://via.placeholder.com/120?text=No+Image';">
-                        <div class="truncate">
-                            <span class="text-[10px] text-orange-600 font-extrabold block">${safeEscape(item.brand)}</span>
-                            <h4 class="text-xs font-bold text-slate-900 truncate">${safeEscape(item.name)}</h4>
-                            <span class="text-xs text-slate-500">${price.toLocaleString()}원 × ${qty}개</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-xs font-black text-[#001952]">${itemTotal.toLocaleString()}원</span>
-                        <button type="button" onclick="removeFromCart(${index})" class="text-slate-400 hover:text-rose-500 p-1">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(row);
-            });
+                'insurance.html': '../main/insurance.html',
 
-            if (totalPriceEl) totalPriceEl.innerText = totalPrice.toLocaleString() + '원';
-        }
+                'insurance-cat.html': '../main/insurance-cat.html',
 
-        function removeFromCart(index) {
-            const cart = getCart();
-            cart.splice(index, 1);
-            saveCart(cart);
-            renderCartModalList();
-        }
+                'my.html': '../mypage/my.html',
 
-        function clearCart() {
-            if (confirm('골라담기 목록을 모두 비우시겠습니까?')) {
-                localStorage.removeItem(CART_STORAGE_KEY);
-                localStorage.removeItem('belluna_cart');
-                saveCart([]);
-                renderCartModalList();
-            }
-        }
+                'shopping.html': '../shopping/shopping.html'
 
-        // --- 검색 드롭다운 및 실시간 검색 (header-search.html 동일 동작) ---
-        async function loadSearchProducts() {
-            if (Array.isArray(cachedSearchProducts)) return cachedSearchProducts;
-            const candidates = ['../goods_list/products.json', './goods_list/products.json', 'products.json'];
-            for (const url of candidates) {
-                try {
-                    const res = await fetch(url);
-                    if (res.ok) {
-                        const list = await res.json();
-                        cachedSearchProducts = Array.isArray(list) ? list : [];
-                        return cachedSearchProducts;
-                    }
-                } catch (_) {
-                    // 다음 경로 시도
-                }
-            }
-            cachedSearchProducts = [];
-            return cachedSearchProducts;
-        }
-
-        function escapeRegExp(str) {
-            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        }
-
-        function highlightKeyword(text, keyword) {
-            const safeText = String(text || '');
-            const trimmed = keyword.trim();
-            if (!trimmed) return safeText;
-            const regex = new RegExp(`(${escapeRegExp(trimmed)})`, 'gi');
-            return safeText.replace(regex, '<mark class="bg-amber-200 text-[#001952] px-0.5 rounded-xs font-black">$1</mark>');
-        }
-
-        function renderSearchProductCards(items, products) {
-            const container = document.getElementById('search-trending-products');
-            if (!container) return;
-
-            if (!items || items.length === 0) {
-                container.innerHTML = `<p class="col-span-full text-xs text-slate-400 py-4">표시할 추천 상품이 없습니다.</p>`;
-                return;
-            }
-
-            container.innerHTML = items.slice(0, 5).map((item) => {
-                const originalIdx = products.indexOf(item);
-                const detailIdx = originalIdx > -1 ? originalIdx : 0;
-                const priceText = (Number(item.price) || 0).toLocaleString() + '원';
-                const safeName = safeEscape(item.name || '상품명 없음');
-                const safeImg = safeEscape(item.image || '');
-
-                return `
-                    <a href="detail.html?id=${detailIdx}" onclick="closeSearchDropdown()"
-                       class="group flex flex-col justify-between p-2 rounded-xl hover:bg-slate-50 transition text-left">
-                        <div>
-                            <div class="w-full h-24 rounded-lg bg-slate-100 border border-slate-200/70 overflow-hidden flex items-center justify-center mb-2">
-                                <img src="${safeImg}" alt="${safeName}"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                                     onerror="this.src='https://via.placeholder.com/160?text=PetJjang';">
-                            </div>
-                            <p class="text-[11px] font-bold text-slate-800 line-clamp-2 leading-snug">${safeName}</p>
-                        </div>
-                        <p class="text-xs font-black text-[#001952] mt-1.5 pt-1 border-t border-slate-100">${priceText}</p>
-                    </a>
-                `;
-            }).join('');
-        }
-
-        async function refreshRightPanel(products) {
-            const list = Array.isArray(products) ? products : await loadSearchProducts();
-            const titleEl = document.getElementById('search-right-title');
-            const resetBtn = document.getElementById('search-reset-filter-btn');
-            const viewAllLink = document.getElementById('search-view-all-link');
-
-            if (!activeRightFilter) {
-                if (titleEl) titleEl.textContent = '추천 상품 · TRENDING PRODUCTS';
-                if (resetBtn) resetBtn.classList.add('hidden');
-                if (viewAllLink) viewAllLink.href = 'shopping.html';
-                renderSearchProductCards(list.slice(0, 5), list);
-                return;
-            }
-
-            const { label, cat, keyword } = activeRightFilter;
-            const lowerKw = String(keyword || '').toLowerCase();
-            const filtered = list.filter(item => {
-                const name = String(item.name || '').toLowerCase();
-                const brand = String(item.brand || '').toLowerCase();
-                const itemCat = String(item.category || '').toLowerCase();
-                const matchKeyword = !lowerKw || name.includes(lowerKw) || brand.includes(lowerKw);
-                const matchCat = !cat || !itemCat || itemCat.includes(cat.toLowerCase());
-                return matchKeyword && matchCat;
-            });
-
-            if (titleEl) titleEl.textContent = `${label} 추천 상품`;
-            if (resetBtn) resetBtn.classList.remove('hidden');
-            if (viewAllLink) {
-                const query = keyword ? `?keyword=${encodeURIComponent(keyword)}` : (cat ? `?cat=${encodeURIComponent(cat)}` : '');
-                viewAllLink.href = `shopping.html${query}`;
-            }
-            renderSearchProductCards(filtered.length > 0 ? filtered : list.slice(0, 5), list);
-        }
-
-        async function selectRightPanelFilter(btnEl) {
-            if (!btnEl) return;
-            document.querySelectorAll('.search-filter-btn').forEach(b => {
-                b.classList.remove('bg-[#001952]', 'text-white');
-            });
-            btnEl.classList.add('bg-[#001952]', 'text-white');
-
-            activeRightFilter = {
-                label: btnEl.getAttribute('data-filter-value') || btnEl.textContent.trim(),
-                cat: btnEl.getAttribute('data-cat') || '',
-                keyword: btnEl.getAttribute('data-keyword') || ''
             };
-            await refreshRightPanel();
-        }
 
-        async function resetRightPanelFilter() {
-            activeRightFilter = null;
-            document.querySelectorAll('.search-filter-btn').forEach(b => {
-                b.classList.remove('bg-[#001952]', 'text-white');
+            rootEl.querySelectorAll('a[href]').forEach(a => {
+
+                const href = a.getAttribute('href');
+
+                if (linkMap[href]) {
+
+                    a.setAttribute(
+                        'href',
+                        resolveHeaderAssetUrl(linkMap[href])
+                    );
+
+                }
+
             });
-            await refreshRightPanel();
+
+            rootEl.querySelectorAll('form[action]').forEach(form => {
+
+                const action = form.getAttribute('action');
+
+                if (
+                    action === 'shopping.html' ||
+                    action === '../shopping/shopping.html'
+                ) {
+
+                    form.setAttribute(
+                        'action',
+                        resolveHeaderAssetUrl('../shopping/shopping.html')
+                    );
+
+                }
+
+            });
+
         }
 
-        async function openSearchDropdown() {
-            const dropdown = document.getElementById('search-dropdown');
-            const input = document.getElementById('header-search-input');
-            if (!dropdown || !input) return;
 
-            dropdown.classList.remove('hidden');
+        /* ==========================================
+           Header 초기화
+        =========================================== */
+
+        function syncHeaderSearchPartials() {
+
+            const container = document.getElementById(
+                'shared-header-container'
+            );
+
+            if (container) {
+
+                normalizeHeaderPartialLinks(container);
+
+            }
+
+            // 카테고리 드로어
+            if (typeof getOrCreateCategoryDrawer === 'function') {
+                getOrCreateCategoryDrawer();
+            }
+
+            // 프로모션 배너
+            if (typeof syncPromotionTicker === 'function') {
+                syncPromotionTicker();
+            }
+
+            // 모바일 검색 레이아웃
+            if (typeof syncMobileSearchLayout === 'function') {
+                syncMobileSearchLayout();
+            }
+
+            // 추천 상품
+            if (typeof renderTrendingSearchProducts === 'function') {
+                renderTrendingSearchProducts();
+            }
+
+            // 로그인
+            if (typeof syncAuthUI === 'function') {
+                syncAuthUI();
+            }
+
+            // 장바구니 배지
+            if (typeof updateHeaderCartBadge === 'function') {
+                updateHeaderCartBadge();
+            }
+
+            // 검색창 너비
             if (typeof syncMobileSearchDropdownWidth === 'function') {
                 syncMobileSearchDropdownWidth();
             }
-            const products = await loadSearchProducts();
-            await refreshRightPanel(products);
-            await handleLiveSearch(input.value, { isComposing: false });
+
         }
 
-        function closeSearchDropdown() {
-            document.getElementById('search-dropdown')?.classList.add('hidden');
-        }
 
-        function clearSearchInput() {
-            const input = document.getElementById('header-search-input');
-            if (!input) return;
-            input.value = '';
-            input.focus();
-            handleLiveSearch('', { isComposing: false });
-        }
+        /* ==========================================
+           공통 Header HTML 불러오기
+        =========================================== */
 
-        function selectSearchKeyword(keyword) {
-            const input = document.getElementById('header-search-input');
-            if (!input) return;
-            input.value = keyword;
-            input.focus();
-            handleLiveSearch(keyword, { isComposing: false });
-        }
+        async function hydrateHeaderSearchPartial() {
 
-        function goToFullSearchPage() {
-            const keyword = document.getElementById('header-search-input')?.value.trim() || '';
-            window.location.href = `shopping.html?keyword=${encodeURIComponent(keyword)}`;
-        }
+            const container = document.getElementById(
+                'shared-header-container'
+            );
 
-        function handleSearchFormSubmit(e) {
-            e.preventDefault();
-            goToFullSearchPage();
-            return false;
-        }
-
-        async function handleLiveSearch(rawValue, event) {
-            if (event && event.isComposing) {
-                return;
-            }
-
-            const clearBtn = document.getElementById('search-clear-btn');
-            const defaultView = document.getElementById('search-default-view');
-            const liveView = document.getElementById('search-live-view');
-            const summaryEl = document.getElementById('search-live-summary');
-            const resultsEl = document.getElementById('search-live-results');
-            if (!defaultView || !liveView || !summaryEl || !resultsEl) return;
-
-            const keyword = String(rawValue || '').trim();
-            if (clearBtn) {
-                clearBtn.classList.toggle('hidden', keyword.length === 0);
-            }
-
-            if (!keyword) {
-                defaultView.classList.remove('hidden');
-                liveView.classList.add('hidden');
-                return;
-            }
-
-            defaultView.classList.add('hidden');
-            liveView.classList.remove('hidden');
-
-            const products = await loadSearchProducts();
-            const lower = keyword.toLowerCase();
-
-            const matched = products
-                .map((item, idx) => ({ item, idx }))
-                .filter(({ item }) => {
-                    const name = String(item.name || '').toLowerCase();
-                    const brand = String(item.brand || '').toLowerCase();
-                    return name.includes(lower) || brand.includes(lower);
-                });
-
-            const safeKeyword = safeEscape(keyword);
-            summaryEl.innerHTML = `"<span class="text-orange-600">${safeKeyword}</span>" 검색 결과 <span class="text-slate-500 font-bold">(${matched.length}개)</span>`;
-
-            if (matched.length === 0) {
-                resultsEl.innerHTML = `
-                    <div class="py-8 text-center space-y-2">
-                        <p class="text-xs font-bold text-slate-500">"${safeKeyword}"가 포함된 제품을 찾지 못했습니다.</p>
-                        <button type="button" onclick="goToFullSearchPage()" class="text-xs font-extrabold text-[#001952] underline">
-                            전체 쇼핑몰에서 검색하기
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            resultsEl.innerHTML = matched.slice(0, 12).map(({ item, idx }) => {
-                const priceText = (Number(item.price) || 0).toLocaleString() + '원';
-                const brandEscaped = safeEscape(item.brand || 'PetJjang');
-                const nameEscaped = safeEscape(item.name || '상품명 없음');
-                const safeBrand = highlightKeyword(brandEscaped, safeKeyword);
-                const safeName = highlightKeyword(nameEscaped, safeKeyword);
-                const safeImg = safeEscape(item.image || '');
-
-                return `
-                    <a href="detail.html?id=${idx}" onclick="closeSearchDropdown()"
-                       class="py-2.5 px-2 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <img src="${safeImg}" alt="${nameEscaped}"
-                                 class="w-11 h-11 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0"
-                                 onerror="this.src='https://via.placeholder.com/100?text=No+Img';">
-                            <div class="min-w-0">
-                                <span class="block text-[10px] font-extrabold text-orange-600 truncate">${safeBrand}</span>
-                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${safeName}</p>
-                            </div>
-                        </div>
-                        <span class="text-xs sm:text-sm font-black text-[#001952] shrink-0">${priceText}</span>
-                    </a>
-                `;
-            }).join('');
-        }
-
-        // --- 카테고리 필터 & 상품 목록 로드 ---
-        function updateCategoryUI(categoryType) {
-            document.querySelectorAll('.main-cat-btn').forEach(btn => {
-                if (btn.getAttribute('data-cat') === categoryType) {
-                    btn.className = "p-3.5 border rounded-2xl transition main-cat-btn bg-[#001952] text-white border-[#001952] shadow-xs";
-                } else {
-                    btn.className = "p-3.5 border border-slate-200 rounded-2xl hover:border-orange-500 hover:text-orange-600 transition main-cat-btn bg-white text-slate-700";
-                }
-            });
-        }
-
-        function filterMainCategory(categoryType) {
-            updateCategoryUI(categoryType);
-            window.initialCategoryFilter = categoryType;
-            if (typeof window.applyExternalCategoryFilter === 'function') {
-                window.applyExternalCategoryFilter(categoryType);
-            }
-        }
-
-        document.addEventListener("DOMContentLoaded", async function () {
-            if (typeof renderHeader === 'function') {
-                renderHeader('shopping.html');
-            }
-
-            updateCartBadge();
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const savedCat = urlParams.get('cat') || 'all';
-            const savedPage = parseInt(urlParams.get('page'), 10) || 1;
-            const savedKeyword = urlParams.get('keyword') || '';
-
-            window.initialCategoryFilter = savedCat;
-            window.initialPage = savedPage;
-            window.initialKeyword = savedKeyword;
-            updateCategoryUI(savedCat);
-
-            const products = await loadSearchProducts();
-            await refreshRightPanel(products);
+            if (!container) return false;
 
             try {
-                const response = await fetch('product-list.html');
-                if (!response.ok) throw new Error('product-list.html 로드 실패');
-                const html = await response.text();
-                const container = document.getElementById('product-list-container');
-                if (container) {
-                    container.innerHTML = html;
-                    container.querySelectorAll('script').forEach(script => {
-                        const newScript = document.createElement('script');
-                        if (script.src) {
-                            newScript.src = script.src;
-                        } else {
-                            newScript.text = script.innerHTML;
-                        }
-                        document.body.appendChild(newScript);
-                    });
+
+                const headerUrl = resolveHeaderAssetUrl(
+                    '../main/partials/header-search.html'
+                );
+
+                const response = await fetch(headerUrl, {
+                    cache: 'no-cache'
+                });
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        `HTTP ${response.status}`
+                    );
+
                 }
+
+                const headerHTML = await response.text();
+
+                container.innerHTML = headerHTML;
+
+                // Header 링크 경로 및 기존 기능 초기화
+                syncHeaderSearchPartials();
+
+                // header.js에 Header 삽입 완료 알림
+                document.dispatchEvent(
+                    new CustomEvent('header:loaded')
+                );
+
+                console.log(
+                    '[Shopping] 공통 Header 로드 완료'
+                );
+
+                return true;
+
             } catch (error) {
-                console.error('상품 목록 컴포넌트를 불러오는 중 오류 발생:', error);
-                const container = document.getElementById('product-list-container');
-                if (container) {
-                    container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-rose-500 border border-slate-200">상품 목록(product-list.html)을 불러오지 못했습니다.</div>';
+
+                console.error(
+                    '[Shopping] Header 로드 실패:',
+                    error
+                );
+
+                container.innerHTML = `
+                    <div class="text-center py-4 text-sm text-red-500">
+                        Header를 불러오지 못했습니다.
+                    </div>
+                `;
+
+                return false;
+
+            }
+
+        }
+
+
+        /* ==========================================
+           쇼핑몰 카테고리 버튼 동기화
+        =========================================== */
+
+        function syncShopCategoryButtons(cat) {
+
+            document.querySelectorAll(
+                '.shop-cat-btn'
+            ).forEach(btn => {
+
+                const active =
+                    btn.getAttribute('data-cat-filter') === cat;
+
+                btn.className = active
+
+                    ? 'shop-cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-[#001952] text-white transition'
+
+                    : 'shop-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+            });
+
+        }
+
+
+        /* ==========================================
+           쇼핑몰 카테고리 선택
+        =========================================== */
+
+        function selectShopCategory(cat) {
+
+            window.currentSelectedCategory = cat;
+
+            syncShopCategoryButtons(cat);
+
+            if (
+                typeof window.applyExternalCategoryFilter === 'function'
+            ) {
+
+                window.applyExternalCategoryFilter(cat);
+
+            }
+
+        }
+
+
+        /* ==========================================
+           상품 목록 HTML 불러오기
+        =========================================== */
+
+        async function loadProductListPartial() {
+
+            const container = document.getElementById(
+                'product-list-container'
+            );
+
+            if (!container) return;
+
+            try {
+
+                const productUrl = resolveHeaderAssetUrl(
+                    'product-list.html'
+                );
+
+                const response = await fetch(productUrl);
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        `HTTP ${response.status}`
+                    );
+
                 }
-            }
-        });
 
-        document.addEventListener('click', (e) => {
-            const wrapper = document.getElementById('search-box-wrapper');
-            if (wrapper && !wrapper.contains(e.target)) {
-                closeSearchDropdown();
-            }
-        });
+                const html = await response.text();
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeSearchDropdown();
-                closeCartModal();
+                const doc = new DOMParser().parseFromString(
+                    html,
+                    'text/html'
+                );
+
+                // 상품 목록 HTML 삽입
+                Array.from(doc.body.childNodes).forEach(node => {
+
+                    if (node.nodeName !== 'SCRIPT') {
+
+                        container.appendChild(
+                            document.importNode(node, true)
+                        );
+
+                    }
+
+                });
+
+                // 상품 목록 내부 스크립트 실행
+                doc.querySelectorAll('script').forEach(oldScript => {
+
+                    const newScript = document.createElement('script');
+
+                    if (oldScript.src) {
+
+                        newScript.src = new URL(
+                            oldScript.src,
+                            productUrl
+                        ).href;
+
+                    } else {
+
+                        newScript.textContent =
+                            oldScript.textContent;
+
+                    }
+
+                    document.body.appendChild(newScript);
+
+                });
+
+            } catch (error) {
+
+                console.error(
+                    '[Shopping] 상품 목록 로드 실패:',
+                    error
+                );
+
+                container.innerHTML = `
+                    <p class="text-center text-rose-500 py-10 text-sm">
+                        상품 목록을 불러오지 못했습니다.
+                    </p>
+                `;
+
             }
-        });
+
+        }
+
+
+        /* ==========================================
+           페이지 초기화
+        =========================================== */
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            async function () {
+
+                console.log(
+                    '[Shopping] 페이지 초기화 시작'
+                );
+
+                // 1. 카테고리 초기화
+                syncShopCategoryButtons(
+                    window.initialCategoryFilter
+                );
+
+                // 2. Header 불러오기
+                await hydrateHeaderSearchPartial();
+
+                // 3. 상품 목록 불러오기
+                await loadProductListPartial();
+
+                // 4. 검색어 초기값이 있다면 검색 실행
+                if (window.initialKeyword) {
+
+                    const searchInput = document.getElementById(
+                        'header-search-input'
+                    );
+
+                    if (searchInput) {
+
+                        searchInput.value = window.initialKeyword;
+
+                        if (typeof handleLiveSearch === 'function') {
+
+                            handleLiveSearch(
+                                window.initialKeyword,
+                                { isComposing: false }
+                            );
+
+                        }
+
+                    }
+
+                }
+
+                // 5. 카테고리 필터 적용
+                if (
+                    window.initialCategoryFilter !== 'all' &&
+                    typeof window.applyExternalCategoryFilter === 'function'
+                ) {
+
+                    window.applyExternalCategoryFilter(
+                        window.initialCategoryFilter
+                    );
+
+                }
+
+                console.log(
+                    '[Shopping] 쇼핑몰 초기화 완료'
+                );
+
+            }
+
+        );
+
     </script>
-    <script src="../main/index.js"></script>
+
 </body>
 </html>
