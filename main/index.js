@@ -1,10 +1,11 @@
 const CART_STORAGE_KEY = 'petjjang_cart';
 let isAccountMenuOpen = false;
+let bannerTimerId = null;
 
 // HTML 특수문자 이스케이프
 function escapeHtml(str) {
     return String(str ?? '')
-  .replace(/&/g, '\u0026amp;')
+        .replace(/&/g, '\u0026amp;')
         .replace(/</g, '\u0026lt;')
         .replace(/>/g, '\u0026gt;')
         .replace(/"/g, '\u0026quot;')
@@ -41,7 +42,7 @@ function showNotice(message, onConfirm) {
     };
 }
 
-// 1. 로그인 상태 확인 및 "환영합니다." 안내 처리
+// 1. 로그인 상태 확인 및 안내 처리
 function checkIsLoggedIn() {
     return localStorage.getItem('isLoggedIn') === 'true' || sessionStorage.getItem('isLoggedIn') === 'true';
 }
@@ -64,7 +65,6 @@ function consumeWelcomeNotice() {
     }
 }
 
-// 계정 드롭다운 토글 / 닫기
 function toggleAccountMenu(e) {
     if (e) e.stopPropagation();
     isAccountMenuOpen = !isAccountMenuOpen;
@@ -77,7 +77,6 @@ function closeAccountMenu() {
     syncAuthUI();
 }
 
-// 마이페이지 클릭 시 로그인 여부 및 경로 확인
 function handleMyPageClick(e) {
     if (checkIsLoggedIn()) {
         if (e) e.preventDefault();
@@ -93,7 +92,6 @@ function handleMyPageClick(e) {
     return false;
 }
 
-// 헤더 / 드로어 / 히어로 버튼의 로그인·회원가입·마이페이지 UI 일괄 동기화
 function syncAuthUI() {
     const loggedIn = checkIsLoggedIn();
     const userName = escapeHtml(getLoggedInUserName());
@@ -212,7 +210,7 @@ function scrollCarousel(id, amount) {
     if (el) el.scrollBy({ left: amount, behavior: 'smooth' });
 }
 
-// 3. 장바구니 관리 (총 구입금액 + 절약포인트 연동)
+// 3. 장바구니 관리
 function getCart() {
     try {
         return JSON.parse(localStorage.getItem(CART_STORAGE_KEY))
@@ -433,21 +431,24 @@ let currentSlide = 0;
 function showSlide(index) {
     const slides = document.querySelectorAll('.banner-slide');
     const indicator = document.getElementById('slide-indicator');
+    if (slides.length === 0) return;
+
+    const safeIndex = ((index % slides.length) + slides.length) % slides.length;
+    currentSlide = safeIndex;
     slides.forEach((slide, i) => {
         slide.classList.remove('active');
-        if (i === index) slide.classList.add('active');
+        if (i === safeIndex) slide.classList.add('active');
     });
-    if (indicator) indicator.innerText = `${index + 1} / ${slides.length}`;
+    if (indicator) indicator.innerText = `${safeIndex + 1} / ${slides.length}`;
 }
 
 function changeBanner(direction) {
     const slides = document.querySelectorAll('.banner-slide');
     if (slides.length === 0) return;
-    currentSlide = (currentSlide + direction + slides.length) % slides.length;
-    showSlide(currentSlide);
+    showSlide(currentSlide + direction);
 }
 
-// 7. 검색 드롭다운 제어 (모바일에서 화면 가로폭에 맞춰 넓게 표시)
+// 7. 검색 드롭다운 제어
 function syncMobileSearchDropdownWidth() {
     const dropdown = document.getElementById('search-dropdown');
     if (!dropdown) return;
@@ -472,39 +473,19 @@ function syncMobileSearchDropdownWidth() {
     }
 }
 
-function openSearchDropdown() {
-    const dropdown = document.getElementById('search-dropdown');
-    const input = document.getElementById('header-search-input');
-    if (!dropdown) return;
-
-    dropdown.classList.remove('hidden');
-    syncMobileSearchDropdownWidth();
-
-    if (input && typeof handleLiveSearch === 'function') {
-        handleLiveSearch(input.value);
-    }
-}
-
-function closeSearchDropdown() {
-    document.getElementById('search-dropdown')?.classList.add('hidden');
-}
-
-function clearSearchInput() {
-    const input = document.getElementById('header-search-input');
-    if (!input) return;
-    input.value = '';
-    input.focus();
-    if (typeof handleLiveSearch === 'function') {
-        handleLiveSearch('');
-    }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
+function initPetjjangApp() {
     syncAuthUI();
     updateHeaderCartBadge();
     consumeWelcomeNotice();
     syncMobileSearchDropdownWidth();
-    setInterval(() => changeBanner(1), 5000);
+    showSlide(currentSlide);
+
+    if (bannerTimerId) clearInterval(bannerTimerId);
+    bannerTimerId = setInterval(() => changeBanner(1), 5000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initPetjjangApp();
 });
 
 document.addEventListener('click', (e) => {
@@ -519,7 +500,7 @@ document.addEventListener('click', (e) => {
         (searchWrapper && searchWrapper.contains(e.target)) ||
         (searchDropdown && searchDropdown.contains(e.target));
 
-    if (!clickedInsideSearch) {
+    if (!clickedInsideSearch && typeof closeSearchDropdown === 'function') {
         closeSearchDropdown();
     }
 });
@@ -527,7 +508,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         closeAccountMenu();
-        closeSearchDropdown();
+        if (typeof closeSearchDropdown === 'function') closeSearchDropdown();
     }
 });
 

@@ -10,538 +10,17 @@
 </head>
 <body class="bg-slate-50 text-slate-800 pb-24">
 
-    <!-- 1. Petco 스타일 최상단 블랙 프로모션 바 -->
-    <div class="bg-[#111111] text-white text-xs py-2 px-4">
-        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2.5 text-center">
-            <span class="bg-[#22c55e] text-[#052e16] font-black text-[10px] px-2 py-0.5 rounded-full tracking-wide">DEAL</span>
-            <a href="#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5">
-                <span>오늘의 펫짱 장터 특가 · 최대 50% 절약 + 포인트 자동적립</span>
-                <i class="fa-solid fa-arrow-right text-[11px]"></i>
-            </a>
-        </div>
-    </div>
-
-    <!-- 2. Petco 스타일 네이비 메인 헤더 -->
-    <header class="bg-[#001952] text-white sticky top-0 z-50 shadow-md">
-        <div class="max-w-7xl mx-auto px-4 h-16 sm:h-[72px] flex items-center gap-3 sm:gap-5">
-            <!-- 좌측 카테고리 햄버거 버튼 -->
-            <button type="button" id="category-menu-btn" onclick="toggleCategoryDrawer()" aria-label="전체 카테고리 열기" aria-expanded="false"
-                    class="w-10 h-10 rounded-lg hover:bg-white/10 flex items-center justify-center text-white text-xl shrink-0 transition">
-                <i id="category-menu-icon" class="fa-solid fa-bars"></i>
-            </button>
-
-            <!-- 브랜드 로고 -->
-            <a href="index.html" class="flex items-center gap-1.5 shrink-0 group">
-                <span class="text-2xl sm:text-[26px] font-black tracking-tight text-white">petjjang</span>
-                <span class="text-[11px] font-extrabold text-amber-300 border border-amber-300/60 px-1.5 py-0.5 rounded-md hidden sm:inline-block">펫짱</span>
-            </a>
-
-            <!-- 중앙 대형 화이트 검색창 + 실시간 추천/검색 드롭다운 -->
-            <div id="search-box-wrapper" class="relative flex-1 max-w-3xl mx-auto">
-                <form action="../shopping/shopping.html" method="get" onsubmit="return handleSearchFormSubmit(event)">
-                    <div class="relative flex items-center">
-                        <input type="text" id="header-search-input" name="keyword" autocomplete="off"
-                               onfocus="openSearchDropdown()"
-                               oninput="handleLiveSearch(this.value, event)"
-                               oncompositionend="handleLiveSearch(this.value, { isComposing: false })"
-                               placeholder="우리 아이 사료, 간식, 생필품까지 검색해보세요..."
-                               class="w-full h-10 sm:h-11 pl-4 pr-16 rounded-md bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <button type="button" id="search-clear-btn" onclick="clearSearchInput()" aria-label="검색어 지우기"
-                                class="hidden absolute right-9 top-0 h-full px-2 text-slate-400 hover:text-slate-600 text-xs">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                        <button type="submit" aria-label="검색" class="absolute right-0 top-0 h-full px-3.5 text-slate-600 hover:text-[#001952]">
-                            <i class="fa-solid fa-magnifying-glass text-base"></i>
-                        </button>
-                    </div>
-                </form>
-
-                <!-- 검색창 클릭 / 입력 시 펼쳐지는 패널 -->
-                <div id="search-dropdown"
-                     class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 max-h-[78vh] overflow-y-auto">
-                    <div id="search-default-view" class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-                        <div class="md:col-span-4 p-4 sm:p-5 space-y-5 bg-slate-50/50">
-                            <div>
-                                <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-2.5">
-                                    추천 카테고리 · TRENDING CATEGORIES
-                                </h4>
-                                <ul class="space-y-1.5 text-xs font-bold text-slate-700 divide-y divide-slate-100">
-                                    <li class="pt-1 first:pt-0"><a href="../shopping/shopping.html?cat=pet" class="block py-1 hover:text-[#001952] hover:underline">애완견용 사료 · 간식</a></li>
-                                    <li class="pt-1"><a href="../shopping/shopping.html?cat=cat" class="block py-1 hover:text-[#001952] hover:underline">애완묘용 모래 · 주식캔</a></li>
-                                    <li class="pt-1"><a href="../shopping/shopping.html?cat=human" class="block py-1 hover:text-[#001952] hover:underline">집사용 생필품 최저가</a></li>
-                                    <li class="pt-1"><a href="../shopping/shopping.html?keyword=배변패드" class="block py-1 hover:text-[#001952] hover:underline">대용량 배변패드 · 위생</a></li>
-                                    <li class="pt-1"><a href="../shopping/shopping.html?keyword=영양제" class="block py-1 hover:text-[#001952] hover:underline">관절 · 눈물 · 유산균</a></li>
-                                </ul>
-                            </div>
-
-                            <div>
-                                <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-2.5">
-                                    추천 브랜드 · TRENDING BRANDS
-                                </h4>
-                                <ul class="space-y-1.5 text-xs font-bold text-slate-700">
-                                    <li><button type="button" onclick="selectSearchKeyword('내츄럴코어')" class="py-0.5 hover:text-[#001952] hover:underline text-left">내츄럴코어</button></li>
-                                    <li><button type="button" onclick="selectSearchKeyword('로얄캐닌')" class="py-0.5 hover:text-[#001952] hover:underline text-left">로얄캐닌</button></li>
-                                    <li><button type="button" onclick="selectSearchKeyword('ANF')" class="py-0.5 hover:text-[#001952] hover:underline text-left">ANF</button></li>
-                                    <li><button type="button" onclick="selectSearchKeyword('템테이션')" class="py-0.5 hover:text-[#001952] hover:underline text-left">템테이션</button></li>
-                                    <li><button type="button" onclick="selectSearchKeyword('펫짱')" class="py-0.5 hover:text-[#001952] hover:underline text-left">펫짱 PB</button></li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-8 p-4 sm:p-5 space-y-6">
-                            <div>
-                                <div class="flex items-center justify-between mb-3">
-                                    <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase">
-                                        추천 상품 · TRENDING PRODUCTS
-                                    </h4>
-                                    <a href="../shopping/shopping.html" class="text-[11px] font-bold text-[#001952] hover:underline">전체보기 →</a>
-                                </div>
-                                <div id="search-trending-products" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
-                            </div>
-
-                            <div class="pt-3 border-t border-slate-100">
-                                <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-3">
-                                    펫 케어 가이드 · TRENDING ARTICLES
-                                </h4>
-                                <div class="space-y-2.5 text-xs">
-                                    <a href="../insurance/insurance.html" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-                                        <div class="w-14 h-10 rounded-lg bg-amber-100 flex items-center justify-center text-lg shrink-0">🛡️</div>
-                                        <span class="font-bold text-slate-800">절약 포인트로 펫보험 가입하고 병원비 부담 줄이는 법</span>
-                                    </a>
-                                    <a href="membership.html" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-                                        <div class="w-14 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-lg shrink-0">🎓</div>
-                                        <span class="font-bold text-slate-800">한국애견연맹 협업 정회원·준회원 혜택 한눈에 보기</span>
-                                    </a>
-                                    <a href="#today-hotdeal" onclick="closeSearchDropdown()" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-                                        <div class="w-14 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-lg shrink-0">🔥</div>
-                                        <span class="font-bold text-slate-800">매일 열리는 3일장·5일장 특가로 연회비 이상 절약하기</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="search-live-view" class="hidden p-4 sm:p-5">
-                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                            <p id="search-live-summary" class="text-xs font-extrabold text-[#001952]"></p>
-                            <button type="button" onclick="goToFullSearchPage()" class="text-xs font-bold text-orange-600 hover:underline">
-                                쇼핑몰에서 자세히 보기 →
-                            </button>
-                        </div>
-                        <div id="search-live-results" class="divide-y divide-slate-100"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 우측 계정(로그인/회원가입 또는 마이페이지) + 장바구니 아이콘 -->
-            <div class="flex items-center gap-3 sm:gap-5 shrink-0">
-                <div id="header-auth-area" class="relative"></div>
-
-                <button type="button" onclick="if(typeof openCartModal === 'function') openCartModal()"
-                        class="relative flex flex-col items-center justify-center text-white hover:text-amber-300 transition pl-1">
-                    <i class="fa-solid fa-cart-shopping text-lg"></i>
-                    <span class="text-[10px] font-bold mt-0.5 hidden sm:inline">장바구니</span>
-                    <span id="header-cart-badge" class="absolute -top-1 -right-2 bg-orange-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- 서브 유틸리티 바 -->
-        <div class="bg-white text-slate-700 border-b border-slate-200 text-xs">
-            <div class="max-w-7xl mx-auto px-4 h-9 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
-                <div class="flex items-center gap-4 shrink-0">
-                    <span class="flex items-center gap-1.5 text-slate-600">
-                        <i class="fa-solid fa-award text-rose-500"></i>
-                        <span>제휴: <strong class="underline text-slate-900">한국애견연맹 공식복지몰</strong></span>
-                    </span>
-                    <span class="hidden md:flex items-center gap-1.5 text-slate-600">
-                        <i class="fa-solid fa-truck-fast text-rose-500"></i>
-                        <span>적립혜택: <strong class="underline text-slate-900">구매 시 절약포인트 자동적립</strong></span>
-                    </span>
-                </div>
-
-                <div class="flex items-center gap-4 sm:gap-6 font-bold text-slate-800 shrink-0">
-                    <a href="membership.html" class="hover:text-[#001952] transition">펫짱 멤버십</a>
-                    <a href="insurance.html" class="hover:text-[#001952] transition flex items-center gap-1">
-                        케어 서비스 <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-                    </a>
-                    <a href="#today-hotdeal" class="hover:text-orange-600 transition flex items-center gap-1">
-                        오늘의 핫딜 <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- 3. 좌측 슬라이드 카테고리 드로어 -->
-    <div id="category-drawer-backdrop" onclick="closeCategoryDrawer()" class="fixed inset-0 bg-black/55 z-50 hidden transition-opacity"></div>
-
-    <aside id="category-drawer" aria-label="카테고리 메뉴"
-           class="fixed top-0 left-0 h-full w-[290px] sm:w-[320px] bg-white z-50 shadow-2xl transform -translate-x-full transition-transform duration-200 ease-out flex flex-col">
-        <div class="bg-[#001952] text-white h-16 px-4 flex items-center gap-3 shrink-0">
-            <button type="button" onclick="closeCategoryDrawer()" aria-label="카테고리 닫기"
-                    class="w-9 h-9 rounded-lg hover:bg-white/10 flex items-center justify-center text-white text-xl">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <span class="text-2xl font-black tracking-tight">petjjang</span>
-            <span class="text-[10px] font-bold bg-amber-400 text-[#001952] px-2 py-0.5 rounded-full ml-auto">전체 카테고리</span>
-        </div>
-
-        <div class="flex-1 overflow-y-auto divide-y divide-slate-200 text-[13px] font-extrabold text-slate-900">
-            <a href="#today-hotdeal" onclick="closeCategoryDrawer()" class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition">
-                <span class="text-rose-600">🔥 오늘의 핫딜 · 3일장/5일장</span>
-                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-            </a>
-
-            <a href="../shopping/shopping.html?cat=human" onclick="closeCategoryDrawer()" class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition">
-                <span class="text-emerald-700">🏠 집사용 생필품 최저가</span>
-                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-            </a>
-
-            <div>
-                <button type="button" onclick="toggleSubMenu('sub-dog', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
-                    <span>🐶 애완견용 (DOG)</span>
-                    <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition-transform"></i>
-                </button>
-                <div id="sub-dog" class="hidden bg-slate-50 px-5 py-2.5 space-y-2 text-xs font-bold text-slate-600 border-t border-slate-100">
-                    <a href="../shopping/shopping.html?cat=pet" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 강아지 전체보기</a>
-                    <a href="../shopping/shopping.html?keyword=사료" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 건식·습식·유기농 사료</a>
-                    <a href="../shopping/shopping.html?keyword=간식" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 수제·동결건조 간식</a>
-                    <a href="../shopping/shopping.html?keyword=배변패드" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 대용량 배변패드·위생</a>
-                    <a href="../shopping/shopping.html?keyword=영양제" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 관절·눈물·유산균 영양제</a>
-                </div>
-            </div>
-
-            <div>
-                <button type="button" onclick="toggleSubMenu('sub-cat', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
-                    <span>🐱 애완묘용 (CAT)</span>
-                    <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition-transform"></i>
-                </button>
-                <div id="sub-cat" class="hidden bg-slate-50 px-5 py-2.5 space-y-2 text-xs font-bold text-slate-600 border-t border-slate-100">
-                    <a href="../shopping/shopping.html?cat=cat" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 고양이 전체보기</a>
-                    <a href="../shopping/shopping.html?keyword=주식캔" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 주식캔·간식캔·츄르</a>
-                    <a href="../shopping/shopping.html?keyword=모래" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 벤토나이트·두부모래</a>
-                    <a href="../shopping/shopping.html?keyword=캣타워" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 캣타워·스크래쳐·장난감</a>
-                </div>
-            </div>
-
-            <div>
-                <button type="button" onclick="toggleSubMenu('sub-service', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
-                    <span>💎 멤버십 & 케어 서비스</span>
-                    <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition-transform"></i>
-                </button>
-                <div id="sub-service" class="hidden bg-slate-50 px-5 py-2.5 space-y-2 text-xs font-bold text-slate-600 border-t border-slate-100">
-                    <a href="membership.html" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 정회원·준회원 혜택 안내</a>
-                    <a href="../insurance/insurance.html" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 삼성화재 펫보험 가입</a>
-                    <a href="../mypage/my.html" onclick="handleMyPageClick(event); closeCategoryDrawer();" class="block py-1 hover:text-[#001952]">• 마이페이지 · 반려동물 상조 케어</a>
-                    <a href="hanacard.html" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 제휴카드 혜택 안내</a>
-                </div>
-            </div>
-
-            <button type="button" onclick="closeCategoryDrawer(); if(typeof openGiftCardModal === 'function') openGiftCardModal();" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
-                <span>💌 기프트카드 선물하기</span>
-                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-            </button>
-
-            <button type="button" onclick="closeCategoryDrawer(); if(typeof openPartnerModal === 'function') openPartnerModal();" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
-                <span>🤝 입점업체 신청하기</span>
-                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-            </button>
-        </div>
-
-        <!-- 드로어 하단 인증/마이페이지 영역 -->
-        <div id="drawer-auth-area" class="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2"></div>
-    </aside>
-
-    <!-- 4. 메인 히어로 배너 그리드 -->
-    <section class="max-w-7xl mx-auto px-4 pt-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-8 bg-[#001952] text-white rounded-2xl p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between min-h-[290px] shadow-sm">
-                <div class="banner-slide active flex-col justify-center">
-                    <div class="flex flex-wrap items-center gap-2 mb-3">
-                        <span class="bg-amber-400 text-[#001952] text-[11px] font-black px-3 py-1 rounded-full">한국애견연맹 공식 협업</span>
-                        <span class="bg-white/15 text-white text-[11px] font-bold px-3 py-1 rounded-full">All-in-One 펫 라이프 플랫폼</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-black leading-tight mb-3">
-                        최저가 쇼핑하고 <span class="text-amber-300">자동 적립 포인트</span>로<br>
-                        펫보험·상조·훈련·미용까지 한 번에!
-                    </h1>
-                    <p class="text-blue-100 text-xs sm:text-sm mb-6 max-w-xl leading-relaxed">
-                        반려동물 용품부터 집사용 생필품 1,700여 종까지! 구매할 때마다 쌓이는 절약 포인트로 우리 아이 의료·케어 서비스를 누리세요.
-                    </p>
-                    <div class="flex flex-wrap gap-2.5">
-                        <a href="../shopping/shopping.html" class="bg-white text-[#001952] hover:bg-amber-300 font-black px-6 py-2.5 rounded-full text-xs sm:text-sm transition">
-                            지금 바로 쇼핑하기
-                        </a>
-                        <a href="../sign/signup.html" id="banner-action-btn" onclick="handleSignupClick(event)"
-                           class="border border-white/60 hover:bg-white/15 text-white font-extrabold px-5 py-2.5 rounded-full text-xs sm:text-sm transition">
-                            정회원 · 준회원 가입
-                        </a>
-                    </div>
-                </div>
-
-                <div class="banner-slide flex-col justify-center">
-                    <span class="bg-orange-500 text-white text-[11px] font-black px-3 py-1 rounded-full mb-3 w-fit">🔥 펫짱 장터 · 오늘의 핫딜</span>
-                    <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-black leading-tight mb-3">
-                        매일 열리는 <span class="text-amber-300">3일장 · 5일장</span><br>
-                        입점업체 직거래 초특가 핫딜!
-                    </h1>
-                    <p class="text-blue-100 text-xs sm:text-sm mb-6 max-w-xl leading-relaxed">
-                        본사 추천 특가부터 전국 우수 입점업체가 매일 올리는 한정 수량 할인 상품을 놓치지 마세요.
-                    </p>
-                    <div class="flex flex-wrap gap-2.5">
-                        <a href="#today-hotdeal" class="bg-amber-400 hover:bg-amber-300 text-[#001952] font-black px-6 py-2.5 rounded-full text-xs sm:text-sm transition">
-                            오늘의 핫딜 구경하기
-                        </a>
-                    </div>
-                </div>
-
-                <div class="banner-slide flex-col justify-center">
-                    <span class="bg-emerald-400 text-[#001952] text-[11px] font-black px-3 py-1 rounded-full mb-3 w-fit">💎 멤버십 리워드</span>
-                    <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-black leading-tight mb-3">
-                        쇼핑만 해도 연회비 해결!<br>
-                        <span class="text-amber-300">절약 포인트</span> 100% 활용법
-                    </h1>
-                    <p class="text-blue-100 text-xs sm:text-sm mb-6 max-w-xl leading-relaxed">
-                        장바구니에서 절약된 금액을 즉시 확인하고, 삼성화재 펫보험·반려동물 상조·애견훈련 프로그램에 바로 사용하세요.
-                    </p>
-                    <div class="flex flex-wrap gap-2.5">
-                        <a href="membership.html" class="bg-white text-[#001952] hover:bg-blue-50 font-black px-6 py-2.5 rounded-full text-xs sm:text-sm transition">
-                            정회원·준회원 혜택 보기
-                        </a>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between mt-6 pt-2">
-                    <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs">
-                        <button type="button" onclick="changeBanner(-1)" aria-label="이전 슬라이드" class="hover:text-amber-300"><i class="fa-solid fa-chevron-left"></i></button>
-                        <span id="slide-indicator" class="font-bold px-1">1 / 3</span>
-                        <button type="button" onclick="changeBanner(1)" aria-label="다음 슬라이드" class="hover:text-amber-300"><i class="fa-solid fa-chevron-right"></i></button>
-                    </div>
-                    <span class="text-[11px] text-blue-200 hidden sm:inline">* 좌측 상단 ☰ 버튼으로 전체 카테고리 열기</span>
-                </div>
-            </div>
-
-            <div class="lg:col-span-4 flex flex-col gap-4">
-                <div class="flex-1 bg-[#111827] text-white rounded-2xl p-5 flex items-center justify-between gap-4 shadow-sm">
-                    <div class="space-y-2">
-                        <span class="inline-block bg-emerald-400 text-[#052e16] text-[10px] font-black px-2.5 py-0.5 rounded-full">최대 40% 절약</span>
-                        <h2 class="text-base sm:text-lg font-black leading-snug">3일장 · 5일장<br>입점업체 직거래 특가</h2>
-                        <a href="#today-hotdeal" class="inline-block border border-white/70 hover:bg-white hover:text-slate-900 text-white text-xs font-extrabold px-4 py-1.5 rounded-full transition">
-                            핫딜 바로보기
-                        </a>
-                    </div>
-                    <div class="w-20 h-20 rounded-2xl bg-white/10 flex items-center justify-center text-4xl shrink-0">🔥</div>
-                </div>
-
-                <div class="flex-1 bg-[#0f172a] text-white rounded-2xl p-5 flex items-center justify-between gap-4 shadow-sm">
-                    <div class="space-y-2">
-                        <span class="inline-block bg-amber-400 text-[#001952] text-[10px] font-black px-2.5 py-0.5 rounded-full">살수록 돈 버는 복지몰</span>
-                        <h2 class="text-base sm:text-lg font-black leading-snug">절약 포인트로<br>펫보험·상조·훈련까지!</h2>
-                        <a href="membership.html" class="inline-block bg-[#22c55e] hover:bg-emerald-400 text-[#052e16] text-xs font-black px-4 py-1.5 rounded-full transition">
-                            멤버십 혜택 확인
-                        </a>
-                    </div>
-                    <div class="w-20 h-20 rounded-2xl bg-amber-300 flex items-center justify-center overflow-hidden border-2 border-white shrink-0">
-                        <img src="petjjang_character.png" alt="펫짱 공식 캐릭터" class="w-full h-full object-cover"
-                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="hidden flex-col items-center justify-center text-[#001952]">
-                            <span class="text-3xl">🐶</span>
-                            <span class="text-[9px] font-black">펫짱이</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <div id="slot-header-search"></div>
+    <div id="slot-hero-banner"></div>
 
     <main class="max-w-7xl mx-auto px-4 py-8 space-y-10">
-
-        <!-- 5. 바로 쇼핑하기 -->
-        <section class="space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg sm:text-xl font-black text-[#001952] flex items-center gap-2">
-                        <i class="fa-solid fa-store text-orange-500"></i> 바로 쇼핑하기
-                    </h2>
-                    <p class="text-xs text-slate-500">원하는 카테고리를 누르면 오늘의 특가와 베스트 상품을 바로 담을 수 있습니다.</p>
-                </div>
-                <a href="../shopping/shopping.html" class="text-xs font-extrabold text-[#001952] hover:text-orange-600 flex items-center gap-1">
-                    전체 1,700여 종 보기 <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <a href="../shopping/shopping.html?cat=pet" class="group bg-white rounded-3xl p-5 border-2 border-slate-200/80 hover:border-orange-500 shadow-xs hover:shadow-md transition flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-2xl bg-amber-100 text-3xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">🐕</div>
-                    <div>
-                        <span class="text-[10px] font-black text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">DOG CARE</span>
-                        <h3 class="text-base sm:text-lg font-black text-[#001952] mt-1">애완견용 쇼핑</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">사료 · 간식 · 배변패드 · 영양제</p>
-                    </div>
-                </a>
-
-                <a href="../shopping/shopping.html?cat=cat" class="group bg-white rounded-3xl p-5 border-2 border-slate-200/80 hover:border-orange-500 shadow-xs hover:shadow-md transition flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-2xl bg-blue-100 text-3xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">🐈</div>
-                    <div>
-                        <span class="text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">CAT CARE</span>
-                        <h3 class="text-base sm:text-lg font-black text-[#001952] mt-1">애완묘용 쇼핑</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">주식캔 · 모래 · 캣타워 · 장난감</p>
-                    </div>
-                </a>
-
-                <a href="../shopping/shopping.html?cat=human" class="group bg-white rounded-3xl p-5 border-2 border-slate-200/80 hover:border-orange-500 shadow-xs hover:shadow-md transition flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-3xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">🏠</div>
-                    <div>
-                        <span class="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">1,700여 종 특가</span>
-                        <h3 class="text-base sm:text-lg font-black text-[#001952] mt-1">집사용 생필품</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">세제 · 휴지 · 식품 · 생활가전 최저가</p>
-                    </div>
-                </a>
-            </div>
-        </section>
-
-        <!-- 6. 오늘의 핫딜 / 펫짱 장터 -->
-        <section id="today-hotdeal" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="bg-rose-500 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">매일 오픈 3일장·5일장</span>
-                        <h2 class="text-lg sm:text-xl font-black text-[#001952]">🔥 펫짱 장터 · 오늘의 핫딜</h2>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-1">좌우로 밀어서 본사 추천 특가와 입점업체 직거래 할인 상품을 구경하세요.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="scrollCarousel('hotdeal-carousel', -280)" class="w-8 h-8 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
-                    <button type="button" onclick="scrollCarousel('hotdeal-carousel', 280)" class="w-8 h-8 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
-                </div>
-            </div>
-
-            <div id="hotdeal-carousel" class="flex gap-4 overflow-x-auto no-scrollbar pb-2 scroll-smooth">
-                <div class="min-w-[230px] sm:min-w-[250px] bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between shrink-0">
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="bg-[#001952] text-amber-300 text-[10px] font-black px-2 py-0.5 rounded-md">본사추천 핫딜</span>
-                            <span class="text-[11px] font-extrabold text-rose-500">32% 절약</span>
-                        </div>
-                        <div class="h-32 bg-white rounded-xl flex items-center justify-center text-5xl mb-3 border border-slate-100">🦴</div>
-                        <h3 class="font-bold text-sm text-slate-900 line-clamp-1">내츄럴코어 유기농 에코 사료 6kg</h3>
-                        <p class="text-[11px] text-slate-400 line-through mt-1">정가 48,000원</p>
-                        <p class="text-base font-black text-[#001952]">32,600원 <span class="text-[11px] text-emerald-600 font-bold">(15,400P 절약)</span></p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 mt-3">
-                        <button type="button" onclick="addProductWithTier('내츄럴코어 유기농 에코 사료 6kg', 32600, 15400, '정회원')" class="bg-[#001952] hover:bg-blue-900 text-white text-[11px] font-bold py-2 rounded-lg transition">정회원 담기</button>
-                        <button type="button" onclick="addProductWithTier('내츄럴코어 유기농 에코 사료 6kg', 34600, 13400, '준회원')" class="bg-white hover:bg-slate-100 text-[#001952] border border-slate-300 text-[11px] font-bold py-2 rounded-lg transition">준회원 담기</button>
-                    </div>
-                </div>
-
-                <div class="min-w-[230px] sm:min-w-[250px] bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between shrink-0">
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="bg-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">입점업체 3일장</span>
-                            <span class="text-[11px] font-extrabold text-rose-500">40% 절약</span>
-                        </div>
-                        <div class="h-32 bg-white rounded-xl flex items-center justify-center text-5xl mb-3 border border-slate-100">🧻</div>
-                        <h3 class="font-bold text-sm text-slate-900 line-clamp-1">대용량 도톰 배변패드 200매 묶음</h3>
-                        <p class="text-[11px] text-slate-400 line-through mt-1">정가 29,000원</p>
-                        <p class="text-base font-black text-[#001952]">17,400원 <span class="text-[11px] text-emerald-600 font-bold">(11,600P 절약)</span></p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 mt-3">
-                        <button type="button" onclick="addProductWithTier('대용량 도톰 배변패드 200매 묶음', 17400, 11600, '정회원')" class="bg-[#001952] hover:bg-blue-900 text-white text-[11px] font-bold py-2 rounded-lg transition">정회원 담기</button>
-                        <button type="button" onclick="addProductWithTier('대용량 도톰 배변패드 200매 묶음', 18900, 10100, '준회원')" class="bg-white hover:bg-slate-100 text-[#001952] border border-slate-300 text-[11px] font-bold py-2 rounded-lg transition">준회원 담기</button>
-                    </div>
-                </div>
-
-                <div class="min-w-[230px] sm:min-w-[250px] bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between shrink-0">
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">입점업체 5일장</span>
-                            <span class="text-[11px] font-extrabold text-rose-500">35% 절약</span>
-                        </div>
-                        <div class="h-32 bg-white rounded-xl flex items-center justify-center text-5xl mb-3 border border-slate-100">🧴</div>
-                        <h3 class="font-bold text-sm text-slate-900 line-clamp-1">[집사생필품] 천연 세탁세제 3L × 4개</h3>
-                        <p class="text-[11px] text-slate-400 line-through mt-1">정가 36,000원</p>
-                        <p class="text-base font-black text-[#001952]">23,400원 <span class="text-[11px] text-emerald-600 font-bold">(12,600P 절약)</span></p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 mt-3">
-                        <button type="button" onclick="addProductWithTier('[집사생필품] 천연 세탁세제 3L × 4개', 23400, 12600, '정회원')" class="bg-[#001952] hover:bg-blue-900 text-white text-[11px] font-bold py-2 rounded-lg transition">정회원 담기</button>
-                        <button type="button" onclick="addProductWithTier('[집사생필품] 천연 세탁세제 3L × 4개', 25000, 11000, '준회원')" class="bg-white hover:bg-slate-100 text-[#001952] border border-slate-300 text-[11px] font-bold py-2 rounded-lg transition">준회원 담기</button>
-                    </div>
-                </div>
-
-                <div class="min-w-[230px] sm:min-w-[250px] bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between shrink-0">
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="bg-purple-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">인기 꾸러미</span>
-                            <span class="text-[11px] font-extrabold text-rose-500">38% 절약</span>
-                        </div>
-                        <div class="h-32 bg-white rounded-xl flex items-center justify-center text-5xl mb-3 border border-slate-100">🎁</div>
-                        <h3 class="font-bold text-sm text-slate-900 line-clamp-1">우리집 강아지 한달 필수 꾸러미 세트</h3>
-                        <p class="text-[11px] text-slate-400 line-through mt-1">정가 65,000원</p>
-                        <p class="text-base font-black text-[#001952]">40,300원 <span class="text-[11px] text-emerald-600 font-bold">(24,700P 절약)</span></p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 mt-3">
-                        <button type="button" onclick="addProductWithTier('우리집 강아지 한달 필수 꾸러미 세트', 40300, 24700, '정회원')" class="bg-[#001952] hover:bg-blue-900 text-white text-[11px] font-bold py-2 rounded-lg transition">정회원 담기</button>
-                        <button type="button" onclick="addProductWithTier('우리집 강아지 한달 필수 꾸러미 세트', 43000, 22000, '준회원')" class="bg-white hover:bg-slate-100 text-[#001952] border border-slate-300 text-[11px] font-bold py-2 rounded-lg transition">준회원 담기</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 7. All-in-One 펫 라이프 핵심 서비스 아이콘 -->
-        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
-            <a href="../insurance/insurance.html" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-orange-400 hover:shadow-sm transition flex flex-col items-center justify-center gap-1.5">
-                <span class="text-2xl">🛡️</span>
-                <span class="font-extrabold text-xs sm:text-sm text-[#001952]">펫보험 가입</span>
-                <span class="text-[10px] text-slate-400">절약포인트 결제</span>
-            </a>
-            <a href="../mypage/my.html" onclick="return handleMyPageClick(event)" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-orange-400 hover:shadow-sm transition flex flex-col items-center justify-center gap-1.5">
-                <span class="text-2xl">🕊️</span>
-                <span class="font-extrabold text-xs sm:text-sm text-[#001952]">반려동물 상조</span>
-                <span class="text-[10px] text-slate-400">품격있는 이별케어</span>
-            </a>
-            <a href="membership.html" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-orange-400 hover:shadow-sm transition flex flex-col items-center justify-center gap-1.5">
-                <span class="text-2xl">🎓</span>
-                <span class="font-extrabold text-xs sm:text-sm text-[#001952]">애견훈련·미용</span>
-                <span class="text-[10px] text-slate-400">애견연맹 공식제휴</span>
-            </a>
-            <button type="button" onclick="openGiftCardModal()" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-orange-400 hover:shadow-sm transition flex flex-col items-center justify-center gap-1.5">
-                <span class="text-2xl">💌</span>
-                <span class="font-extrabold text-xs sm:text-sm text-[#001952]">기프트카드 선물</span>
-                <span class="text-[10px] text-slate-400">반려인 맞춤 선물</span>
-            </button>
-            <a href="hanacard.html" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-orange-400 hover:shadow-sm transition flex flex-col items-center justify-center gap-1.5">
-                <span class="text-2xl">💳</span>
-                <span class="font-extrabold text-xs sm:text-sm text-[#001952]">제휴카드 혜택</span>
-                <span class="text-[10px] text-slate-400">클릭 시 상세안내</span>
-            </a>
-            <button type="button" onclick="openPartnerModal()" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-orange-400 hover:shadow-sm transition flex flex-col items-center justify-center gap-1.5">
-                <span class="text-2xl">🤝</span>
-                <span class="font-extrabold text-xs sm:text-sm text-[#001952]">입점업체 신청</span>
-                <span class="text-[10px] text-slate-400">핫딜 장터 입점등록</span>
-            </button>
-        </section>
-
-        <!-- 8. 인기 관련검색 바로가기 -->
-        <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-3">
-            <h3 class="text-sm font-black text-[#001952] flex items-center gap-2">
-                <i class="fa-solid fa-hashtag text-orange-500"></i> 인기 관련검색 바로가기
-            </h3>
-            <div class="flex flex-wrap gap-2 text-xs">
-                <a href="../shopping/shopping.html?keyword=내츄럴코어" class="px-3.5 py-1.5 bg-slate-100 hover:bg-[#001952] hover:text-white rounded-full font-bold text-slate-700 transition">#내츄럴코어 사료</a>
-                <a href="../shopping/shopping.html?keyword=배변패드" class="px-3.5 py-1.5 bg-slate-100 hover:bg-[#001952] hover:text-white rounded-full font-bold text-slate-700 transition">#대용량 배변패드</a>
-                <a href="../shopping/shopping.html?keyword=간식" class="px-3.5 py-1.5 bg-slate-100 hover:bg-[#001952] hover:text-white rounded-full font-bold text-slate-700 transition">#수제 동결건조 간식</a>
-                <a href="../shopping/shopping.html?keyword=영양제" class="px-3.5 py-1.5 bg-slate-100 hover:bg-[#001952] hover:text-white rounded-full font-bold text-slate-700 transition">#관절·눈물 영양제</a>
-                <a href="../shopping/shopping.html?keyword=고양이" class="px-3.5 py-1.5 bg-slate-100 hover:bg-[#001952] hover:text-white rounded-full font-bold text-slate-700 transition">#고양이 모래·주식캔</a>
-                <a href="../shopping/shopping.html?cat=human" class="px-3.5 py-1.5 bg-orange-50 hover:bg-orange-500 hover:text-white rounded-full font-bold text-orange-700 transition">#집사용 생필품 최저가</a>
-                <a href="../shopping/shopping.html?keyword=세제" class="px-3.5 py-1.5 bg-slate-100 hover:bg-[#001952] hover:text-white rounded-full font-bold text-slate-700 transition">#반려동물 전용 세탁세제</a>
-                <a href="../insurance/insurance.html" class="px-3.5 py-1.5 bg-blue-50 hover:bg-[#001952] hover:text-white rounded-full font-bold text-[#001952] transition">#삼성화재 펫보험</a>
-            </div>
-        </section>
-
+        <div id="slot-quick-shop"></div>
+        <div id="slot-hotdeal-market"></div>
+        <div id="slot-service-icons"></div>
+        <div id="slot-related-keywords"></div>
     </main>
 
-    <!-- 깔끔한 알림 모달 (file:// 경로 표시 없이 문구만 출력) -->
+    <!-- 깔끔한 알림 모달 -->
     <div id="petjjang-notice-modal" class="hidden fixed inset-0 bg-black/50 z-[70] flex items-center justify-center px-4">
         <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center shadow-2xl border border-slate-200">
             <p id="petjjang-notice-message" class="text-sm sm:text-base font-extrabold text-[#001952] mb-5"></p>
@@ -552,15 +31,24 @@
         </div>
     </div>
 
-    <!-- 9. 팝업 모달 삽입 영역 -->
     <div id="layout-modals"></div>
-
-    <!-- 10. 푸터 삽입 영역 -->
     <div id="layout-footer"></div>
 
-    <!-- 검색 추천/실시간 리스트 및 카테고리 드로어 제어 스크립트 -->
     <script>
         let cachedSearchProducts = null;
+
+        async function loadPartial(targetId, filePath) {
+            const target = document.getElementById(targetId);
+            if (!target) return;
+            try {
+                const res = await fetch(filePath);
+                if (res.ok) {
+                    target.innerHTML = await res.text();
+                }
+            } catch (_) {
+                // 로컬 file:// 환경 등에서 fetch 실패 시 무시
+            }
+        }
 
         async function loadSearchProducts() {
             if (Array.isArray(cachedSearchProducts)) return cachedSearchProducts;
@@ -754,6 +242,7 @@
             const backdrop = document.getElementById('category-drawer-backdrop');
             const btn = document.getElementById('category-menu-btn');
             const icon = document.getElementById('category-menu-icon');
+            if (!drawer || !backdrop || !btn || !icon) return;
 
             drawer.classList.remove('-translate-x-full');
             backdrop.classList.remove('hidden');
@@ -767,6 +256,7 @@
             const backdrop = document.getElementById('category-drawer-backdrop');
             const btn = document.getElementById('category-menu-btn');
             const icon = document.getElementById('category-menu-icon');
+            if (!drawer || !backdrop || !btn || !icon) return;
 
             drawer.classList.add('-translate-x-full');
             backdrop.classList.add('hidden');
@@ -777,6 +267,7 @@
 
         function toggleCategoryDrawer() {
             const drawer = document.getElementById('category-drawer');
+            if (!drawer) return;
             if (drawer.classList.contains('-translate-x-full')) {
                 openCategoryDrawer();
             } else {
@@ -786,14 +277,27 @@
 
         function toggleSubMenu(subId, btnEl) {
             const sub = document.getElementById(subId);
-            const arrow = btnEl.querySelector('i');
+            const arrow = btnEl?.querySelector('i');
             if (!sub) return;
             sub.classList.toggle('hidden');
             if (arrow) arrow.classList.toggle('rotate-90');
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            loadSearchProducts().then(renderTrendingProducts);
+        document.addEventListener('DOMContentLoaded', async () => {
+            await Promise.all([
+                loadPartial('slot-header-search', 'partials/header-search.html'),
+                loadPartial('slot-hero-banner', 'partials/hero-banner.html'),
+                loadPartial('slot-quick-shop', 'partials/quick-shop.html'),
+                loadPartial('slot-hotdeal-market', 'partials/hotdeal-market.html'),
+                loadPartial('slot-service-icons', 'partials/service-icons.html'),
+                loadPartial('slot-related-keywords', 'partials/related-keywords.html')
+            ]);
+
+            if (typeof initPetjjangApp === 'function') {
+                initPetjjangApp();
+            }
+            const products = await loadSearchProducts();
+            renderTrendingProducts(products);
         });
 
         document.addEventListener('click', (e) => {

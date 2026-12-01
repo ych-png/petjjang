@@ -1,0 +1,85 @@
+<section id="today-hotdeal" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="bg-rose-500 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">매일 오픈 3일장·5일장</span>
+                <h2 class="text-lg sm:text-xl font-black text-[#001952]">🔥 펫짱 장터 · 오늘의 핫딜</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">좌우로 밀어서 본사 추천 특가와 입점업체 직거래 할인 상품을 구경하세요.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="scrollCarousel('hotdeal-carousel', -280)" class="w-8 h-8 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" onclick="scrollCarousel('hotdeal-carousel', 280)" class="w-8 h-8 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <div id="hotdeal-carousel" class="flex gap-4 overflow-x-auto no-scrollbar pb-2 scroll-smooth">
+        <div class="min-w-[230px] sm:min-w-[250px] bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between shrink-0">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="bg-[#001952] text-amber-300 text-[10px] font-black px-2 py-0.5 rounded-md">본사추천 핫딜</span>
+                    <span class="text-[11px] font-extrabold text-rose-500">32% 절약</span>
+                </div>
+                <div class="h-32 bg-white rounded-xl flex items-center justify-center text-5xl mb-3 border border-slate-100">🦴</div>
+                <h3 class="font-bold text-sm text-slate-900 line-clamp-1">내츄럴코어 유기농 에코 사료 6kg</h3>
+                <p class="text-[11px] text-slate-400 line-through mt-1">정가 48,000원</p>
+                <p class="text-base font-black text-[#001952]">32,600원 <span class="text-[11px] text-emerald-600 font-bold">(15,400P 절약)</span></p>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 mt-3">
+                <button type="button" onclick="addProductWithTier('내츄럴코어 유기농 에코 사료 6kg', 32600, 15400, '정회원')" class="bg-[#001952] hover:bg-blue-900 text-white text-[11px] font-bold py-2 rounded-lg transition">정회원 담기</button>
+                <button type="button" onclick="addProductWithTier('내츄럴코어 유기농 에코 사료 6kg', 34600, 13400, '준회원')" class="bg-white hover:bg-slate-100 text-[#001952] border border-slate-300 text-[11px] font-bold py-2 rounded-lg transition">준회원 담기</button>
+            </div>
+        </div>
+
+        <div class="min-w-[230px] sm:min-w-[250px] bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between shrink-0">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="bg-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">입점업체 3일장</span>
+                    <span class="text-[11px] font-extrabold text-rose-500">40% 절약</span>
+                </div>
+                <div class="h-32 bg-white rounded-xl flex items-center justify-center text-5xl mb-3 border border-slate-100">🧻</div>
+                <h3 class="font-bold text-sm text-slate-900 line-clamp-1">대용량 도톰 배변패드 200매 묶음</h3>
+                <p class="text-[11px] text-slate-400 line-through mt-1">정가 29,000원</p>
+                <p class="text-base font-black text-[#001952]">17,400원 <span class="text-[11px] text-emerald-600 font-bold">(11,600P 절약)</span></p>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 mt-3">
+                <button type="button" onclick="addProductWithTier('대용량 도톰 배변패드 200매 묶음', 17400, 11600, '정회원')" class="bg-[#001952] hover:bg-blue-900 text-white text-[11px] font-bold py-2 rounded-lg transition">정회원 담기</button>
+                <button type="button" onclick="addProductWithTier('대용량 도톰 배변패드 200매 묶음', 18900, 10100, '준회원')" class="bg-white hover:bg-slate-100 text-[#001952] border border-slate-300 text-[11px] font-bold py-2 rounded-lg transition">준회원 담기</button>
+            </div>
+        </div>
+
+        <div class="min-w-[230px] sm:min-w-[250px] bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between shrink-0">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">입점업체 5일장</span>
+                    <span class="text-[11px] font-extrabold text-rose-500">35% 절약</span>
+                </div>
+                <div class="h-32 bg-white rounded-xl flex items-center justify-center text-5xl mb-3 border border-slate-100">🧴</div>
+                <h3 class="font-bold text-sm text-slate-900 line-clamp-1">[집사생필품] 천연 세탁세제 3L × 4개</h3>
+                <p class="text-[11px] text-slate-400 line-through mt-1">정가 36,000원</p>
+                <p class="text-base font-black text-[#001952]">23,400원 <span class="text-[11px] text-emerald-600 font-bold">(12,600P 절약)</span></p>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 mt-3">
+                <button type="button" onclick="addProductWithTier('[집사생필품] 천연 세탁세제 3L × 4개', 23400, 12600, '정회원')" class="bg-[#001952] hover:bg-blue-900 text-white text-[11px] font-bold py-2 rounded-lg transition">정회원 담기</button>
+                <button type="button" onclick="addProductWithTier('[집사생필품] 천연 세탁세제 3L × 4개', 25000, 11000, '준회원')" class="bg-white hover:bg-slate-100 text-[#001952] border border-slate-300 text-[11px] font-bold py-2 rounded-lg transition">준회원 담기</button>
+            </div>
+        </div>
+
+        <div class="min-w-[230px] sm:min-w-[250px] bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between shrink-0">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="bg-purple-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">인기 꾸러미</span>
+                    <span class="text-[11px] font-extrabold text-rose-500">38% 절약</span>
+                </div>
+                <div class="h-32 bg-white rounded-xl flex items-center justify-center text-5xl mb-3 border border-slate-100">🎁</div>
+                <h3 class="font-bold text-sm text-slate-900 line-clamp-1">우리집 강아지 한달 필수 꾸러미 세트</h3>
+                <p class="text-[11px] text-slate-400 line-through mt-1">정가 65,000원</p>
+                <p class="text-base font-black text-[#001952]">40,300원 <span class="text-[11px] text-emerald-600 font-bold">(24,700P 절약)</span></p>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 mt-3">
+                <button type="button" onclick="addProductWithTier('우리집 강아지 한달 필수 꾸러미 세트', 40300, 24700, '정회원')" class="bg-[#001952] hover:bg-blue-900 text-white text-[11px] font-bold py-2 rounded-lg transition">정회원 담기</button>
+                <button type="button" onclick="addProductWithTier('우리집 강아지 한달 필수 꾸러미 세트', 43000, 22000, '준회원')" class="bg-white hover:bg-slate-100 text-[#001952] border border-slate-300 text-[11px] font-bold py-2 rounded-lg transition">준회원 담기</button>
+            </div>
+        </div>
+    </div>
+</section>
