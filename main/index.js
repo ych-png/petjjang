@@ -4,11 +4,11 @@ let isAccountMenuOpen = false;
 // HTML 특수문자 이스케이프
 function escapeHtml(str) {
     return String(str ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, '');
+  .replace(/&/g, '\u0026amp;')
+        .replace(/</g, '\u0026lt;')
+        .replace(/>/g, '\u0026gt;')
+        .replace(/"/g, '\u0026quot;')
+        .replace(/'/g, '\u0026#39;');
 }
 
 // 현재 페이지 기준 상대 경로 안전 계산
