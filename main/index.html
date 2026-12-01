@@ -1,267 +1,139 @@
 <!DOCTYPE html>
-
 <html lang="ko">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>펫짱 (PetJjang) - 반려가구 전용 멤버십 복지몰</title>
-
-<script src="https://cdn.tailwindcss.com"></script>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-<link rel="stylesheet" href="index.css">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>펫짱 (PetJjang) - 반려가구 전용 멤버십 복지몰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
 </head>
-
 <body class="bg-slate-50 text-slate-800 pb-24">
 
-
-
-<!-- 1. Petco 스타일 최상단 블랙 프로모션 바 -->
-
-<div class="bg-[#111111] text-white text-xs py-2 px-4">
-
-<div class="max-w-7xl mx-auto flex items-center justify-center gap-2.5 text-center">
-
-<span class="bg-[#22c55e] text-[#052e16] font-black text-[10px] px-2 py-0.5 rounded-full tracking-wide">DEAL</span>
-
-<a href="#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5">
-
-<span>오늘의 펫짱 장터 특가 · 최대 50% 절약 + 포인트 자동적립</span>
-
-<i class="fa-solid fa-arrow-right text-[11px]"></i>
-
-</a>
-
-</div>
-
-</div>
-
-
-
-<!-- 2. Petco 스타일 네이비 메인 헤더 -->
-
-<header class="bg-[#001952] text-white sticky top-0 z-50 shadow-md">
-
-<div class="max-w-7xl mx-auto px-4 h-16 sm:h-[72px] flex items-center gap-3 sm:gap-5">
-
-<!-- 좌측 카테고리 햄버거 버튼 -->
-
-<button type="button" id="category-menu-btn" onclick="toggleCategoryDrawer()" aria-label="전체 카테고리 열기" aria-expanded="false"
-
-class="w-10 h-10 rounded-lg hover:bg-white/10 flex items-center justify-center text-white text-xl shrink-0 transition">
-
-<i id="category-menu-icon" class="fa-solid fa-bars"></i>
-
-</button>
-
-
-
-<!-- 브랜드 로고 -->
-
-<a href="index.html" class="flex items-center gap-1.5 shrink-0 group">
-
-<span class="text-2xl sm:text-[26px] font-black tracking-tight text-white">petjjang</span>
-
-<span class="text-[11px] font-extrabold text-amber-300 border border-amber-300/60 px-1.5 py-0.5 rounded-md hidden sm:inline-block">펫짱</span>
-
-</a>
-
-
-
-<!-- 중앙 대형 화이트 검색창 + 실시간 추천/검색 드롭다운 -->
-
-<div id="search-box-wrapper" class="relative flex-1 max-w-3xl mx-auto">
-
-<form action="../shopping/shopping.html" method="get" onsubmit="return handleSearchFormSubmit(event)">
-
-<div class="relative flex items-center">
-
-<input type="text" id="header-search-input" name="keyword" autocomplete="off"
-
-onfocus="openSearchDropdown()" oninput="handleLiveSearch(this.value)"
-
-placeholder="우리 아이 사료, 간식, 생필품까지 검색해보세요..."
-
-class="w-full h-10 sm:h-11 pl-4 pr-16 rounded-md bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
-
-<button type="button" id="search-clear-btn" onclick="clearSearchInput()" aria-label="검색어 지우기"
-
-class="hidden absolute right-9 top-0 h-full px-2 text-slate-400 hover:text-slate-600 text-xs">
-
-<i class="fa-solid fa-xmark"></i>
-
-</button>
-
-<button type="submit" aria-label="검색" class="absolute right-0 top-0 h-full px-3.5 text-slate-600 hover:text-[#001952]">
-
-<i class="fa-solid fa-magnifying-glass text-base"></i>
-
-</button>
-
-</div>
-
-</form>
-
-
-
-<!-- 검색창 클릭 / 입력 시 펼쳐지는 패널 -->
-
-<div id="search-dropdown"
-
-class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 max-h-[78vh] overflow-y-auto">
-
-<div id="search-default-view" class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-
-<div class="md:col-span-4 p-4 sm:p-5 space-y-5 bg-slate-50/50">
-
-<div>
-
-<h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-2.5">
-
-추천 카테고리 · TRENDING CATEGORIES
-
-</h4>
-
-<ul class="space-y-1.5 text-xs font-bold text-slate-700 divide-y divide-slate-100">
-
-<li class="pt-1 first:pt-0"><a href="../shopping/shopping.html?cat=pet" class="block py-1 hover:text-[#001952] hover:underline">애완견용 사료 · 간식</a></li>
-
-<li class="pt-1"><a href="../shopping/shopping.html?cat=cat" class="block py-1 hover:text-[#001952] hover:underline">애완묘용 모래 · 주식캔</a></li>
-
-<li class="pt-1"><a href="../shopping/shopping.html?cat=human" class="block py-1 hover:text-[#001952] hover:underline">집사용 생필품 최저가</a></li>
-
-<li class="pt-1"><a href="../shopping/shopping.html?keyword=배변패드" class="block py-1 hover:text-[#001952] hover:underline">대용량 배변패드 · 위생</a></li>
-
-<li class="pt-1"><a href="../shopping/shopping.html?keyword=영양제" class="block py-1 hover:text-[#001952] hover:underline">관절 · 눈물 · 유산균</a></li>
-
-</ul>
-
-</div>
-
-
-
-<div>
-
-<h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-2.5">
-
-추천 브랜드 · TRENDING BRANDS
-
-</h4>
-
-<ul class="space-y-1.5 text-xs font-bold text-slate-700">
-
-<li><button type="button" onclick="selectSearchKeyword('내츄럴코어')" class="py-0.5 hover:text-[#001952] hover:underline text-left">내츄럴코어</button></li>
-
-<li><button type="button" onclick="selectSearchKeyword('로얄캐닌')" class="py-0.5 hover:text-[#001952] hover:underline text-left">로얄캐닌</button></li>
-
-<li><button type="button" onclick="selectSearchKeyword('ANF')" class="py-0.5 hover:text-[#001952] hover:underline text-left">ANF</button></li>
-
-<li><button type="button" onclick="selectSearchKeyword('템테이션')" class="py-0.5 hover:text-[#001952] hover:underline text-left">템테이션</button></li>
-
-<li><button type="button" onclick="selectSearchKeyword('펫짱')" class="py-0.5 hover:text-[#001952] hover:underline text-left">펫짱 PB</button></li>
-
-</ul>
-
-</div>
-
-</div>
-
-
-
-<div class="md:col-span-8 p-4 sm:p-5 space-y-6">
-
-<div>
-
-<div class="flex items-center justify-between mb-3">
-
-<h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase">
-
-추천 상품 · TRENDING PRODUCTS
-
-</h4>
-
-<a href="../shopping/shopping.html" class="text-[11px] font-bold text-[#001952] hover:underline">전체보기 →</a>
-
-</div>
-
-<div id="search-trending-products" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
-
-</div>
-
-
-
-<div class="pt-3 border-t border-slate-100">
-
-<h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-3">
-
-펫 케어 가이드 · TRENDING ARTICLES
-
-</h4>
-
-<div class="space-y-2.5 text-xs">
-
-<a href="../insurance/insurance.html" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-
-<div class="w-14 h-10 rounded-lg bg-amber-100 flex items-center justify-center text-lg shrink-0">🛡️</div>
-
-<span class="font-bold text-slate-800">절약 포인트로 펫보험 가입하고 병원비 부담 줄이는 법</span>
-
-</a>
-
-<a href="membership.html" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-
-<div class="w-14 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-lg shrink-0">🎓</div>
-
-<span class="font-bold text-slate-800">한국애견연맹 협업 정회원·준회원 혜택 한눈에 보기</span>
-
-</a>
-
-<a href="#today-hotdeal" onclick="closeSearchDropdown()" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-
-<div class="w-14 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-lg shrink-0">🔥</div>
-
-<span class="font-bold text-slate-800">매일 열리는 3일장·5일장 특가로 연회비 이상 절약하기</span>
-
-</a>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-
-
-<div id="search-live-view" class="hidden p-4 sm:p-5">
-
-<div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-
-<p id="search-live-summary" class="text-xs font-extrabold text-[#001952]"></p>
-
-<button type="button" onclick="goToFullSearchPage()" class="text-xs font-bold text-orange-600 hover:underline">
-
-쇼핑몰에서 자세히 보기 →
-
-</button>
-
-</div>
-
-<div id="search-live-results" class="divide-y divide-slate-100"></div>
-
-</div>
-
-</div>
+    <!-- 1. Petco 스타일 최상단 블랙 프로모션 바 -->
+    <div class="bg-[#111111] text-white text-xs py-2 px-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2.5 text-center">
+            <span class="bg-[#22c55e] text-[#052e16] font-black text-[10px] px-2 py-0.5 rounded-full tracking-wide">DEAL</span>
+            <a href="#today-hotdeal" class="font-bold hover:underline flex items-center gap-1.5">
+                <span>오늘의 펫짱 장터 특가 · 최대 50% 절약 + 포인트 자동적립</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. Petco 스타일 네이비 메인 헤더 -->
+    <header class="bg-[#001952] text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 h-16 sm:h-[72px] flex items-center gap-3 sm:gap-5">
+            <!-- 좌측 카테고리 햄버거 버튼 -->
+            <button type="button" id="category-menu-btn" onclick="toggleCategoryDrawer()" aria-label="전체 카테고리 열기" aria-expanded="false"
+                    class="w-10 h-10 rounded-lg hover:bg-white/10 flex items-center justify-center text-white text-xl shrink-0 transition">
+                <i id="category-menu-icon" class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- 브랜드 로고 -->
+            <a href="index.html" class="flex items-center gap-1.5 shrink-0 group">
+                <span class="text-2xl sm:text-[26px] font-black tracking-tight text-white">petjjang</span>
+                <span class="text-[11px] font-extrabold text-amber-300 border border-amber-300/60 px-1.5 py-0.5 rounded-md hidden sm:inline-block">펫짱</span>
+            </a>
+
+            <!-- 중앙 대형 화이트 검색창 + 실시간 추천/검색 드롭다운 -->
+            <div id="search-box-wrapper" class="relative flex-1 max-w-3xl mx-auto">
+                <form action="../shopping/shopping.html" method="get" onsubmit="return handleSearchFormSubmit(event)">
+                    <div class="relative flex items-center">
+                        <input type="text" id="header-search-input" name="keyword" autocomplete="off"
+                               onfocus="openSearchDropdown()"
+                               oninput="handleLiveSearch(this.value, event)"
+                               oncompositionend="handleLiveSearch(this.value, { isComposing: false })"
+                               placeholder="우리 아이 사료, 간식, 생필품까지 검색해보세요..."
+                               class="w-full h-10 sm:h-11 pl-4 pr-16 rounded-md bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <button type="button" id="search-clear-btn" onclick="clearSearchInput()" aria-label="검색어 지우기"
+                                class="hidden absolute right-9 top-0 h-full px-2 text-slate-400 hover:text-slate-600 text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <button type="submit" aria-label="검색" class="absolute right-0 top-0 h-full px-3.5 text-slate-600 hover:text-[#001952]">
+                            <i class="fa-solid fa-magnifying-glass text-base"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 검색창 클릭 / 입력 시 펼쳐지는 패널 -->
+                <div id="search-dropdown"
+                     class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 max-h-[78vh] overflow-y-auto">
+                    <div id="search-default-view" class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                        <div class="md:col-span-4 p-4 sm:p-5 space-y-5 bg-slate-50/50">
+                            <div>
+                                <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-2.5">
+                                    추천 카테고리 · TRENDING CATEGORIES
+                                </h4>
+                                <ul class="space-y-1.5 text-xs font-bold text-slate-700 divide-y divide-slate-100">
+                                    <li class="pt-1 first:pt-0"><a href="../shopping/shopping.html?cat=pet" class="block py-1 hover:text-[#001952] hover:underline">애완견용 사료 · 간식</a></li>
+                                    <li class="pt-1"><a href="../shopping/shopping.html?cat=cat" class="block py-1 hover:text-[#001952] hover:underline">애완묘용 모래 · 주식캔</a></li>
+                                    <li class="pt-1"><a href="../shopping/shopping.html?cat=human" class="block py-1 hover:text-[#001952] hover:underline">집사용 생필품 최저가</a></li>
+                                    <li class="pt-1"><a href="../shopping/shopping.html?keyword=배변패드" class="block py-1 hover:text-[#001952] hover:underline">대용량 배변패드 · 위생</a></li>
+                                    <li class="pt-1"><a href="../shopping/shopping.html?keyword=영양제" class="block py-1 hover:text-[#001952] hover:underline">관절 · 눈물 · 유산균</a></li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-2.5">
+                                    추천 브랜드 · TRENDING BRANDS
+                                </h4>
+                                <ul class="space-y-1.5 text-xs font-bold text-slate-700">
+                                    <li><button type="button" onclick="selectSearchKeyword('내츄럴코어')" class="py-0.5 hover:text-[#001952] hover:underline text-left">내츄럴코어</button></li>
+                                    <li><button type="button" onclick="selectSearchKeyword('로얄캐닌')" class="py-0.5 hover:text-[#001952] hover:underline text-left">로얄캐닌</button></li>
+                                    <li><button type="button" onclick="selectSearchKeyword('ANF')" class="py-0.5 hover:text-[#001952] hover:underline text-left">ANF</button></li>
+                                    <li><button type="button" onclick="selectSearchKeyword('템테이션')" class="py-0.5 hover:text-[#001952] hover:underline text-left">템테이션</button></li>
+                                    <li><button type="button" onclick="selectSearchKeyword('펫짱')" class="py-0.5 hover:text-[#001952] hover:underline text-left">펫짱 PB</button></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-8 p-4 sm:p-5 space-y-6">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase">
+                                        추천 상품 · TRENDING PRODUCTS
+                                    </h4>
+                                    <a href="../shopping/shopping.html" class="text-[11px] font-bold text-[#001952] hover:underline">전체보기 →</a>
+                                </div>
+                                <div id="search-trending-products" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+                            </div>
+
+                            <div class="pt-3 border-t border-slate-100">
+                                <h4 class="text-[11px] font-black tracking-wider text-slate-500 uppercase mb-3">
+                                    펫 케어 가이드 · TRENDING ARTICLES
+                                </h4>
+                                <div class="space-y-2.5 text-xs">
+                                    <a href="../insurance/insurance.html" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
+                                        <div class="w-14 h-10 rounded-lg bg-amber-100 flex items-center justify-center text-lg shrink-0">🛡️</div>
+                                        <span class="font-bold text-slate-800">절약 포인트로 펫보험 가입하고 병원비 부담 줄이는 법</span>
+                                    </a>
+                                    <a href="membership.html" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
+                                        <div class="w-14 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-lg shrink-0">🎓</div>
+                                        <span class="font-bold text-slate-800">한국애견연맹 협업 정회원·준회원 혜택 한눈에 보기</span>
+                                    </a>
+                                    <a href="#today-hotdeal" onclick="closeSearchDropdown()" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
+                                        <div class="w-14 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-lg shrink-0">🔥</div>
+                                        <span class="font-bold text-slate-800">매일 열리는 3일장·5일장 특가로 연회비 이상 절약하기</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="search-live-view" class="hidden p-4 sm:p-5">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                            <p id="search-live-summary" class="text-xs font-extrabold text-[#001952]"></p>
+                            <button type="button" onclick="goToFullSearchPage()" class="text-xs font-bold text-orange-600 hover:underline">
+                                쇼핑몰에서 자세히 보기 →
+                            </button>
+                        </div>
+                        <div id="search-live-results" class="divide-y divide-slate-100"></div>
+                    </div>
                 </div>
+            </div>
 
-<!-- 우측 계정(로그인/회원가입 또는 마이페이지) + 장바구니 아이콘 -->
+            <!-- 우측 계정(로그인/회원가입 또는 마이페이지) + 장바구니 아이콘 -->
             <div class="flex items-center gap-3 sm:gap-5 shrink-0">
                 <div id="header-auth-area" class="relative"></div>
 
@@ -272,8 +144,7 @@ class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-8
                     <span id="header-cart-badge" class="absolute -top-1 -right-2 bg-orange-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
                 </button>
             </div>
-            </div>
-       
+        </div>
 
         <!-- 서브 유틸리티 바 -->
         <div class="bg-white text-slate-700 border-b border-slate-200 text-xs">
@@ -734,16 +605,19 @@ class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-8
 
             container.innerHTML = picks.map((item, idx) => {
                 const priceText = (Number(item.price) || 0).toLocaleString() + '원';
+                const safeName = typeof escapeHtml === 'function' ? escapeHtml(item.name || '상품명 없음') : (item.name || '상품명 없음');
+                const safeAlt = typeof escapeHtml === 'function' ? escapeHtml(item.name || '상품') : (item.name || '상품');
+                const safeImg = typeof escapeHtml === 'function' ? escapeHtml(item.image || '') : (item.image || '');
                 return `
                     <a href="../shopping/detail.html?id=${idx}" onclick="closeSearchDropdown()"
                        class="group flex flex-col justify-between p-2 rounded-xl hover:bg-slate-50 transition text-left">
                         <div>
                             <div class="w-full h-24 rounded-lg bg-slate-100 border border-slate-200/70 overflow-hidden flex items-center justify-center mb-2">
-                                <img src="${item.image || ''}" alt="${item.name || '상품'}"
+                                <img src="${safeImg}" alt="${safeAlt}"
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                      onerror="this.src='https://via.placeholder.com/160?text=PetJjang';">
                             </div>
-                            <p class="text-[11px] font-bold text-slate-800 line-clamp-2 leading-snug">${item.name || '상품명 없음'}</p>
+                            <p class="text-[11px] font-bold text-slate-800 line-clamp-2 leading-snug">${safeName}</p>
                         </div>
                         <p class="text-xs font-black text-[#001952] mt-1.5 pt-1 border-t border-slate-100">${priceText}</p>
                     </a>
@@ -757,9 +631,12 @@ class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-8
             if (!dropdown || !input) return;
 
             dropdown.classList.remove('hidden');
+            if (typeof syncMobileSearchDropdownWidth === 'function') {
+                syncMobileSearchDropdownWidth();
+            }
             const products = await loadSearchProducts();
             renderTrendingProducts(products);
-            handleLiveSearch(input.value);
+            handleLiveSearch(input.value, { isComposing: false });
         }
 
         function closeSearchDropdown() {
@@ -771,7 +648,7 @@ class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-8
             if (!input) return;
             input.value = '';
             input.focus();
-            handleLiveSearch('');
+            handleLiveSearch('', { isComposing: false });
         }
 
         function selectSearchKeyword(keyword) {
@@ -779,7 +656,7 @@ class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-8
             if (!input) return;
             input.value = keyword;
             input.focus();
-            handleLiveSearch(keyword);
+            handleLiveSearch(keyword, { isComposing: false });
         }
 
         function goToFullSearchPage() {
@@ -793,7 +670,11 @@ class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-8
             return false;
         }
 
-        async function handleLiveSearch(rawValue) {
+        async function handleLiveSearch(rawValue, event) {
+            if (event && event.isComposing) {
+                return;
+            }
+
             const clearBtn = document.getElementById('search-clear-btn');
             const defaultView = document.getElementById('search-default-view');
             const liveView = document.getElementById('search-live-view');
@@ -826,12 +707,13 @@ class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-8
                     return name.includes(lower) || brand.includes(lower);
                 });
 
-            summaryEl.innerHTML = `"<span class="text-orange-600">${keyword}</span>" 검색 결과 <span class="text-slate-500 font-bold">(${matched.length}개)</span>`;
+            const safeKeyword = typeof escapeHtml === 'function' ? escapeHtml(keyword) : keyword;
+            summaryEl.innerHTML = `"<span class="text-orange-600">${safeKeyword}</span>" 검색 결과 <span class="text-slate-500 font-bold">(${matched.length}개)</span>`;
 
             if (matched.length === 0) {
                 resultsEl.innerHTML = `
                     <div class="py-8 text-center space-y-2">
-                        <p class="text-xs font-bold text-slate-500">"${keyword}"가 포함된 제품을 찾지 못했습니다.</p>
+                        <p class="text-xs font-bold text-slate-500">"${safeKeyword}"가 포함된 제품을 찾지 못했습니다.</p>
                         <button type="button" onclick="goToFullSearchPage()" class="text-xs font-extrabold text-[#001952] underline">
                             전체 쇼핑몰에서 검색하기
                         </button>
@@ -842,16 +724,23 @@ class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white text-slate-8
 
             resultsEl.innerHTML = matched.slice(0, 12).map(({ item, idx }) => {
                 const priceText = (Number(item.price) || 0).toLocaleString() + '원';
+                const brandRaw = typeof escapeHtml === 'function' ? escapeHtml(item.brand || 'PetJjang') : (item.brand || 'PetJjang');
+                const nameRaw = typeof escapeHtml === 'function' ? escapeHtml(item.name || '상품명 없음') : (item.name || '상품명 없음');
+                const safeBrand = highlightKeyword(brandRaw, safeKeyword);
+                const safeName = highlightKeyword(nameRaw, safeKeyword);
+                const safeAlt = typeof escapeHtml === 'function' ? escapeHtml(item.name || '상품') : (item.name || '상품');
+                const safeImg = typeof escapeHtml === 'function' ? escapeHtml(item.image || '') : (item.image || '');
+
                 return `
                     <a href="../shopping/detail.html?id=${idx}" onclick="closeSearchDropdown()"
                        class="py-2.5 px-2 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl transition">
                         <div class="flex items-center gap-3 min-w-0">
-                            <img src="${item.image || ''}" alt="${item.name || '상품'}"
+                            <img src="${safeImg}" alt="${safeAlt}"
                                  class="w-11 h-11 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0"
                                  onerror="this.src='https://via.placeholder.com/100?text=No+Img';">
                             <div class="min-w-0">
-                                <span class="block text-[10px] font-extrabold text-orange-600 truncate">${highlightKeyword(item.brand || 'PetJjang', keyword)}</span>
-                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${highlightKeyword(item.name || '상품명 없음', keyword)}</p>
+                                <span class="block text-[10px] font-extrabold text-orange-600 truncate">${safeBrand}</span>
+                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${safeName}</p>
                             </div>
                         </div>
                         <span class="text-xs sm:text-sm font-black text-[#001952] shrink-0">${priceText}</span>
