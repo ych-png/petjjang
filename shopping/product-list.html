@@ -28,10 +28,82 @@
 
 <script>
     (function () {
+        const CART_KEY = typeof CART_STORAGE_KEY !== 'undefined' ? CART_STORAGE_KEY : 'petjjang_cart';
         let allProducts = [];
         let filteredProducts = [];
         let currentPage = 1;
         const itemsPerPage = 20;
+
+        function escapeAttr(val) {
+            return String(val ?? '')
+            .replace(/&/g, '\u0026amp;')
+            .replace(/</g, '\u0026lt;')
+            .replace(/>/g, '\u0026gt;')
+            .replace(/"/g, '\u0026quot;')
+            .replace(/'/g, '\u0026#39;');
+        }
+
+        function readCart() {
+            if (typeof window.getCart === 'function') {
+                return window.getCart();
+            }
+            try {
+                return JSON.parse(localStorage.getItem(CART_KEY))
+                    || JSON.parse(localStorage.getItem('belluna_cart'))
+                    || [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function writeCart(cart) {
+            if (typeof window.saveCart === 'function') {
+                window.saveCart(cart);
+            } else {
+                localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            }
+
+            const totalCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+            const badge = document.getElementById('cart-badge');
+            if (badge) badge.innerText = totalCount;
+
+            const headerBadge = document.getElementById('header-cart-badge');
+            if (headerBadge) headerBadge.innerText = totalCount;
+
+            if (typeof window.updateCartBadge === 'function') {
+                window.updateCartBadge();
+            }
+
+            const modal = document.getElementById('cart-modal');
+            if (modal && !modal.classList.contains('hidden') && typeof window.renderCartModalList === 'function') {
+                window.renderCartModalList();
+            }
+        }
+
+        function handleAddProduct(product) {
+            if (typeof window.addToCart === 'function') {
+                window.addToCart(product);
+                writeCart(readCart());
+                return;
+            }
+
+            const cart = readCart();
+            const idx = cart.findIndex(item => item.name === product.name);
+            if (idx > -1) {
+                cart[idx].quantity = (Number(cart[idx].quantity) || 1) + 1;
+            } else {
+                cart.push({
+                    name: product.name,
+                    brand: product.brand || 'PetJjang',
+                    price: Number(product.price) || 0,
+                    image: product.image || 'https://via.placeholder.com/300?text=PetJjang',
+                    quantity: 1
+                });
+            }
+
+            writeCart(cart);
+            alert(`'${product.name}' 상품이 골라담기에 추가되었습니다.`);
+        }
 
         async function fetchProductsJson() {
             const candidates = ['../goods_list/products.json', 'products.json', './goods_list/products.json'];
@@ -144,6 +216,9 @@
                 const currentKeyword = document.getElementById('search-input') ? document.getElementById('search-input').value : '';
                 const detailUrl = `detail.html?id=${originalIndex}&page=${currentPage}&cat=${encodeURIComponent(currentCat)}&keyword=${encodeURIComponent(currentKeyword)}`;
                 const numericPrice = Number(item.price) || 0;
+                const itemName = item.name || '상품명 없음';
+                const itemBrand = item.brand || 'PetJjang';
+                const itemImage = item.image || 'https://via.placeholder.com/300?text=No+Image';
 
                 const card = document.createElement('div');
                 card.className = "bg-white p-2.5 sm:p-4 border border-slate-200/80 rounded-2xl shadow-2xs hover:border-orange-400 hover:shadow-md transition flex flex-col justify-between";
@@ -151,15 +226,20 @@
                 card.innerHTML = `
                     <a href="${detailUrl}" class="block">
                         <div class="w-full h-36 sm:h-48 bg-slate-100 rounded-xl overflow-hidden mb-2.5">
-                            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300" onerror="this.src='https://via.placeholder.com/300?text=No+Image';">
+                            <img src="${escapeAttr(itemImage)}" alt="${escapeAttr(itemName)}" class="w-full h-full object-cover hover:scale-105 transition duration-300" onerror="this.src='https://via.placeholder.com/300?text=No+Image';">
                         </div>
-                        <span class="text-[10px] sm:text-xs text-orange-600 font-extrabold">${item.brand || 'PetJjang'}</span>
-                        <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">${item.name}</h3>
+                        <span class="text-[10px] sm:text-xs text-orange-600 font-extrabold">${escapeAttr(itemBrand)}</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">${escapeAttr(itemName)}</h3>
                     </a>
                     <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-1">
                         <span class="text-xs sm:text-sm font-black text-[#001952]">${numericPrice.toLocaleString()}원</span>
-                        <button type="button" onclick="if(typeof addToCart === 'function') addToCart({ name: ${JSON.stringify(item.name || '')}, brand: ${JSON.stringify(item.brand || 'PetJjang')}, price: ${numericPrice}, image: ${JSON.stringify(item.image || '')} })"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#001952] text-slate-700 hover:text-white text-[10px] sm:text-[11px] font-bold transition shrink-0">
+                        <button type="button"
+                                class="add-to-cart-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#001952] text-slate-700 hover:text-white text-[10px] sm:text-[11px] font-bold transition shrink-0"
+                                data-index="${originalIndex}"
+                                data-name="${escapeAttr(itemName)}"
+                                data-brand="${escapeAttr(itemBrand)}"
+                                data-price="${numericPrice}"
+                                data-image="${escapeAttr(itemImage)}">
                             담기
                         </button>
                     </div>
@@ -168,6 +248,24 @@
             });
 
             renderPagination(totalPages);
+        }
+
+        const productGridEl = document.getElementById('product-grid');
+        if (productGridEl) {
+            productGridEl.addEventListener('click', function (e) {
+                const btn = e.target.closest('.add-to-cart-btn');
+                if (!btn) return;
+
+                const idx = Number(btn.getAttribute('data-index'));
+                const sourceItem = (!Number.isNaN(idx) && allProducts[idx]) ? allProducts[idx] : null;
+
+                handleAddProduct({
+                    name: sourceItem ? (sourceItem.name || '상품명 없음') : (btn.getAttribute('data-name') || '상품명 없음'),
+                    brand: sourceItem ? (sourceItem.brand || 'PetJjang') : (btn.getAttribute('data-brand') || 'PetJjang'),
+                    price: sourceItem ? (Number(sourceItem.price) || 0) : (Number(btn.getAttribute('data-price')) || 0),
+                    image: sourceItem ? (sourceItem.image || 'https://via.placeholder.com/300?text=PetJjang') : (btn.getAttribute('data-image') || 'https://via.placeholder.com/300?text=PetJjang')
+                });
+            });
         }
 
         function renderPagination(totalPages) {

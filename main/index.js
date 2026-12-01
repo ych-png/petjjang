@@ -2,17 +2,41 @@ const CART_STORAGE_KEY = 'petjjang_cart';
 let isAccountMenuOpen = false;
 let bannerTimerId = null;
 
-// HTML 특수문자 이스케이프
+const TRENDING_SEARCH_ITEMS = [
+    { name: '내츄럴코어 독 사료', brand: '내츄럴코어', price: '24,900원', icon: '🦴', keyword: '내츄럴코어' },
+    { name: '로얄캐닌 인도어', brand: '로얄캐닌', price: '32,000원', icon: '🐱', keyword: '로얄캐닌' },
+    { name: 'ANF 6Free 사료', brand: 'ANF', price: '28,500원', icon: '🐶', keyword: 'ANF' },
+    { name: '템테이션 고양이 간식', brand: '템테이션', price: '5,900원', icon: '🐟', keyword: '템테이션' },
+    { name: '펫짱 대용량 배변패드', brand: '펫짱', price: '13,900원', icon: '🧻', keyword: '배변패드' }
+];
+
+const PROMO_TICKER_MESSAGES = [
+    {
+        highlight: '한국애견연맹 공식복지몰',
+        highlightClass: 'text-amber-300 font-black',
+        text: ' 오픈기념 특별 할인이벤트(포인트 자동적립)'
+    },
+    {
+        highlight: '떨이장터',
+        highlightClass: 'text-emerald-400 font-black',
+        text: ' : 깜짝 놀랄만한 파격세일을 경험해 보세요!'
+    },
+    {
+        highlight: '인터넷 최저가',
+        highlightClass: 'text-sky-300 font-black',
+        text: '로 구매하고 포인트도 자동적립, 반려동물 복지로 활용'
+    }
+];
+
 function escapeHtml(str) {
-    return String(str ?? '')
-        .replace(/&/g, '\u0026amp;')
-        .replace(/</g, '\u0026lt;')
-        .replace(/>/g, '\u0026gt;')
-        .replace(/"/g, '\u0026quot;')
-        .replace(/'/g, '\u0026#39;');
+return String(str ?? '')
+.replace(/&/g, '\u0026amp;')
+.replace(/</g, '\u0026lt;')
+.replace(/>/g, '\u0026gt;')
+.replace(/"/g, '\u0026quot;')
+.replace(/'/g, '\u0026#39;');
 }
 
-// 현재 페이지 기준 상대 경로 안전 계산
 function resolveRelativeUrl(relativePath) {
     try {
         return new URL(relativePath, window.location.href).href;
@@ -21,7 +45,6 @@ function resolveRelativeUrl(relativePath) {
     }
 }
 
-// 깔끔한 문구만 출력하는 알림 모달
 function showNotice(message, onConfirm) {
     const modal = document.getElementById('petjjang-notice-modal');
     const msgEl = document.getElementById('petjjang-notice-message');
@@ -42,7 +65,7 @@ function showNotice(message, onConfirm) {
     };
 }
 
-// 1. 로그인 상태 확인 및 안내 처리
+// 1. 로그인 상태 및 계정 메뉴 제어
 function checkIsLoggedIn() {
     return localStorage.getItem('isLoggedIn') === 'true' || sessionStorage.getItem('isLoggedIn') === 'true';
 }
@@ -151,8 +174,8 @@ function syncAuthUI() {
     }
 
     if (drawerAuth) {
+        drawerAuth.className = 'p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2';
         if (loggedIn) {
-            drawerAuth.className = "p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2";
             drawerAuth.innerHTML = `
                 <a href="../mypage/my.html" onclick="closeCategoryDrawer(); return handleMyPageClick(event);"
                    class="bg-[#001952] hover:bg-blue-900 text-white text-center text-xs font-extrabold py-2.5 rounded-lg transition">
@@ -164,7 +187,6 @@ function syncAuthUI() {
                 </button>
             `;
         } else {
-            drawerAuth.className = "p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2";
             drawerAuth.innerHTML = `
                 <a href="../sign/login.html" onclick="closeCategoryDrawer()"
                    class="bg-white border border-slate-300 text-[#001952] text-center text-xs font-extrabold py-2.5 rounded-lg hover:bg-slate-100 transition">
@@ -204,19 +226,19 @@ function handleLogout() {
     });
 }
 
-// 2. 좌우 가로 스크롤 이동
+// 2. 좌우 가로 스크롤
 function scrollCarousel(id, amount) {
     const el = document.getElementById(id);
     if (el) el.scrollBy({ left: amount, behavior: 'smooth' });
 }
 
-// 3. 장바구니 관리
+// 3. 장바구니 기능
 function getCart() {
     try {
         return JSON.parse(localStorage.getItem(CART_STORAGE_KEY))
             || JSON.parse(localStorage.getItem('belluna_cart'))
             || [];
-    } catch (e) {
+    } catch (_) {
         return [];
     }
 }
@@ -310,17 +332,19 @@ function clearCart() {
     renderCartItems();
 }
 
+function getUsedCareOptionPoints() {
+    let used = 0;
+    document.querySelectorAll('.care-option-chk:checked').forEach(chk => {
+        used += Number(chk.getAttribute('data-cost') || 0);
+    });
+    return used;
+}
+
 function updateCartSummary() {
     const cart = getCart();
     const totalPrice = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
     const totalSaved = cart.reduce((sum, item) => sum + ((Number(item.saved) || 0) * (Number(item.quantity) || 1)), 0);
-
-    let usedOptionPoints = 0;
-    document.querySelectorAll('.care-option-chk:checked').forEach(chk => {
-        usedOptionPoints += Number(chk.getAttribute('data-cost') || 0);
-    });
-
-    const remainingPoints = totalSaved - usedOptionPoints;
+    const remainingPoints = totalSaved - getUsedCareOptionPoints();
 
     const totalPriceEl = document.getElementById('modal-total-price');
     const totalSavedEl = document.getElementById('modal-total-saved');
@@ -337,13 +361,8 @@ function checkoutOrder() {
         showNotice('장바구니에 상품을 먼저 담아주세요.');
         return;
     }
-    const totalSaved = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
-    let usedOptionPoints = 0;
-    document.querySelectorAll('.care-option-chk:checked').forEach(chk => {
-        usedOptionPoints += Number(chk.getAttribute('data-cost') || 0);
-    });
-
-    if (usedOptionPoints > totalSaved) {
+    const totalSaved = cart.reduce((sum, item) => sum + ((Number(item.saved) || 0) * (Number(item.quantity) || 1)), 0);
+    if (getUsedCareOptionPoints() > totalSaved) {
         showNotice('절약 포인트가 부족합니다.');
         return;
     }
@@ -425,7 +444,7 @@ function handleSignupClick(e) {
     return false;
 }
 
-// 6. 히어로 슬라이더 초기화 및 실행
+// 6. 히어로 슬라이더 제어
 let currentSlide = 0;
 
 function showSlide(index) {
@@ -448,7 +467,246 @@ function changeBanner(direction) {
     showSlide(currentSlide + direction);
 }
 
-// 7. 검색 드롭다운 제어
+// 7. 프로모션 티커 기능 (DEAL 제거 + 문구 연속 스크롤)
+function buildTickerSegmentHtml(hotdealHref) {
+    return PROMO_TICKER_MESSAGES.map(msg => `
+        <a href="${hotdealHref}" class="font-bold hover:underline flex items-center gap-1.5 px-6 whitespace-nowrap">
+            <span><strong class="${msg.highlightClass}">${msg.highlight}</strong>${msg.text}</span>
+            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+        </a>
+        <span class="text-white/30 select-none">|</span>
+    `).join('');
+}
+
+function syncPromotionTicker() {
+    const header = document.querySelector('header');
+    const promoBar = document.querySelector('.bg-\\[\\#111111\\]') || (header ? header.previousElementSibling : null);
+    if (!promoBar) return;
+
+    const hotdealHref = resolveRelativeUrl('../main/index.html#today-hotdeal');
+    const segment = buildTickerSegmentHtml(hotdealHref);
+
+    promoBar.className = 'bg-[#111111] text-white text-xs py-2 overflow-hidden petjjang-ticker-wrap';
+    promoBar.innerHTML = `
+        <div class="petjjang-ticker-track items-center">
+            <div class="flex items-center shrink-0">${segment}</div>
+            <div class="flex items-center shrink-0" aria-hidden="true">${segment}</div>
+        </div>
+    `;
+}
+
+// 8. 모바일 검색창 레이아웃 및 한글 조합 실시간 검색 기능
+function syncMobileSearchLayout() {
+    const headerRow = document.querySelector('header > div.max-w-7xl');
+    const searchWrapper = document.getElementById('search-box-wrapper');
+    const input = document.getElementById('header-search-input');
+
+    if (headerRow && searchWrapper) {
+        headerRow.classList.remove('h-16', 'px-4', 'gap-3');
+        headerRow.classList.add('px-3', 'py-2', 'sm:py-0', 'flex-wrap', 'sm:flex-nowrap', 'gap-2');
+
+        const menuBtn = document.getElementById('category-menu-btn');
+        const logoLink = headerRow.querySelector('a[href*="index.html"]');
+        const rightGroup = document.getElementById('header-auth-area')?.parentElement;
+
+        if (menuBtn && logoLink && menuBtn.parentElement === headerRow) {
+            const leftGroup = document.createElement('div');
+            leftGroup.className = 'flex items-center gap-2 sm:gap-3 shrink-0 order-1';
+            headerRow.insertBefore(leftGroup, menuBtn);
+            leftGroup.appendChild(menuBtn);
+            leftGroup.appendChild(logoLink);
+        }
+
+        if (rightGroup && rightGroup.parentElement === headerRow) {
+            rightGroup.classList.remove('gap-3');
+            rightGroup.classList.add('gap-2.5', 'ml-auto', 'sm:ml-0', 'order-2', 'sm:order-3');
+        }
+
+        searchWrapper.classList.remove('flex-1');
+        searchWrapper.classList.add('w-full', 'sm:w-auto', 'sm:flex-1', 'order-3', 'sm:order-2', 'mt-1', 'sm:mt-0');
+    }
+
+    if (input) {
+        input.setAttribute('dir', 'ltr');
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('autocapitalize', 'off');
+        input.setAttribute('spellcheck', 'false');
+        input.classList.remove('text-xs', 'h-10');
+        input.classList.add('text-sm', 'h-11');
+
+        const triggerLive = () => handleLiveSearch(input.value);
+        input.addEventListener('focus', () => openSearchDropdown());
+        input.addEventListener('click', () => openSearchDropdown());
+        input.addEventListener('compositionstart', triggerLive);
+        input.addEventListener('compositionupdate', triggerLive);
+        input.addEventListener('compositionend', triggerLive);
+        input.addEventListener('input', triggerLive);
+    }
+}
+
+function getSearchableProducts() {
+    const baseItems = Array.isArray(TRENDING_SEARCH_ITEMS) ? TRENDING_SEARCH_ITEMS : [];
+    const extraItems = [];
+
+    if (Array.isArray(window.PRODUCTS)) {
+        window.PRODUCTS.forEach(p => {
+            extraItems.push({
+                name: p.name || p.title || '',
+                brand: p.brand || '',
+                price: typeof p.price === 'number' ? `${p.price.toLocaleString()}원` : (p.price || ''),
+                icon: p.icon || '🛍️',
+                keyword: p.keyword || p.name || p.title || ''
+            });
+        });
+    }
+
+    return [...baseItems, ...extraItems];
+}
+
+function renderTrendingSearchProducts() {
+    const container = document.getElementById('search-trending-products');
+    if (!container) return;
+
+    const shopBase = resolveRelativeUrl('../shopping/shopping.html');
+    container.innerHTML = TRENDING_SEARCH_ITEMS.map(item => `
+        <a href="${shopBase}?keyword=${encodeURIComponent(item.keyword)}"
+           class="group text-left p-2.5 rounded-xl border border-slate-100 hover:border-[#001952]/30 hover:bg-slate-50 transition flex flex-col justify-between">
+            <div class="w-full aspect-square rounded-lg bg-slate-100 flex items-center justify-center text-2xl mb-2 group-hover:scale-105 transition">
+                ${escapeHtml(item.icon)}
+            </div>
+            <p class="text-[11px] font-bold text-slate-800 line-clamp-2 leading-snug">${escapeHtml(item.name)}</p>
+            <p class="text-[11px] font-extrabold text-[#001952] mt-1">${escapeHtml(item.price)}</p>
+        </a>
+    `).join('');
+}
+
+function toggleSearchViewByKeyword(rawKeyword) {
+    const inputEl = document.getElementById('header-search-input');
+    const sourceText = rawKeyword !== undefined ? String(rawKeyword) : (inputEl ? inputEl.value : '');
+    const keyword = sourceText.trim();
+
+    const defaultView = document.getElementById('search-default-view');
+    const liveView = document.getElementById('search-live-view');
+    const summaryEl = document.getElementById('search-live-summary');
+    const resultsEl = document.getElementById('search-live-results');
+    const clearBtn = document.getElementById('search-clear-btn');
+
+    if (clearBtn) {
+        clearBtn.classList.toggle('hidden', sourceText.length === 0);
+    }
+
+    if (!defaultView || !liveView) return;
+
+    if (!keyword) {
+        defaultView.classList.remove('hidden');
+        liveView.classList.add('hidden');
+        return;
+    }
+
+    defaultView.classList.add('hidden');
+    liveView.classList.remove('hidden');
+
+    const lower = keyword.toLowerCase();
+    const compactQuery = lower.replace(/\s+/g, '');
+    const catalog = getSearchableProducts();
+    const shopBase = resolveRelativeUrl('../shopping/shopping.html');
+
+    const matches = catalog.filter(item => {
+        const name = String(item.name || '').toLowerCase();
+        const brand = String(item.brand || '').toLowerCase();
+        const kw = String(item.keyword || '').toLowerCase();
+        const compactTarget = `${name}${brand}${kw}`.replace(/\s+/g, '');
+
+        return name.includes(lower)
+            || brand.includes(lower)
+            || kw.includes(lower)
+            || (compactQuery.length > 0 && compactTarget.includes(compactQuery));
+    });
+
+    if (summaryEl) {
+        summaryEl.textContent = `"${keyword}" 검색 결과 (${matches.length}건)`;
+    }
+
+    if (resultsEl) {
+        if (matches.length === 0) {
+            resultsEl.innerHTML = `
+                <div class="py-6 text-center text-xs text-slate-500">
+                    "${escapeHtml(keyword)}"와 일치하는 상품이 없습니다. 쇼핑몰에서 전체 상품을 검색해 보세요.
+                </div>
+            `;
+        } else {
+            resultsEl.innerHTML = matches.map(item => `
+                <a href="${shopBase}?keyword=${encodeURIComponent(item.keyword || item.name)}"
+                   class="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-lg transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-xl shrink-0">${escapeHtml(item.icon || '🛍️')}</span>
+                        <div class="truncate">
+                            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.name)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(item.brand || '')}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-[#001952] shrink-0">${escapeHtml(item.price || '')}</span>
+                </a>
+            `).join('');
+        }
+    }
+}
+
+function handleLiveSearch(value) {
+    const inputEl = document.getElementById('header-search-input');
+    const currentValue = value !== undefined ? value : (inputEl ? inputEl.value : '');
+    openSearchDropdown();
+    toggleSearchViewByKeyword(currentValue);
+}
+
+function openSearchDropdown() {
+    const dropdown = document.getElementById('search-dropdown');
+    const input = document.getElementById('header-search-input');
+    if (!dropdown) return;
+
+    renderTrendingSearchProducts();
+    dropdown.classList.remove('hidden');
+    syncMobileSearchDropdownWidth();
+    if (input) {
+        toggleSearchViewByKeyword(input.value || '');
+    }
+}
+
+function closeSearchDropdown() {
+    const dropdown = document.getElementById('search-dropdown');
+    if (dropdown) dropdown.classList.add('hidden');
+}
+
+function clearSearchInput() {
+    const input = document.getElementById('header-search-input');
+    if (input) {
+        input.value = '';
+        input.focus();
+    }
+    toggleSearchViewByKeyword('');
+}
+
+function goToFullSearchPage() {
+    const input = document.getElementById('header-search-input');
+    const keyword = input ? input.value.trim() : '';
+    const shopBase = resolveRelativeUrl('../shopping/shopping.html');
+    window.location.href = keyword
+        ? `${shopBase}?keyword=${encodeURIComponent(keyword)}`
+        : shopBase;
+}
+
+function handleSearchFormSubmit(event) {
+    const input = document.getElementById('header-search-input');
+    const keyword = input ? input.value.trim() : '';
+    if (!keyword) {
+        if (event) event.preventDefault();
+        window.location.href = resolveRelativeUrl('../shopping/shopping.html');
+        return false;
+    }
+    return true;
+}
+
 function syncMobileSearchDropdownWidth() {
     const dropdown = document.getElementById('search-dropdown');
     if (!dropdown) return;
@@ -458,6 +716,7 @@ function syncMobileSearchDropdownWidth() {
         const targetWidth = Math.max(260, document.documentElement.clientWidth - sideMargin * 2);
 
         dropdown.style.position = 'fixed';
+        dropdown.style.top = '148px';
         dropdown.style.left = `${sideMargin}px`;
         dropdown.style.right = `${sideMargin}px`;
         dropdown.style.width = `${targetWidth}px`;
@@ -465,6 +724,7 @@ function syncMobileSearchDropdownWidth() {
         dropdown.style.transform = 'none';
     } else {
         dropdown.style.position = '';
+        dropdown.style.top = '';
         dropdown.style.left = '';
         dropdown.style.right = '';
         dropdown.style.width = '';
@@ -473,7 +733,49 @@ function syncMobileSearchDropdownWidth() {
     }
 }
 
+// 9. 공통 헤더 파셜 연동 및 앱 초기화
+function normalizeHeaderLinks(rootEl) {
+    if (!rootEl) return;
+    const pathMap = {
+        'index.html': '../main/index.html',
+        'membership.html': '../main/membership.html',
+        'hanacard.html': '../main/hanacard.html',
+        'insurance.html': '../main/insurance.html',
+        'insurance-cat.html': '../main/insurance-cat.html',
+        'my.html': '../mypage/my.html',
+        'shopping.html': '../shopping/shopping.html'
+    };
+
+    rootEl.querySelectorAll('a[href]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (pathMap[href]) {
+            link.setAttribute('href', resolveRelativeUrl(pathMap[href]));
+        }
+    });
+
+    rootEl.querySelectorAll('form[action="shopping.html"]').forEach(form => {
+        form.setAttribute('action', resolveRelativeUrl('../shopping/shopping.html'));
+    });
+}
+
+async function loadSharedHeader() {
+    const container = document.getElementById('shared-header-container');
+    if (!container) return;
+
+    try {
+        const response = await fetch(resolveRelativeUrl('../main/partials/header-search.html'));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        container.innerHTML = await response.text();
+        normalizeHeaderLinks(container);
+    } catch (err) {
+        console.warn('공통 헤더 파셜 로드 fallback:', err);
+    }
+}
+
 function initPetjjangApp() {
+    syncPromotionTicker();
+    syncMobileSearchLayout();
+    renderTrendingSearchProducts();
     syncAuthUI();
     updateHeaderCartBadge();
     consumeWelcomeNotice();
@@ -484,7 +786,8 @@ function initPetjjangApp() {
     bannerTimerId = setInterval(() => changeBanner(1), 5000);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadSharedHeader();
     initPetjjangApp();
 });
 
