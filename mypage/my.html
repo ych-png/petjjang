@@ -24,7 +24,7 @@
     <header class="bg-[#001952] text-white sticky top-0 z-40 shadow-md">
         <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <a href="index.html" class="flex items-center gap-1.5">
+                <a href="../main/index.html" class="flex items-center gap-1.5">
                     <span class="text-2xl font-black tracking-tight text-white">petjjang</span>
                     <span class="text-[11px] font-extrabold text-amber-300 border border-amber-300/60 px-1.5 py-0.5 rounded-md">펫짱</span>
                 </a>
@@ -32,7 +32,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="index.html" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+                <a href="../main/index.html" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">
                     홈으로
                 </a>
                 <a href="../shopping/shopping.html" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#001952] text-xs font-black transition">
@@ -113,7 +113,7 @@
                     <i class="fa-solid fa-piggy-bank text-[#001952] text-2xl mb-2"></i>
                     <span class="text-xs font-extrabold text-slate-800">내 절약금액</span>
                 </a>
-                <a href="index.html#today-hotdeal" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
+                <a href="../main/index.html#today-hotdeal" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
                     <i class="fa-solid fa-users text-[#001952] text-2xl mb-2"></i>
                     <span class="text-xs font-extrabold text-slate-800">내 공동구매</span>
                 </a>
@@ -334,7 +334,7 @@
                 sessionStorage.removeItem(key);
             });
             showMyNotice('로그아웃되었습니다.', () => {
-                window.location.href = resolveUrl('index.html');
+                window.location.href = resolveUrl('../main/index.html');
             });
         }
 
