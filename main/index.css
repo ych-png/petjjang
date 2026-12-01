@@ -1,5 +1,10 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
 
+html,
+body {
+    overflow-x: clip;
+}
+
 body {
     font-family: 'Pretendard', sans-serif;
     background-color: #f4f6fa;
@@ -25,4 +30,19 @@ body {
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+}
+
+/* 모바일 환경에서 검색 드롭다운을 화면 가로폭에 맞춰 넓게 표시 */
+@media (max-width: 639px) {
+    #search-dropdown {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: 104px;
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+        max-height: 75vh;
+        overflow-y: auto;
+        z-index: 60;
+    }
 }
