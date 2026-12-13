@@ -14,9 +14,9 @@
     <div id="slot-hero-banner"></div>
 
     <main class="max-w-7xl mx-auto px-4 py-8 space-y-10">
+         <div id="slot-service-icons"></div>
         <div id="slot-quick-shop"></div>
         <div id="slot-hotdeal-market"></div>
-        <div id="slot-service-icons"></div>
         <div id="slot-related-keywords"></div>
     </main>
 
@@ -287,9 +287,9 @@
             await Promise.all([
                 loadPartial('slot-header-search', 'partials/header-search.html'),
                 loadPartial('slot-hero-banner', 'partials/hero-banner.html'),
+                loadPartial('slot-service-icons', 'partials/service-icons.html'),
                 loadPartial('slot-quick-shop', 'partials/quick-shop.html'),
                 loadPartial('slot-hotdeal-market', 'partials/hotdeal-market.html'),
-                loadPartial('slot-service-icons', 'partials/service-icons.html'),
                 loadPartial('slot-related-keywords', 'partials/related-keywords.html')
             ]);
 
