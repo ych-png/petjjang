@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -20,24 +19,17 @@
 
 <body class="bg-slate-50 text-slate-800 pb-28">
 
-
     <!-- ==========================================
-         1. 공통 Header 삽입 영역
+         1. 공통 Header 삽입 영역 (장바구니 모달 포함)
     =========================================== -->
-
     <div id="shared-header-container"></div>
-
 
     <!-- ==========================================
          2. 쇼핑몰 메인 콘텐츠
     =========================================== -->
-
     <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
-
         <section class="bg-white rounded-3xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-5">
-
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-
                 <div>
                     <span class="inline-block bg-amber-100 text-[#001952] text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">
                         PETJJANG SHOP
@@ -54,531 +46,246 @@
 
                 <a href="../main/index.html"
                    class="text-xs font-extrabold text-[#001952] hover:text-orange-600 flex items-center gap-1.5">
-
                     <i class="fa-solid fa-house"></i>
                     메인으로 돌아가기
-
                 </a>
-
             </div>
 
-
             <!-- 상품 카테고리 필터 -->
-
             <div class="flex flex-wrap gap-2">
-
                 <button type="button"
                         data-cat-filter="all"
                         onclick="selectShopCategory('all')"
                         class="shop-cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-[#001952] text-white transition">
-
                     전체 상품
-
                 </button>
 
                 <button type="button"
                         data-cat-filter="pet"
                         onclick="selectShopCategory('pet')"
                         class="shop-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-
                     애완견용 (내츄럴코어)
-
                 </button>
 
                 <button type="button"
                         data-cat-filter="human"
                         onclick="selectShopCategory('human')"
                         class="shop-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-
                     반려인 생활용품
-
                 </button>
-
             </div>
-
         </section>
 
-
         <!-- 상품 목록 -->
-
         <div id="product-list-container"></div>
-
     </main>
 
     <!-- ==========================================
-         4. 안내 모달
+         3. 안내 모달
     =========================================== -->
-
     <div id="petjjang-notice-modal"
          class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-
         <div class="fixed inset-0 bg-black/50"></div>
 
         <div class="relative z-10 bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 text-center space-y-4">
-
             <p id="petjjang-notice-message"
-               class="text-sm font-bold text-slate-800">
-            </p>
+               class="text-sm font-bold text-slate-800"></p>
 
             <button type="button"
                     id="petjjang-notice-ok-btn"
                     class="w-full py-2.5 rounded-xl bg-[#001952] text-white text-xs font-extrabold">
                 확인
             </button>
-
         </div>
-
     </div>
 
-
     <!-- ==========================================
-         5. URL 파라미터 처리
+         4. URL 파라미터 처리
     =========================================== -->
-
     <script>
-
-        const urlParams = new URLSearchParams(
-            window.location.search
-        );
-
-        window.initialKeyword =
-            urlParams.get('keyword') || '';
-
-        window.initialCategoryFilter =
-            urlParams.get('cat') || 'all';
-
-        window.initialPage =
-            parseInt(urlParams.get('page') || '1', 10) || 1;
-
+        const urlParams = new URLSearchParams(window.location.search);
+        window.initialKeyword = urlParams.get('keyword') || '';
+        window.initialCategoryFilter = urlParams.get('cat') || 'all';
+        window.initialPage = parseInt(urlParams.get('page') || '1', 10) || 1;
     </script>
 
-
     <!-- ==========================================
-         6. JavaScript 파일 불러오기
-
-         순서 중요:
-         header.js → index.js
+         5. JavaScript 파일 불러오기 (header.js → index.js)
     =========================================== -->
-
     <script src="../main/partials/header.js"></script>
-
     <script src="../main/index.js"></script>
 
-
     <!-- ==========================================
-         7. 쇼핑몰 페이지 JavaScript
+         6. 쇼핑몰 페이지 JavaScript
     =========================================== -->
-
     <script>
-
-        /* ==========================================
-           Header URL 경로 처리
-        =========================================== */
-
         function resolveHeaderAssetUrl(relPath) {
-
             try {
-
-                return new URL(
-                    relPath,
-                    window.location.href
-                ).href;
-
+                return new URL(relPath, window.location.href).href;
             } catch (error) {
-
                 return relPath;
-
             }
-
         }
 
-
-        /* ==========================================
-           Header 링크 경로 정리
-        =========================================== */
-
         function normalizeHeaderPartialLinks(rootEl) {
-
             if (!rootEl) return;
 
             const linkMap = {
-
                 'index.html': '../main/index.html',
-
                 'membership.html': '../main/membership.html',
-
                 'hanacard.html': '../main/hanacard.html',
-
                 'insurance.html': '../main/insurance.html',
-
                 'insurance-cat.html': '../main/insurance-cat.html',
-
                 'my.html': '../mypage/my.html',
-
                 'shopping.html': '../shopping/shopping.html'
-
             };
 
             rootEl.querySelectorAll('a[href]').forEach(a => {
-
                 const href = a.getAttribute('href');
-
                 if (linkMap[href]) {
-
-                    a.setAttribute(
-                        'href',
-                        resolveHeaderAssetUrl(linkMap[href])
-                    );
-
+                    a.setAttribute('href', resolveHeaderAssetUrl(linkMap[href]));
                 }
-
             });
 
             rootEl.querySelectorAll('form[action]').forEach(form => {
-
                 const action = form.getAttribute('action');
-
-                if (
-                    action === 'shopping.html' ||
-                    action === '../shopping/shopping.html'
-                ) {
-
-                    form.setAttribute(
-                        'action',
-                        resolveHeaderAssetUrl('../shopping/shopping.html')
-                    );
-
+                if (action === 'shopping.html' || action === '../shopping/shopping.html') {
+                    form.setAttribute('action', resolveHeaderAssetUrl('../shopping/shopping.html'));
                 }
-
             });
-
         }
 
-
-        /* ==========================================
-           Header 초기화
-        =========================================== */
-
         function syncHeaderSearchPartials() {
-
-            const container = document.getElementById(
-                'shared-header-container'
-            );
-
+            const container = document.getElementById('shared-header-container');
             if (container) {
-
                 normalizeHeaderPartialLinks(container);
-
             }
 
-            // 카테고리 드로어
             if (typeof getOrCreateCategoryDrawer === 'function') {
                 getOrCreateCategoryDrawer();
             }
-
-            // 프로모션 배너
             if (typeof syncPromotionTicker === 'function') {
                 syncPromotionTicker();
             }
-
-            // 모바일 검색 레이아웃
             if (typeof syncMobileSearchLayout === 'function') {
                 syncMobileSearchLayout();
             }
-
-            // 추천 상품
             if (typeof renderTrendingSearchProducts === 'function') {
                 renderTrendingSearchProducts();
             }
-
-            // 로그인
             if (typeof syncAuthUI === 'function') {
                 syncAuthUI();
             }
-
-            // 장바구니 배지
             if (typeof updateHeaderCartBadge === 'function') {
                 updateHeaderCartBadge();
             }
-
-            // 검색창 너비
             if (typeof syncMobileSearchDropdownWidth === 'function') {
                 syncMobileSearchDropdownWidth();
             }
-
         }
 
-
-        /* ==========================================
-           공통 Header HTML 불러오기
-        =========================================== */
-
         async function hydrateHeaderSearchPartial() {
-
-            const container = document.getElementById(
-                'shared-header-container'
-            );
-
+            const container = document.getElementById('shared-header-container');
             if (!container) return false;
 
             try {
-
-                const headerUrl = resolveHeaderAssetUrl(
-                    '../main/partials/header-search.html'
-                );
-
-                const response = await fetch(headerUrl, {
-                    cache: 'no-cache'
-                });
-
+                const headerUrl = resolveHeaderAssetUrl('../main/partials/header-search.html');
+                const response = await fetch(headerUrl, { cache: 'no-cache' });
                 if (!response.ok) {
-
-                    throw new Error(
-                        `HTTP ${response.status}`
-                    );
-
+                    throw new Error(`HTTP ${response.status}`);
                 }
 
-                const headerHTML = await response.text();
-
-                container.innerHTML = headerHTML;
-
-                // Header 링크 경로 및 기존 기능 초기화
+                container.innerHTML = await response.text();
                 syncHeaderSearchPartials();
-
-                // header.js에 Header 삽입 완료 알림
-                document.dispatchEvent(
-                    new CustomEvent('header:loaded')
-                );
-
-                console.log(
-                    '[Shopping] 공통 Header 로드 완료'
-                );
-
+                document.dispatchEvent(new CustomEvent('header:loaded'));
                 return true;
-
             } catch (error) {
-
-                console.error(
-                    '[Shopping] Header 로드 실패:',
-                    error
-                );
-
+                console.error('[Shopping] Header 로드 실패:', error);
                 container.innerHTML = `
                     <div class="text-center py-4 text-sm text-red-500">
                         Header를 불러오지 못했습니다.
                     </div>
                 `;
-
                 return false;
-
             }
-
         }
-
-
-        /* ==========================================
-           쇼핑몰 카테고리 버튼 동기화
-        =========================================== */
 
         function syncShopCategoryButtons(cat) {
-
-            document.querySelectorAll(
-                '.shop-cat-btn'
-            ).forEach(btn => {
-
-                const active =
-                    btn.getAttribute('data-cat-filter') === cat;
-
+            document.querySelectorAll('.shop-cat-btn').forEach(btn => {
+                const active = btn.getAttribute('data-cat-filter') === cat;
                 btn.className = active
-
                     ? 'shop-cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-[#001952] text-white transition'
-
                     : 'shop-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
-
             });
-
         }
-
-
-        /* ==========================================
-           쇼핑몰 카테고리 선택
-        =========================================== */
 
         function selectShopCategory(cat) {
-
             window.currentSelectedCategory = cat;
-
             syncShopCategoryButtons(cat);
 
-            if (
-                typeof window.applyExternalCategoryFilter === 'function'
-            ) {
-
+            if (typeof window.applyExternalCategoryFilter === 'function') {
                 window.applyExternalCategoryFilter(cat);
-
             }
-
         }
 
-
-        /* ==========================================
-           상품 목록 HTML 불러오기
-        =========================================== */
-
         async function loadProductListPartial() {
-
-            const container = document.getElementById(
-                'product-list-container'
-            );
-
+            const container = document.getElementById('product-list-container');
             if (!container) return;
 
             try {
-
-                const productUrl = resolveHeaderAssetUrl(
-                    'product-list.html'
-                );
-
+                const productUrl = resolveHeaderAssetUrl('product-list.html');
                 const response = await fetch(productUrl);
-
                 if (!response.ok) {
-
-                    throw new Error(
-                        `HTTP ${response.status}`
-                    );
-
+                    throw new Error(`HTTP ${response.status}`);
                 }
 
                 const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
 
-                const doc = new DOMParser().parseFromString(
-                    html,
-                    'text/html'
-                );
-
-                // 상품 목록 HTML 삽입
                 Array.from(doc.body.childNodes).forEach(node => {
-
                     if (node.nodeName !== 'SCRIPT') {
-
-                        container.appendChild(
-                            document.importNode(node, true)
-                        );
-
+                        container.appendChild(document.importNode(node, true));
                     }
-
                 });
 
-                // 상품 목록 내부 스크립트 실행
                 doc.querySelectorAll('script').forEach(oldScript => {
-
                     const newScript = document.createElement('script');
-
                     if (oldScript.src) {
-
-                        newScript.src = new URL(
-                            oldScript.src,
-                            productUrl
-                        ).href;
-
+                        newScript.src = new URL(oldScript.src, productUrl).href;
                     } else {
-
-                        newScript.textContent =
-                            oldScript.textContent;
-
+                        newScript.textContent = oldScript.textContent;
                     }
-
                     document.body.appendChild(newScript);
-
                 });
-
             } catch (error) {
-
-                console.error(
-                    '[Shopping] 상품 목록 로드 실패:',
-                    error
-                );
-
+                console.error('[Shopping] 상품 목록 로드 실패:', error);
                 container.innerHTML = `
                     <p class="text-center text-rose-500 py-10 text-sm">
                         상품 목록을 불러오지 못했습니다.
                     </p>
                 `;
-
             }
-
         }
 
+        document.addEventListener('DOMContentLoaded', async function () {
+            syncShopCategoryButtons(window.initialCategoryFilter);
+            await hydrateHeaderSearchPartial();
+            await loadProductListPartial();
 
-        /* ==========================================
-           페이지 초기화
-        =========================================== */
-
-        document.addEventListener(
-            'DOMContentLoaded',
-            async function () {
-
-                console.log(
-                    '[Shopping] 페이지 초기화 시작'
-                );
-
-                // 1. 카테고리 초기화
-                syncShopCategoryButtons(
-                    window.initialCategoryFilter
-                );
-
-                // 2. Header 불러오기
-                await hydrateHeaderSearchPartial();
-
-                // 3. 상품 목록 불러오기
-                await loadProductListPartial();
-
-                // 4. 검색어 초기값이 있다면 검색 실행
-                if (window.initialKeyword) {
-
-                    const searchInput = document.getElementById(
-                        'header-search-input'
-                    );
-
-                    if (searchInput) {
-
-                        searchInput.value = window.initialKeyword;
-
-                        if (typeof handleLiveSearch === 'function') {
-
-                            handleLiveSearch(
-                                window.initialKeyword,
-                                { isComposing: false }
-                            );
-
-                        }
-
+            if (window.initialKeyword) {
+                const searchInput = document.getElementById('header-search-input');
+                if (searchInput) {
+                    searchInput.value = window.initialKeyword;
+                    if (typeof handleLiveSearch === 'function') {
+                        handleLiveSearch(window.initialKeyword, { isComposing: false });
                     }
-
                 }
-
-                // 5. 카테고리 필터 적용
-                if (
-                    window.initialCategoryFilter !== 'all' &&
-                    typeof window.applyExternalCategoryFilter === 'function'
-                ) {
-
-                    window.applyExternalCategoryFilter(
-                        window.initialCategoryFilter
-                    );
-
-                }
-
-                console.log(
-                    '[Shopping] 쇼핑몰 초기화 완료'
-                );
-
             }
 
-        );
-
+            if (window.initialCategoryFilter !== 'all' && typeof window.applyExternalCategoryFilter === 'function') {
+                window.applyExternalCategoryFilter(window.initialCategoryFilter);
+            }
+        });
     </script>
-
 </body>
 </html>
