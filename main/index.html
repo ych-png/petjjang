@@ -14,7 +14,7 @@
     <div id="slot-hero-banner"></div>
 
     <main class="max-w-7xl mx-auto px-4 py-8 space-y-10">
-         <div id="slot-service-icons"></div>
+        <div id="slot-service-icons"></div>
         <div id="slot-quick-shop"></div>
         <div id="slot-hotdeal-market"></div>
         <div id="slot-related-keywords"></div>
@@ -34,258 +34,109 @@
     <div id="layout-modals"></div>
     <div id="layout-footer"></div>
 
-    <script>
-        let cachedSearchProducts = null;
+    <!-- index.js를 먼저 불러와 기존 앱/인증/유틸을 준비한 뒤 header.js로 헤더·장바구니를 확정 -->
+    <script src="index.js"></script>
+    <script src="../header/header.js"></script>
 
-        async function loadPartial(targetId, filePath) {
+    <script>
+        async function loadPartial(targetId, filePaths) {
             const target = document.getElementById(targetId);
             if (!target) return;
-            try {
-                const res = await fetch(filePath);
-                if (res.ok) {
-                    target.innerHTML = await res.text();
-                }
-            } catch (_) {
-                // 로컬 file:// 환경 등에서 fetch 실패 시 무시
-            }
-        }
+            const candidates = Array.isArray(filePaths) ? filePaths : [filePaths];
 
-        async function loadSearchProducts() {
-            if (Array.isArray(cachedSearchProducts)) return cachedSearchProducts;
-            const candidates = ['../goods_list/products.json', './goods_list/products.json', 'products.json'];
-            for (const url of candidates) {
+            for (const filePath of candidates) {
                 try {
-                    const res = await fetch(url);
+                    const res = await fetch(filePath);
                     if (res.ok) {
-                        const list = await res.json();
-                        cachedSearchProducts = Array.isArray(list) ? list : [];
-                        return cachedSearchProducts;
+                        target.innerHTML = await res.text();
+                        return;
                     }
                 } catch (_) {
-                    // 다음 경로 시도
+                    // 다음 후보 경로 시도
                 }
             }
-            cachedSearchProducts = [];
-            return cachedSearchProducts;
         }
 
-        function escapeRegExp(str) {
-            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // header.js가 로드되지 않은 환경용 폴백 함수들
+        if (typeof window.loadSearchProducts !== 'function') {
+            window.cachedSearchProducts = null;
+            window.loadSearchProducts = async function () {
+                if (Array.isArray(window.cachedSearchProducts)) return window.cachedSearchProducts;
+                const candidates = ['../goods_list/products.json', './goods_list/products.json', 'products.json'];
+                for (const url of candidates) {
+                    try {
+                        const res = await fetch(url);
+                        if (res.ok) {
+                            const list = await res.json();
+                            window.cachedSearchProducts = Array.isArray(list) ? list : [];
+                            return window.cachedSearchProducts;
+                        }
+                    } catch (_) {
+                        // 다음 경로 시도
+                    }
+                }
+                window.cachedSearchProducts = [];
+                return window.cachedSearchProducts;
+            };
         }
 
-        function highlightKeyword(text, keyword) {
-            const safeText = String(text || '');
-            const trimmed = keyword.trim();
-            if (!trimmed) return safeText;
-            const regex = new RegExp(`(${escapeRegExp(trimmed)})`, 'gi');
-            return safeText.replace(regex, '<mark class="bg-amber-200 text-[#001952] px-0.5 rounded-xs font-black">$1</mark>');
+        if (typeof window.openCategoryDrawer !== 'function') {
+            window.openCategoryDrawer = function () {
+                const drawer = document.getElementById('category-drawer');
+                const backdrop = document.getElementById('category-drawer-backdrop');
+                const btn = document.getElementById('category-menu-btn');
+                const icon = document.getElementById('category-menu-icon');
+                if (!drawer || !backdrop || !btn || !icon) return;
+
+                drawer.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                icon.classList.replace('fa-bars', 'fa-xmark');
+                document.body.style.overflow = 'hidden';
+            };
         }
 
-        function renderTrendingProducts(products) {
-            const container = document.getElementById('search-trending-products');
-            if (!container) return;
+        if (typeof window.closeCategoryDrawer !== 'function') {
+            window.closeCategoryDrawer = function () {
+                const drawer = document.getElementById('category-drawer');
+                const backdrop = document.getElementById('category-drawer-backdrop');
+                const btn = document.getElementById('category-menu-btn');
+                const icon = document.getElementById('category-menu-icon');
+                if (!drawer || !backdrop || !btn || !icon) return;
 
-            const picks = products.slice(0, 5);
-            if (picks.length === 0) {
-                container.innerHTML = `<p class="col-span-full text-xs text-slate-400 py-4">추천 상품을 불러올 수 없습니다.</p>`;
-                return;
-            }
-
-            container.innerHTML = picks.map((item, idx) => {
-                const priceText = (Number(item.price) || 0).toLocaleString() + '원';
-                const safeName = typeof escapeHtml === 'function' ? escapeHtml(item.name || '상품명 없음') : (item.name || '상품명 없음');
-                const safeAlt = typeof escapeHtml === 'function' ? escapeHtml(item.name || '상품') : (item.name || '상품');
-                const safeImg = typeof escapeHtml === 'function' ? escapeHtml(item.image || '') : (item.image || '');
-                return `
-                    <a href="../shopping/detail.html?id=${idx}" onclick="closeSearchDropdown()"
-                       class="group flex flex-col justify-between p-2 rounded-xl hover:bg-slate-50 transition text-left">
-                        <div>
-                            <div class="w-full h-24 rounded-lg bg-slate-100 border border-slate-200/70 overflow-hidden flex items-center justify-center mb-2">
-                                <img src="${safeImg}" alt="${safeAlt}"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                                     onerror="this.src='https://via.placeholder.com/160?text=PetJjang';">
-                            </div>
-                            <p class="text-[11px] font-bold text-slate-800 line-clamp-2 leading-snug">${safeName}</p>
-                        </div>
-                        <p class="text-xs font-black text-[#001952] mt-1.5 pt-1 border-t border-slate-100">${priceText}</p>
-                    </a>
-                `;
-            }).join('');
+                drawer.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+                icon.classList.replace('fa-xmark', 'fa-bars');
+                document.body.style.overflow = '';
+            };
         }
 
-        async function openSearchDropdown() {
-            const dropdown = document.getElementById('search-dropdown');
-            const input = document.getElementById('header-search-input');
-            if (!dropdown || !input) return;
-
-            dropdown.classList.remove('hidden');
-            if (typeof syncMobileSearchDropdownWidth === 'function') {
-                syncMobileSearchDropdownWidth();
-            }
-            const products = await loadSearchProducts();
-            renderTrendingProducts(products);
-            handleLiveSearch(input.value, { isComposing: false });
+        if (typeof window.toggleCategoryDrawer !== 'function') {
+            window.toggleCategoryDrawer = function () {
+                const drawer = document.getElementById('category-drawer');
+                if (!drawer) return;
+                if (drawer.classList.contains('-translate-x-full')) {
+                    window.openCategoryDrawer();
+                } else {
+                    window.closeCategoryDrawer();
+                }
+            };
         }
 
-        function closeSearchDropdown() {
-            document.getElementById('search-dropdown')?.classList.add('hidden');
-        }
-
-        function clearSearchInput() {
-            const input = document.getElementById('header-search-input');
-            if (!input) return;
-            input.value = '';
-            input.focus();
-            handleLiveSearch('', { isComposing: false });
-        }
-
-        function selectSearchKeyword(keyword) {
-            const input = document.getElementById('header-search-input');
-            if (!input) return;
-            input.value = keyword;
-            input.focus();
-            handleLiveSearch(keyword, { isComposing: false });
-        }
-
-        function goToFullSearchPage() {
-            const keyword = document.getElementById('header-search-input')?.value.trim() || '';
-            window.location.href = `../shopping/shopping.html?keyword=${encodeURIComponent(keyword)}`;
-        }
-
-        function handleSearchFormSubmit(e) {
-            e.preventDefault();
-            goToFullSearchPage();
-            return false;
-        }
-
-        async function handleLiveSearch(rawValue, event) {
-            if (event && event.isComposing) {
-                return;
-            }
-
-            const clearBtn = document.getElementById('search-clear-btn');
-            const defaultView = document.getElementById('search-default-view');
-            const liveView = document.getElementById('search-live-view');
-            const summaryEl = document.getElementById('search-live-summary');
-            const resultsEl = document.getElementById('search-live-results');
-            if (!defaultView || !liveView || !summaryEl || !resultsEl) return;
-
-            const keyword = String(rawValue || '').trim();
-            if (clearBtn) {
-                clearBtn.classList.toggle('hidden', keyword.length === 0);
-            }
-
-            if (!keyword) {
-                defaultView.classList.remove('hidden');
-                liveView.classList.add('hidden');
-                return;
-            }
-
-            defaultView.classList.add('hidden');
-            liveView.classList.remove('hidden');
-
-            const products = await loadSearchProducts();
-            const lower = keyword.toLowerCase();
-
-            const matched = products
-                .map((item, idx) => ({ item, idx }))
-                .filter(({ item }) => {
-                    const name = String(item.name || '').toLowerCase();
-                    const brand = String(item.brand || '').toLowerCase();
-                    return name.includes(lower) || brand.includes(lower);
-                });
-
-            const safeKeyword = typeof escapeHtml === 'function' ? escapeHtml(keyword) : keyword;
-            summaryEl.innerHTML = `"<span class="text-orange-600">${safeKeyword}</span>" 검색 결과 <span class="text-slate-500 font-bold">(${matched.length}개)</span>`;
-
-            if (matched.length === 0) {
-                resultsEl.innerHTML = `
-                    <div class="py-8 text-center space-y-2">
-                        <p class="text-xs font-bold text-slate-500">"${safeKeyword}"가 포함된 제품을 찾지 못했습니다.</p>
-                        <button type="button" onclick="goToFullSearchPage()" class="text-xs font-extrabold text-[#001952] underline">
-                            전체 쇼핑몰에서 검색하기
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            resultsEl.innerHTML = matched.slice(0, 12).map(({ item, idx }) => {
-                const priceText = (Number(item.price) || 0).toLocaleString() + '원';
-                const brandRaw = typeof escapeHtml === 'function' ? escapeHtml(item.brand || 'PetJjang') : (item.brand || 'PetJjang');
-                const nameRaw = typeof escapeHtml === 'function' ? escapeHtml(item.name || '상품명 없음') : (item.name || '상품명 없음');
-                const safeBrand = highlightKeyword(brandRaw, safeKeyword);
-                const safeName = highlightKeyword(nameRaw, safeKeyword);
-                const safeAlt = typeof escapeHtml === 'function' ? escapeHtml(item.name || '상품') : (item.name || '상품');
-                const safeImg = typeof escapeHtml === 'function' ? escapeHtml(item.image || '') : (item.image || '');
-
-                return `
-                    <a href="../shopping/detail.html?id=${idx}" onclick="closeSearchDropdown()"
-                       class="py-2.5 px-2 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <img src="${safeImg}" alt="${safeAlt}"
-                                 class="w-11 h-11 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0"
-                                 onerror="this.src='https://via.placeholder.com/100?text=No+Img';">
-                            <div class="min-w-0">
-                                <span class="block text-[10px] font-extrabold text-orange-600 truncate">${safeBrand}</span>
-                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${safeName}</p>
-                            </div>
-                        </div>
-                        <span class="text-xs sm:text-sm font-black text-[#001952] shrink-0">${priceText}</span>
-                    </a>
-                `;
-            }).join('');
-        }
-
-        function openCategoryDrawer() {
-            const drawer = document.getElementById('category-drawer');
-            const backdrop = document.getElementById('category-drawer-backdrop');
-            const btn = document.getElementById('category-menu-btn');
-            const icon = document.getElementById('category-menu-icon');
-            if (!drawer || !backdrop || !btn || !icon) return;
-
-            drawer.classList.remove('-translate-x-full');
-            backdrop.classList.remove('hidden');
-            btn.setAttribute('aria-expanded', 'true');
-            icon.classList.replace('fa-bars', 'fa-xmark');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeCategoryDrawer() {
-            const drawer = document.getElementById('category-drawer');
-            const backdrop = document.getElementById('category-drawer-backdrop');
-            const btn = document.getElementById('category-menu-btn');
-            const icon = document.getElementById('category-menu-icon');
-            if (!drawer || !backdrop || !btn || !icon) return;
-
-            drawer.classList.add('-translate-x-full');
-            backdrop.classList.add('hidden');
-            btn.setAttribute('aria-expanded', 'false');
-            icon.classList.replace('fa-xmark', 'fa-bars');
-            document.body.style.overflow = '';
-        }
-
-        function toggleCategoryDrawer() {
-            const drawer = document.getElementById('category-drawer');
-            if (!drawer) return;
-            if (drawer.classList.contains('-translate-x-full')) {
-                openCategoryDrawer();
-            } else {
-                closeCategoryDrawer();
-            }
-        }
-
-        function toggleSubMenu(subId, btnEl) {
-            const sub = document.getElementById(subId);
-            const arrow = btnEl?.querySelector('i');
-            if (!sub) return;
-            sub.classList.toggle('hidden');
-            if (arrow) arrow.classList.toggle('rotate-90');
+        if (typeof window.toggleSubMenu !== 'function') {
+            window.toggleSubMenu = function (subId, btnEl) {
+                const sub = document.getElementById(subId);
+                const arrow = btnEl?.querySelector('i');
+                if (!sub) return;
+                sub.classList.toggle('hidden');
+                if (arrow) arrow.classList.toggle('rotate-90');
+            };
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
             await Promise.all([
-                loadPartial('slot-header-search', 'partials/header-search.html'),
+                loadPartial('slot-header-search', ['partials/header-search.html', '../header/header-search.html']),
                 loadPartial('slot-hero-banner', 'partials/hero-banner.html'),
                 loadPartial('slot-service-icons', 'partials/service-icons.html'),
                 loadPartial('slot-quick-shop', 'partials/quick-shop.html'),
@@ -296,24 +147,10 @@
             if (typeof initPetjjangApp === 'function') {
                 initPetjjangApp();
             }
-            const products = await loadSearchProducts();
-            renderTrendingProducts(products);
-        });
 
-        document.addEventListener('click', (e) => {
-            const wrapper = document.getElementById('search-box-wrapper');
-            if (wrapper && !wrapper.contains(e.target)) {
-                closeSearchDropdown();
-            }
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeCategoryDrawer();
-                closeSearchDropdown();
-            }
+            // 파셜 DOM 주입이 끝난 뒤 header.js 초기화 및 장바구니 동기화 트리거
+            document.dispatchEvent(new CustomEvent('header:loaded'));
         });
     </script>
-    <script src="index.js"></script>
 </body>
 </html>
