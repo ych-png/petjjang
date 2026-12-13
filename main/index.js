@@ -272,7 +272,7 @@ headerAuth.innerHTML = `
 
 aria-expanded="${isAccountMenuOpen}" aria-haspopup="true"
 
-class="flex flex-col items-center justify-center text-white hover:text-amber-300 transition py-1 px-1.5 rounded-lg">
+class="flex flex-col items-center justify-center text-sky-500 hover:text-sky-600 transition py-1 px-1.5 rounded-lg">
 
 <span class="relative inline-flex items-center justify-center">
 
