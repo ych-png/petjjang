@@ -538,8 +538,10 @@ function handleMyPageClick() {
 
 
 /* =========================================================
-17. 장바구니 데이터 및 Supabase 연동 제어
+17. 장바구니 데이터 및 Supabase 동기화 제어 (안정화 버전)
 ========================================================= */
+
+let headerCartQueuePromise = Promise.resolve();
 
 function normalizeCartQty(qty) {
     const parsed = parseInt(qty, 10);
@@ -592,7 +594,7 @@ function normalizeCartItem(item) {
         name,
         brand,
         option,
-        product_key: item?.product_key || buildCartProductKey({ name, brand, option }),
+        product_key: String(item?.product_key || buildCartProductKey({ name, brand, option })).trim(),
         price: Number(item?.price) || 0,
         saved: Number(item?.saved) || 0,
         quantity: qty,
@@ -630,15 +632,15 @@ function mapCartItemToDbRow(item, username) {
     };
 }
 
-function mergeCartItemLists(primaryList, secondaryList) {
+function mergeCartItemLists(baseList, incomingList) {
     const map = new Map();
 
-    (Array.isArray(primaryList) ? primaryList : []).forEach(raw => {
+    (Array.isArray(baseList) ? baseList : []).forEach(raw => {
         const item = normalizeCartItem(raw);
         map.set(item.product_key, { ...item });
     });
 
-    (Array.isArray(secondaryList) ? secondaryList : []).forEach(raw => {
+    (Array.isArray(incomingList) ? incomingList : []).forEach(raw => {
         const item = normalizeCartItem(raw);
         if (map.has(item.product_key)) {
             const existing = map.get(item.product_key);
@@ -650,61 +652,6 @@ function mergeCartItemLists(primaryList, secondaryList) {
     });
 
     return Array.from(map.values());
-}
-
-function getHeaderCartItems() {
-    try {
-        const raw = JSON.parse(localStorage.getItem(HEADER_CART_STORAGE_KEY))
-            || JSON.parse(localStorage.getItem('belluna_cart'))
-            || [];
-        return Array.isArray(raw) ? raw.map(normalizeCartItem) : [];
-    } catch (_) {
-        return [];
-    }
-}
-
-async function persistCartItemsToSupabase(items, username) {
-    const client = getHeaderSupabaseClient();
-    if (!client || !username) return;
-
-    const rows = (Array.isArray(items) ? items : []).map(item =>
-        mapCartItemToDbRow(item, username)
-    );
-
-    const { error: deleteError } = await client
-        .from(HEADER_CART_TABLE)
-        .delete()
-        .eq('user_username', username);
-
-    if (deleteError) {
-        console.error('[Cart DB] 기존 장바구니 삭제 오류:', deleteError);
-        return;
-    }
-
-    if (rows.length > 0) {
-        const { error: insertError } = await client
-            .from(HEADER_CART_TABLE)
-            .insert(rows);
-
-        if (insertError) {
-            console.error('[Cart DB] 장바구니 저장 오류:', insertError);
-        }
-    }
-}
-
-function saveHeaderCartItems(items, options = {}) {
-    const skipDb = Boolean(options.skipDb);
-    const normalized = (Array.isArray(items) ? items : []).map(normalizeCartItem);
-
-    localStorage.setItem(HEADER_CART_STORAGE_KEY, JSON.stringify(normalized));
-    updateHeaderCartBadge(normalized);
-
-    if (!skipDb) {
-        const username = getLoggedInUsernameForCart();
-        if (username) {
-            persistCartItemsToSupabase(normalized, username);
-        }
-    }
 }
 
 async function verifyProfileUsernameExists(username) {
@@ -725,18 +672,126 @@ async function verifyProfileUsernameExists(username) {
     return Boolean(data?.username);
 }
 
-async function syncCartWithSupabase() {
-    if (headerCartSyncInFlight) return;
-    headerCartSyncInFlight = true;
-
+function getHeaderCartItems() {
     try {
+        const raw = JSON.parse(localStorage.getItem(HEADER_CART_STORAGE_KEY))
+            || JSON.parse(localStorage.getItem('belluna_cart'))
+            || [];
+        return Array.isArray(raw) ? raw.map(normalizeCartItem) : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function writeLocalCartCache(items) {
+    const normalized = (Array.isArray(items) ? items : []).map(normalizeCartItem);
+    localStorage.setItem(HEADER_CART_STORAGE_KEY, JSON.stringify(normalized));
+    localStorage.removeItem('belluna_cart');
+    return normalized;
+}
+
+function enqueueCartTask(taskFn) {
+    headerCartQueuePromise = headerCartQueuePromise
+        .catch(() => {})
+        .then(taskFn);
+    return headerCartQueuePromise;
+}
+
+async function upsertCartItemsToSupabase(items, username, removedKeys = []) {
+    const client = getHeaderSupabaseClient();
+    if (!client || !username) return false;
+
+    const isValidUser = await verifyProfileUsernameExists(username);
+    if (!isValidUser) {
+        console.warn('[Cart DB] 유효한 profiles 회원이 아니어서 DB 저장을 건너뜁니다:', username);
+        return false;
+    }
+
+    const normalized = (Array.isArray(items) ? items : []).map(normalizeCartItem);
+    const activeKeys = new Set(normalized.map(item => item.product_key));
+    const keysToDelete = Array.from(new Set(
+        (Array.isArray(removedKeys) ? removedKeys : [])
+            .map(k => String(k || '').trim())
+            .filter(k => k && !activeKeys.has(k))
+    ));
+
+    if (keysToDelete.length > 0) {
+        const { error: deleteSelectedError } = await client
+            .from(HEADER_CART_TABLE)
+            .delete()
+            .eq('user_username', username)
+            .in('product_key', keysToDelete);
+
+        if (deleteSelectedError) {
+            console.error('[Cart DB] 선택 항목 삭제 오류:', deleteSelectedError);
+            return false;
+        }
+    }
+
+    if (normalized.length === 0) {
+        const { error: deleteAllError } = await client
+            .from(HEADER_CART_TABLE)
+            .delete()
+            .eq('user_username', username);
+
+        if (deleteAllError) {
+            console.error('[Cart DB] 장바구니 비우기 오류:', deleteAllError);
+            return false;
+        }
+        return true;
+    }
+
+    const rows = normalized.map(item => mapCartItemToDbRow(item, username));
+    const { error: upsertError } = await client
+        .from(HEADER_CART_TABLE)
+        .upsert(rows, { onConflict: 'user_username,product_key' });
+
+    if (upsertError) {
+        console.error('[Cart DB] 장바구니 upsert 오류:', upsertError);
+        return false;
+    }
+
+    return true;
+}
+
+async function saveHeaderCartItems(items, options = {}) {
+    const skipDb = Boolean(options.skipDb);
+    const removedKeys = Array.isArray(options.removedKeys) ? options.removedKeys : [];
+    const normalized = writeLocalCartCache(items);
+
+    updateHeaderCartBadge(normalized);
+
+    if (skipDb) {
+        return normalized;
+    }
+
+    const username = getLoggedInUsernameForCart();
+    if (!username) {
+        return normalized;
+    }
+
+    await enqueueCartTask(async () => {
+        await upsertCartItemsToSupabase(normalized, username, removedKeys);
+    });
+
+    return normalized;
+}
+
+async function syncCartWithSupabase() {
+    return enqueueCartTask(async () => {
         const username = getLoggedInUsernameForCart();
         const client = getHeaderSupabaseClient();
         const localItems = getHeaderCartItems();
 
         if (!username || !client) {
             updateHeaderCartBadge(localItems);
-            return;
+            return localItems;
+        }
+
+        const isValidUser = await verifyProfileUsernameExists(username);
+        if (!isValidUser) {
+            updateHeaderCartBadge(localItems);
+            return localItems;
         }
 
         const { data, error } = await client
@@ -748,35 +803,25 @@ async function syncCartWithSupabase() {
         if (error) {
             console.error('[Cart DB] 장바구니 조회 오류:', error);
             updateHeaderCartBadge(localItems);
-            return;
+            return localItems;
         }
 
+        // 로그인 상태에서는 DB 데이터를 기준으로 삼고 로컬 캐시를 동기화(2배 합산 방지)
         const dbItems = Array.isArray(data) ? data.map(mapCartRowFromDb) : [];
+        writeLocalCartCache(dbItems);
 
-        // 로그인 전 로컬에 담아둔 게스트 상품이 있으면 DB 장바구니와 병합 후 동기화
-        const mergedItems = localItems.length > 0
-            ? mergeCartItemLists(dbItems, localItems)
-            : dbItems;
-
-        saveHeaderCartItems(mergedItems, { skipDb: true });
-
-        if (localItems.length > 0) {
-            await persistCartItemsToSupabase(mergedItems, username);
-        }
-
-        if (mergedItems.length > 0) {
-            headerSelectedCartIndexes = new Set(mergedItems.map((_, idx) => idx));
+        if (dbItems.length > 0) {
+            headerSelectedCartIndexes = new Set(dbItems.map((_, idx) => idx));
             headerCartInitializedSelection = true;
         } else {
             headerSelectedCartIndexes.clear();
             headerCartInitializedSelection = false;
         }
 
-        updateHeaderCartBadge(mergedItems);
+        updateHeaderCartBadge(dbItems);
         renderCartModalList();
-    } finally {
-        headerCartSyncInFlight = false;
-    }
+        return dbItems;
+    });
 }
 
 function updateHeaderCartBadge(items = null) {
@@ -985,14 +1030,14 @@ function closeCartModal() {
     }
 }
 
-function clearCart() {
-    saveHeaderCartItems([]);
+async function clearCart() {
+    await saveHeaderCartItems([]);
     headerSelectedCartIndexes.clear();
     headerCartInitializedSelection = false;
     renderCartModalList();
 }
 
-function checkoutOrder() {
+async function checkoutOrder() {
     const items = getHeaderCartItems();
     const selectedItems = items.filter((_, idx) => headerSelectedCartIndexes.has(idx));
 
@@ -1005,8 +1050,10 @@ function checkoutOrder() {
         return;
     }
 
+    const removedKeys = selectedItems.map(item => normalizeCartItem(item).product_key);
     const remainingItems = items.filter((_, idx) => !headerSelectedCartIndexes.has(idx));
-    saveHeaderCartItems(remainingItems);
+
+    await saveHeaderCartItems(remainingItems, { removedKeys });
     headerSelectedCartIndexes.clear();
     headerCartInitializedSelection = false;
     renderCartModalList();
@@ -1082,14 +1129,14 @@ function initHeaderEvents() {
             }
         });
 
-        document.addEventListener('click', event => {
+        document.addEventListener('click', async event => {
             const minusBtn = event.target.closest('.cart-qty-minus');
             if (minusBtn) {
                 const idx = Number(minusBtn.getAttribute('data-index'));
                 const items = getHeaderCartItems();
                 if (!items[idx]) return;
                 items[idx].quantity = Math.max(1, normalizeCartQty(items[idx].quantity) - 1);
-                saveHeaderCartItems(items);
+                await saveHeaderCartItems(items);
                 renderCartModalList();
                 return;
             }
@@ -1100,7 +1147,7 @@ function initHeaderEvents() {
                 const items = getHeaderCartItems();
                 if (!items[idx]) return;
                 items[idx].quantity = normalizeCartQty(items[idx].quantity) + 1;
-                saveHeaderCartItems(items);
+                await saveHeaderCartItems(items);
                 renderCartModalList();
                 return;
             }
@@ -1108,8 +1155,11 @@ function initHeaderEvents() {
             const removeBtn = event.target.closest('.cart-remove-btn');
             if (removeBtn) {
                 const idx = Number(removeBtn.getAttribute('data-index'));
-                const items = getHeaderCartItems().filter((_, i) => i !== idx);
-                saveHeaderCartItems(items);
+                const currentItems = getHeaderCartItems();
+                const targetItem = currentItems[idx];
+                const removedKeys = targetItem ? [normalizeCartItem(targetItem).product_key] : [];
+                const items = currentItems.filter((_, i) => i !== idx);
+                await saveHeaderCartItems(items, { removedKeys });
                 syncHeaderCartSelection(items, false);
                 renderCartModalList();
                 return;
@@ -1118,8 +1168,12 @@ function initHeaderEvents() {
             const deleteSelectedBtn = event.target.closest('#cart-delete-selected-btn');
             if (deleteSelectedBtn) {
                 if (headerSelectedCartIndexes.size === 0) return;
-                const items = getHeaderCartItems().filter((_, i) => !headerSelectedCartIndexes.has(i));
-                saveHeaderCartItems(items);
+                const currentItems = getHeaderCartItems();
+                const removedKeys = currentItems
+                    .filter((_, i) => headerSelectedCartIndexes.has(i))
+                    .map(item => normalizeCartItem(item).product_key);
+                const items = currentItems.filter((_, i) => !headerSelectedCartIndexes.has(i));
+                await saveHeaderCartItems(items, { removedKeys });
                 headerSelectedCartIndexes.clear();
                 renderCartModalList();
             }
@@ -1163,8 +1217,7 @@ function initHeaderEvents() {
 ========================================================= */
 
 async function syncHeaderCartOnReady() {
-    await syncCartWithSupabase();
-    const items = getHeaderCartItems();
+    const items = await syncCartWithSupabase();
     updateHeaderCartBadge(items);
     if (!headerCartInitializedSelection && items.length > 0) {
         syncHeaderCartSelection(items, true);
@@ -1238,6 +1291,7 @@ const headerPublicExports = {
     normalizeCartQty,
     getHeaderCartItems,
     saveHeaderCartItems,
+    verifyProfileUsernameExists,
     syncCartWithSupabase,
     updateHeaderCartBadge,
     renderCartModalList,

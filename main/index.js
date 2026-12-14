@@ -9,7 +9,6 @@ let isAccountMenuOpen = false;
 let bannerTimerId = null;
 let currentSlide = 0;
 
-// HTML 특수문자 이스케이프
 // HTML 특수문자 이스케이프 (DOM 텍스트 노드 방식)
 if (typeof window.escapeHtml !== 'function') {
     window.escapeHtml = function escapeHtml(str) {
@@ -206,6 +205,7 @@ function handleLogout() {
     });
     sessionStorage.removeItem('guestEmail');
     syncAuthUI();
+    updateHeaderCartBadge();
     showNotice('로그아웃되었습니다.', () => {
         window.location.href = resolveRelativeUrl('index.html');
     });
@@ -217,7 +217,7 @@ function scrollCarousel(id, amount) {
     if (el) el.scrollBy({ left: amount, behavior: 'smooth' });
 }
 
-// 3. 장바구니 데이터 및 헤더 배지 관리 (header.js와 충돌 없도록 구성)
+// 3. 장바구니 데이터 및 헤더 배지 관리 (header.js와 단일화)
 function getCart() {
     if (typeof window.getHeaderCartItems === 'function') {
         return window.getHeaderCartItems();
@@ -231,45 +231,69 @@ function getCart() {
     }
 }
 
-function saveCart(cart) {
-    localStorage.setItem(window.CART_STORAGE_KEY, JSON.stringify(cart));
-    if (typeof window.updateHeaderCartBadge === 'function') {
-        window.updateHeaderCartBadge(cart);
-    } else {
-        updateHeaderCartBadge();
+async function saveCart(cart, options = {}) {
+    const list = Array.isArray(cart) ? cart : [];
+    if (typeof window.saveHeaderCartItems === 'function') {
+        const saved = await window.saveHeaderCartItems(list, options);
+        if (typeof window.renderCartModalList === 'function') {
+            window.renderCartModalList();
+        }
+        return saved;
     }
+
+    localStorage.setItem(window.CART_STORAGE_KEY, JSON.stringify(list));
+    updateHeaderCartBadge(list);
     if (typeof window.renderCartModalList === 'function') {
         window.renderCartModalList();
     }
+    return list;
 }
 
-function updateHeaderCartBadge() {
+function updateHeaderCartBadge(items = null) {
     if (typeof window.updateHeaderCartBadge === 'function' && window.updateHeaderCartBadge !== updateHeaderCartBadge) {
-        window.updateHeaderCartBadge();
+        window.updateHeaderCartBadge(items);
         return;
     }
-    const cart = getCart();
+    const cart = Array.isArray(items) ? items : getCart();
     const count = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
     const badge = document.getElementById('header-cart-badge');
     if (badge) badge.innerText = count;
+    const cartBadge = document.getElementById('cart-badge');
+    if (cartBadge) cartBadge.innerText = count;
 }
 
-function addProductWithTier(name, price, savedPoint, tierLabel) {
-    const cart = getCart();
-    const fullName = `[${tierLabel}] ${name}`;
-    const idx = cart.findIndex(item => item.name === fullName);
+async function addProductWithTier(name, price, savedPoint, tierLabel) {
+    const cart = [...getCart()];
+    const fullName = `[${tierLabel}] ${String(name || '').trim()}`;
+    const brand = '펫짱 특가';
+    const option = String(tierLabel || brand).trim();
+    const productKey = `${fullName}::${option}`;
+
+    const idx = cart.findIndex(item => {
+        const key = String(item.product_key || `${String(item.name || '').trim()}::${String(item.option || item.option_label || item.brand || '').trim()}`).trim();
+        return key === productKey || String(item.name || '').trim() === fullName;
+    });
+
     if (idx > -1) {
-        cart[idx].quantity = (Number(cart[idx].quantity) || 1) + 1;
+        cart[idx] = {
+            ...cart[idx],
+            quantity: (Number(cart[idx].quantity) || 1) + 1,
+            product_key: cart[idx].product_key || productKey
+        };
     } else {
         cart.push({
             name: fullName,
-            brand: '펫짱 특가',
+            brand,
+            option,
+            product_key: productKey,
             price: Number(price) || 0,
             saved: Number(savedPoint) || 0,
-            quantity: 1
+            quantity: 1,
+            image: ''
         });
     }
-    saveCart(cart);
+
+    await saveCart(cart);
     showNotice('장바구니에 담았습니다.');
 }
 
@@ -295,21 +319,19 @@ if (typeof window.closeCartModal !== 'function') {
 }
 
 if (typeof window.clearCart !== 'function') {
-    window.clearCart = function () {
-        localStorage.removeItem(window.CART_STORAGE_KEY);
-        localStorage.removeItem('belluna_cart');
-        saveCart([]);
+    window.clearCart = async function () {
+        await saveCart([]);
     };
 }
 
 if (typeof window.checkoutOrder !== 'function') {
-    window.checkoutOrder = function () {
+    window.checkoutOrder = async function () {
         const cart = getCart();
         if (cart.length === 0) {
             showNotice('장바구니에 상품을 먼저 담아주세요.');
             return;
         }
-        window.clearCart();
+        await saveCart([]);
         window.closeCartModal();
         showNotice('주문이 완료되었습니다.');
     };
