@@ -70,7 +70,7 @@
 <!-- 2. 메인 헤더 + 서브 유틸리티 바 -->
 <header class="bg-white text-sky-500 border-b border-slate-200 sticky top-0 z-50 shadow-xs">
     <div class="max-w-7xl mx-auto px-2.5 sm:px-4 h-14 sm:h-[72px] flex items-center gap-1.5 sm:gap-5">
-        <button type="button" id="category-menu-btn" onclick="toggleCategoryDrawer()" aria-label="전체 카테고리 열기" aria-expanded="false"
+        <button type="button" id="category-menu-btn" onclick="if(typeof toggleCategoryDrawer === 'function') toggleCategoryDrawer()" aria-label="전체 카테고리 열기" aria-expanded="false"
                 class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg hover:bg-sky-50 flex items-center justify-center text-sky-500 text-base sm:text-xl shrink-0 transition">
             <i id="category-menu-icon" class="fa-solid fa-bars"></i>
         </button>
@@ -82,19 +82,19 @@
 
         <!-- 중앙 검색창 + 드롭다운 -->
         <div id="search-box-wrapper" class="relative flex-1 max-w-3xl mx-auto">
-            <form action="../shopping/shopping.html" method="get" onsubmit="return handleSearchFormSubmit(event)">
+            <form action="../shopping/shopping.html" method="get" onsubmit="return typeof handleSearchFormSubmit === 'function' ? handleSearchFormSubmit(event) : true">
                 <div class="relative flex items-center">
                     <input type="text" id="header-search-input" name="keyword"
                            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-                           onfocus="openSearchDropdown()"
-                           onclick="openSearchDropdown()"
-                           oncompositionstart="handleLiveSearch(this.value)"
-                           oncompositionupdate="handleLiveSearch(this.value)"
-                           oncompositionend="handleLiveSearch(this.value)"
-                           oninput="handleLiveSearch(this.value)"
+                           onfocus="if(typeof openSearchDropdown === 'function') openSearchDropdown()"
+                           onclick="if(typeof openSearchDropdown === 'function') openSearchDropdown()"
+                           oncompositionstart="if(typeof handleLiveSearch === 'function') handleLiveSearch(this.value, event)"
+                           oncompositionupdate="if(typeof handleLiveSearch === 'function') handleLiveSearch(this.value, event)"
+                           oncompositionend="if(typeof handleLiveSearch === 'function') handleLiveSearch(this.value, event)"
+                           oninput="if(typeof handleLiveSearch === 'function') handleLiveSearch(this.value, event)"
                            placeholder="우리 아이 사료, 간식, 생필품까지 검색해보세요..."
                            class="w-full h-10 sm:h-11 pl-4 pr-16 rounded-md bg-slate-50 border border-sky-200 text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-400">
-                    <button type="button" id="search-clear-btn" onclick="clearSearchInput()" aria-label="검색어 지우기"
+                    <button type="button" id="search-clear-btn" onclick="if(typeof clearSearchInput === 'function') clearSearchInput()" aria-label="검색어 지우기"
                             class="hidden absolute right-9 top-0 h-full px-2 text-slate-400 hover:text-sky-600 text-xs">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -126,11 +126,11 @@
                                 추천 브랜드 · TRENDING BRANDS
                             </h4>
                             <ul class="space-y-1.5 text-xs font-bold text-slate-700">
-                                <li><button type="button" onclick="selectSearchKeyword('내츄럴코어')" class="py-0.5 hover:text-[#001952] hover:underline text-left">내츄럴코어</button></li>
-                                <li><button type="button" onclick="selectSearchKeyword('로얄캐닌')" class="py-0.5 hover:text-[#001952] hover:underline text-left">로얄캐닌</button></li>
-                                <li><button type="button" onclick="selectSearchKeyword('ANF')" class="py-0.5 hover:text-[#001952] hover:underline text-left">ANF</button></li>
-                                <li><button type="button" onclick="selectSearchKeyword('템테이션')" class="py-0.5 hover:text-[#001952] hover:underline text-left">템테이션</button></li>
-                                <li><button type="button" onclick="selectSearchKeyword('펫짱')" class="py-0.5 hover:text-[#001952] hover:underline text-left">펫짱 PB</button></li>
+                                <li><button type="button" onclick="if(typeof selectSearchKeyword === 'function') selectSearchKeyword('내츄럴코어')" class="py-0.5 hover:text-[#001952] hover:underline text-left">내츄럴코어</button></li>
+                                <li><button type="button" onclick="if(typeof selectSearchKeyword === 'function') selectSearchKeyword('로얄캐닌')" class="py-0.5 hover:text-[#001952] hover:underline text-left">로얄캐닌</button></li>
+                                <li><button type="button" onclick="if(typeof selectSearchKeyword === 'function') selectSearchKeyword('ANF')" class="py-0.5 hover:text-[#001952] hover:underline text-left">ANF</button></li>
+                                <li><button type="button" onclick="if(typeof selectSearchKeyword === 'function') selectSearchKeyword('템테이션')" class="py-0.5 hover:text-[#001952] hover:underline text-left">템테이션</button></li>
+                                <li><button type="button" onclick="if(typeof selectSearchKeyword === 'function') selectSearchKeyword('펫짱')" class="py-0.5 hover:text-[#001952] hover:underline text-left">펫짱 PB</button></li>
                             </ul>
                         </div>
                     </div>
@@ -159,7 +159,7 @@
                                     <div class="w-14 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-lg shrink-0">🎓</div>
                                     <span class="font-bold text-slate-800">한국애견연맹 협업 정회원·준회원 혜택 한눈에 보기</span>
                                 </a>
-                                <a href="#today-hotdeal" onclick="closeSearchDropdown()" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
+                                <a href="#today-hotdeal" onclick="if(typeof closeSearchDropdown === 'function') closeSearchDropdown()" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
                                     <div class="w-14 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-lg shrink-0">🔥</div>
                                     <span class="font-bold text-slate-800">매일 열리는 3일장·5일장 특가로 연회비 이상 절약하기</span>
                                 </a>
@@ -171,7 +171,7 @@
                 <div id="search-live-view" class="hidden p-4 sm:p-5">
                     <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
                         <p id="search-live-summary" class="text-xs font-extrabold text-[#001952]"></p>
-                        <button type="button" onclick="goToFullSearchPage()" class="text-xs font-bold text-orange-600 hover:underline">
+                        <button type="button" onclick="if(typeof goToFullSearchPage === 'function') goToFullSearchPage()" class="text-xs font-bold text-orange-600 hover:underline">
                             쇼핑몰에서 자세히 보기 →
                         </button>
                     </div>
@@ -220,14 +220,14 @@
 </header>
 
 <!-- 3. 장바구니 모달 -->
-<div id="cart-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div onclick="closeCartModal()" class="fixed inset-0 bg-black/50"></div>
+<div id="cart-modal" class="fixed inset-0 z-[60] hidden overflow-y-auto">
+    <div onclick="if(typeof closeCartModal === 'function') closeCartModal()" class="fixed inset-0 bg-black/50"></div>
 
     <div class="relative z-10 max-w-5xl my-8 sm:my-12 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden mx-3 sm:mx-auto">
         <!-- 상단 타이틀 & 단계 표시 -->
         <div class="bg-white px-5 sm:px-7 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-                <button type="button" onclick="closeCartModal()" aria-label="장바구니 닫기"
+                <button type="button" onclick="if(typeof closeCartModal === 'function') closeCartModal()" aria-label="장바구니 닫기"
                         class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-700 transition">
                     <i class="fa-solid fa-chevron-left text-base"></i>
                 </button>
@@ -259,7 +259,7 @@
                     <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
                         <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
                             <h3 class="text-sm font-black text-slate-900">판매자배송 상품</h3>
-                            <button type="button" onclick="clearCart()"
+                            <button type="button" onclick="if(typeof clearCart === 'function') clearCart()"
                                     class="text-xs font-bold text-slate-400 hover:text-rose-600 transition">
                                 전체 비우기
                             </button>
@@ -271,7 +271,7 @@
                     <!-- 하단 선택 제어 바 -->
                     <div class="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 text-xs">
                         <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer select-none">
-                            <input type="checkbox" id="cart-select-all" checked
+                            <input type="checkbox" id="cart-select-all"
                                    class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
                             <span>전체 선택 <span id="cart-selected-summary" class="text-slate-400 font-semibold">(0 / 0)</span></span>
                         </label>
@@ -309,7 +309,7 @@
                         <span id="modal-total-price" class="text-xl font-black text-slate-900">0원</span>
                     </div>
 
-                    <button type="button" id="cart-checkout-btn" onclick="checkoutOrder()"
+                    <button type="button" id="cart-checkout-btn" onclick="if(typeof checkoutOrder === 'function') checkoutOrder()"
                             class="w-full py-3 rounded-lg bg-[#001952] hover:bg-blue-950 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs sm:text-sm font-black transition">
                         주문하기
                     </button>
@@ -320,12 +320,12 @@
 </div>
 
 <!-- 4. 좌측 슬라이드 카테고리 드로어 -->
-<div id="category-drawer-backdrop" onclick="closeCategoryDrawer()" class="fixed inset-0 bg-black/55 z-50 hidden transition-opacity"></div>
+<div id="category-drawer-backdrop" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="fixed inset-0 bg-black/55 z-50 hidden transition-opacity"></div>
 
 <aside id="category-drawer" aria-label="카테고리 메뉴"
        class="fixed top-0 left-0 h-full w-[290px] sm:w-[320px] bg-white z-50 shadow-2xl transform -translate-x-full transition-transform duration-200 ease-out flex flex-col">
     <div class="bg-[#001952] text-white h-16 px-4 flex items-center gap-3 shrink-0">
-        <button type="button" onclick="closeCategoryDrawer()" aria-label="카테고리 닫기"
+        <button type="button" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" aria-label="카테고리 닫기"
                 class="w-9 h-9 rounded-lg hover:bg-white/10 flex items-center justify-center text-white text-xl">
             <i class="fa-solid fa-xmark"></i>
         </button>
@@ -334,62 +334,62 @@
     </div>
 
     <div class="flex-1 overflow-y-auto divide-y divide-slate-200 text-[13px] font-extrabold text-slate-900">
-        <a href="#today-hotdeal" onclick="closeCategoryDrawer()" class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition">
+        <a href="#today-hotdeal" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition">
             <span class="text-rose-600">🔥 오늘의 핫딜 · 3일장/5일장</span>
             <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
         </a>
 
-        <a href="../shopping/shopping.html?cat=human" onclick="closeCategoryDrawer()" class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition">
+        <a href="../shopping/shopping.html?cat=human" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition">
             <span class="text-emerald-700">🏠 집사용 생필품 최저가</span>
             <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
         </a>
 
         <div>
-            <button type="button" onclick="toggleSubMenu('sub-dog', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
+            <button type="button" onclick="if(typeof toggleSubMenu === 'function') toggleSubMenu('sub-dog', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
                 <span>🐶 애완견용 (DOG)</span>
                 <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition-transform"></i>
             </button>
             <div id="sub-dog" class="hidden bg-slate-50 px-5 py-2.5 space-y-2 text-xs font-bold text-slate-600 border-t border-slate-100">
-                <a href="../shopping/shopping.html?cat=pet" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 강아지 전체보기</a>
-                <a href="../shopping/shopping.html?keyword=사료" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 건식·습식·유기농 사료</a>
-                <a href="../shopping/shopping.html?keyword=간식" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 수제·동결건조 간식</a>
-                <a href="../shopping/shopping.html?keyword=배변패드" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 대용량 배변패드·위생</a>
-                <a href="../shopping/shopping.html?keyword=영양제" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 관절·눈물·유산균 영양제</a>
+                <a href="../shopping/shopping.html?cat=pet" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 강아지 전체보기</a>
+                <a href="../shopping/shopping.html?keyword=사료" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 건식·습식·유기농 사료</a>
+                <a href="../shopping/shopping.html?keyword=간식" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 수제·동결건조 간식</a>
+                <a href="../shopping/shopping.html?keyword=배변패드" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 대용량 배변패드·위생</a>
+                <a href="../shopping/shopping.html?keyword=영양제" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 관절·눈물·유산균 영양제</a>
             </div>
         </div>
 
         <div>
-            <button type="button" onclick="toggleSubMenu('sub-cat', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
+            <button type="button" onclick="if(typeof toggleSubMenu === 'function') toggleSubMenu('sub-cat', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
                 <span>🐱 애완묘용 (CAT)</span>
                 <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition-transform"></i>
             </button>
             <div id="sub-cat" class="hidden bg-slate-50 px-5 py-2.5 space-y-2 text-xs font-bold text-slate-600 border-t border-slate-100">
-                <a href="../shopping/shopping.html?cat=cat" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 고양이 전체보기</a>
-                <a href="../shopping/shopping.html?keyword=주식캔" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 주식캔·간식캔·츄르</a>
-                <a href="../shopping/shopping.html?keyword=모래" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 벤토나이트·두부모래</a>
-                <a href="../shopping/shopping.html?keyword=캣타워" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 캣타워·스크래쳐·장난감</a>
+                <a href="../shopping/shopping.html?cat=cat" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 고양이 전체보기</a>
+                <a href="../shopping/shopping.html?keyword=주식캔" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 주식캔·간식캔·츄르</a>
+                <a href="../shopping/shopping.html?keyword=모래" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 벤토나이트·두부모래</a>
+                <a href="../shopping/shopping.html?keyword=캣타워" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 캣타워·스크래쳐·장난감</a>
             </div>
         </div>
 
         <div>
-            <button type="button" onclick="toggleSubMenu('sub-service', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
+            <button type="button" onclick="if(typeof toggleSubMenu === 'function') toggleSubMenu('sub-service', this)" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
                 <span>💎 멤버십 & 케어 서비스</span>
                 <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition-transform"></i>
             </button>
             <div id="sub-service" class="hidden bg-slate-50 px-5 py-2.5 space-y-2 text-xs font-bold text-slate-600 border-t border-slate-100">
-                <a href="membership.html" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 정회원·준회원 혜택 안내</a>
-                <a href="../insurance/insurance.html" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 삼성화재 펫보험 가입</a>
-                <a href="../mypage/my.html" onclick="handleMyPageClick(event); closeCategoryDrawer();" class="block py-1 hover:text-[#001952]">• 마이페이지 · 반려동물 상조 케어</a>
-                <a href="hanacard.html" onclick="closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 제휴카드 혜택 안내</a>
+                <a href="membership.html" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 정회원·준회원 혜택 안내</a>
+                <a href="../insurance/insurance.html" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 삼성화재 펫보험 가입</a>
+                <a href="../mypage/my.html" onclick="if(typeof handleMyPageClick === 'function') handleMyPageClick(event); if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer();" class="block py-1 hover:text-[#001952]">• 마이페이지 · 반려동물 상조 케어</a>
+                <a href="hanacard.html" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer()" class="block py-1 hover:text-[#001952]">• 제휴카드 혜택 안내</a>
             </div>
         </div>
 
-        <button type="button" onclick="closeCategoryDrawer(); if(typeof openGiftCardModal === 'function') openGiftCardModal();" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
+        <button type="button" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer(); if(typeof openGiftCardModal === 'function') openGiftCardModal();" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
             <span>💌 기프트카드 선물하기</span>
             <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
         </button>
 
-        <button type="button" onclick="closeCategoryDrawer(); if(typeof openPartnerModal === 'function') openPartnerModal();" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
+        <button type="button" onclick="if(typeof closeCategoryDrawer === 'function') closeCategoryDrawer(); if(typeof openPartnerModal === 'function') openPartnerModal();" class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left">
             <span>🤝 입점업체 신청하기</span>
             <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
         </button>

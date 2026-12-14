@@ -16,7 +16,7 @@
     <!-- Header -->
     <header class="bg-[#001952] text-white border-b border-blue-900 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center gap-3">
-            <a href="../main/../main/index.html" class="flex items-center gap-2 shrink-0">
+            <a href="../main/index.html" class="flex items-center gap-2 shrink-0">
                 <img src="petjjang_character.png" alt="펫짱 로고" class="h-8 w-8 rounded-lg object-cover bg-amber-300 border border-white/60"
                      onerror="this.style.display='none';">
                 <span class="text-lg sm:text-xl font-black tracking-tight text-white">petjjang</span>
@@ -82,10 +82,13 @@
     </footer>
 
     <script>
-        // 1. Supabase 연동 정보 및 표준 클라이언트 생성
         const SUPABASE_URL = 'https://qemfpmnsywfzuyzozkqj.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_m6B4hq2B-txvZ09ha5bLrQ_CG7HcnhS';
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        window.supabaseClient = _supabase;
+
+        const CART_STORAGE_KEY = 'petjjang_cart';
+        const CART_TABLE = 'cart_items';
 
         function getSafeRedirectUrl() {
             const params = new URLSearchParams(window.location.search);
@@ -103,7 +106,123 @@
             return '../main/index.html';
         }
 
-        // 2. 로그인 처리 함수 (DB의 verify_password 함수를 통해 암호화된 비밀번호 검증)
+        function normalizeQty(qty) {
+            const parsed = parseInt(qty, 10);
+            return Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
+        }
+
+        function buildProductKey(item) {
+            return `${String(item?.name || '').trim()}::${String(item?.option || item?.option_label || item?.brand || '').trim()}`;
+        }
+
+        function readLocalCartItems() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(CART_STORAGE_KEY))
+                    || JSON.parse(localStorage.getItem('belluna_cart'))
+                    || [];
+                if (!Array.isArray(raw)) return [];
+                return raw.map(item => {
+                    const name = String(item?.name || '상품명 없음');
+                    const brand = String(item?.brand || 'PetJjang');
+                    const option = String(item?.option || item?.option_label || '');
+                    return {
+                        name,
+                        brand,
+                        option,
+                        product_key: item?.product_key || buildProductKey({ name, brand, option }),
+                        price: Number(item?.price) || 0,
+                        saved: Number(item?.saved) || 0,
+                        quantity: normalizeQty(item?.quantity),
+                        image: String(item?.image || '')
+                    };
+                });
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function mergeCartLists(dbItems, localItems) {
+            const map = new Map();
+
+            dbItems.forEach(item => {
+                map.set(item.product_key, { ...item });
+            });
+
+            localItems.forEach(item => {
+                if (map.has(item.product_key)) {
+                    const existing = map.get(item.product_key);
+                    existing.quantity = normalizeQty(existing.quantity) + normalizeQty(item.quantity);
+                    map.set(item.product_key, existing);
+                } else {
+                    map.set(item.product_key, { ...item });
+                }
+            });
+
+            return Array.from(map.values());
+        }
+
+        async function syncGuestCartOnLogin(username) {
+            if (!username) return;
+            const localItems = readLocalCartItems();
+
+            try {
+                const { data, error } = await _supabase
+                    .from(CART_TABLE)
+                    .select('*')
+                    .eq('user_username', username)
+                    .order('created_at', { ascending: true });
+
+                if (error) {
+                    console.warn('[Login Cart] DB 장바구니 조회 실패:', error.message);
+                    return;
+                }
+
+                const dbItems = Array.isArray(data)
+                    ? data.map(row => ({
+                        name: String(row.name || '상품명 없음'),
+                        brand: String(row.brand || 'PetJjang'),
+                        option: String(row.option_label || ''),
+                        product_key: row.product_key || buildProductKey(row),
+                        price: Number(row.price) || 0,
+                        saved: Number(row.saved) || 0,
+                        quantity: normalizeQty(row.quantity),
+                        image: String(row.image || '')
+                    }))
+                    : [];
+
+                const merged = mergeCartLists(dbItems, localItems);
+
+                if (localItems.length > 0) {
+                    const rows = merged.map(item => ({
+                        user_username: username,
+                        product_key: item.product_key,
+                        name: item.name,
+                        brand: item.brand,
+                        option_label: item.option,
+                        price: item.price,
+                        saved: item.saved,
+                        quantity: item.quantity,
+                        image: item.image,
+                        updated_at: new Date().toISOString()
+                    }));
+
+                    const { error: delError } = await _supabase
+                        .from(CART_TABLE)
+                        .delete()
+                        .eq('user_username', username);
+
+                    if (!delError && rows.length > 0) {
+                        await _supabase.from(CART_TABLE).insert(rows);
+                    }
+                }
+
+                localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(merged));
+                localStorage.removeItem('belluna_cart');
+            } catch (err) {
+                console.warn('[Login Cart] 장바구니 동기화 예외:', err);
+            }
+        }
+
         async function handleSignIn(e) {
             e.preventDefault();
 
@@ -154,6 +273,8 @@
                 localStorage.setItem('userName', userInfo.user_name);
                 localStorage.setItem('userPhone', userInfo.user_phone || '');
                 localStorage.setItem('userUsername', usernameInput);
+
+                await syncGuestCartOnLogin(usernameInput);
 
                 alert(`${userInfo.user_name}님, 환영합니다!`);
 

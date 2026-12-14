@@ -34,27 +34,66 @@
     <div id="layout-modals"></div>
     <div id="layout-footer"></div>
 
-    <!-- index.js를 먼저 불러와 기존 앱/인증/유틸을 준비한 뒤 header.js로 헤더·장바구니를 확정 -->
+    <!-- 1. 공통 JS 로드 (header.js -> index.js) -->
+    <script src="partials/header.js"></script>
     <script src="index.js"></script>
-    <script src="../header/header.js"></script>
 
     <script>
+        function resolveAssetUrl(relPath) {
+            try {
+                return new URL(relPath, window.location.href).href;
+            } catch (_) {
+                return relPath;
+            }
+        }
+
+        function normalizeHeaderPartialLinks(rootEl) {
+            if (!rootEl) return;
+
+            // index.html은 보통 /main/ 또는 루트 근처에 위치하므로 기준 경로를 일관되게 보정
+            const linkMap = {
+                'index.html': 'index.html',
+                '../main/index.html': 'index.html',
+                'membership.html': 'membership.html',
+                'hanacard.html': 'hanacard.html',
+                'insurance.html': 'insurance.html',
+                'insurance-cat.html': 'insurance-cat.html',
+                'my.html': '../mypage/my.html',
+                'shopping.html': '../shopping/shopping.html'
+            };
+
+            rootEl.querySelectorAll('a[href]').forEach(a => {
+                const href = a.getAttribute('href');
+                if (linkMap[href]) {
+                    a.setAttribute('href', resolveAssetUrl(linkMap[href]));
+                }
+            });
+
+            rootEl.querySelectorAll('form[action]').forEach(form => {
+                const action = form.getAttribute('action');
+                if (action === 'shopping.html' || action === '../shopping/shopping.html') {
+                    form.setAttribute('action', resolveAssetUrl('../shopping/shopping.html'));
+                }
+            });
+        }
+
         async function loadPartial(targetId, filePaths) {
             const target = document.getElementById(targetId);
-            if (!target) return;
+            if (!target) return false;
             const candidates = Array.isArray(filePaths) ? filePaths : [filePaths];
 
             for (const filePath of candidates) {
                 try {
-                    const res = await fetch(filePath);
+                    const res = await fetch(resolveAssetUrl(filePath), { cache: 'no-cache' });
                     if (res.ok) {
                         target.innerHTML = await res.text();
-                        return;
+                        return true;
                     }
                 } catch (_) {
                     // 다음 후보 경로 시도
                 }
             }
+            return false;
         }
 
         // header.js가 로드되지 않은 환경용 폴백 함수들
@@ -65,7 +104,7 @@
                 const candidates = ['../goods_list/products.json', './goods_list/products.json', 'products.json'];
                 for (const url of candidates) {
                     try {
-                        const res = await fetch(url);
+                        const res = await fetch(resolveAssetUrl(url));
                         if (res.ok) {
                             const list = await res.json();
                             window.cachedSearchProducts = Array.isArray(list) ? list : [];
@@ -134,6 +173,35 @@
             };
         }
 
+        function syncIndexHeaderState() {
+            const headerSlot = document.getElementById('slot-header-search');
+            if (headerSlot) {
+                normalizeHeaderPartialLinks(headerSlot);
+            }
+
+            if (typeof getOrCreateCategoryDrawer === 'function') {
+                getOrCreateCategoryDrawer();
+            }
+            if (typeof syncPromotionTicker === 'function') {
+                syncPromotionTicker();
+            }
+            if (typeof syncMobileSearchLayout === 'function') {
+                syncMobileSearchLayout();
+            }
+            if (typeof renderTrendingSearchProducts === 'function') {
+                renderTrendingSearchProducts();
+            }
+            if (typeof syncAuthUI === 'function') {
+                syncAuthUI();
+            }
+            if (typeof updateHeaderCartBadge === 'function') {
+                updateHeaderCartBadge();
+            }
+            if (typeof syncMobileSearchDropdownWidth === 'function') {
+                syncMobileSearchDropdownWidth();
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             await Promise.all([
                 loadPartial('slot-header-search', ['partials/header-search.html', '../header/header-search.html']),
@@ -141,8 +209,12 @@
                 loadPartial('slot-service-icons', 'partials/service-icons.html'),
                 loadPartial('slot-quick-shop', 'partials/quick-shop.html'),
                 loadPartial('slot-hotdeal-market', 'partials/hotdeal-market.html'),
-                loadPartial('slot-related-keywords', 'partials/related-keywords.html')
+                loadPartial('slot-related-keywords', 'partials/related-keywords.html'),
+                loadPartial('layout-modals', ['partials/modals.html', 'modals.html']),
+                loadPartial('layout-footer', ['partials/footer.html', 'footer.html'])
             ]);
+
+            syncIndexHeaderState();
 
             if (typeof initPetjjangApp === 'function') {
                 initPetjjangApp();

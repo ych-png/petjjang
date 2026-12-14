@@ -1,6 +1,6 @@
 /* =========================================================
    PETJJANG - SHARED HEADER JAVASCRIPT
-   공통 Header 및 장바구니 모달 기능 관리
+   공통 Header 및 장바구니 모달 기능 관리 (Supabase cart_items 연동)
 ========================================================= */
 
 
@@ -16,10 +16,16 @@ var CART_STORAGE_KEY = window.CART_STORAGE_KEY || 'petjjang_cart';
 window.CART_STORAGE_KEY = CART_STORAGE_KEY;
 
 const HEADER_CART_STORAGE_KEY = CART_STORAGE_KEY;
+const HEADER_CART_TABLE = 'cart_items';
+
+const HEADER_SUPABASE_URL = 'https://qemfpmnsywfzuyzozkqj.supabase.co';
+const HEADER_SUPABASE_ANON_KEY = 'sb_publishable_m6B4hq2B-txvZ09ha5bLrQ_CG7HcnhS';
 
 let headerSelectedCartIndexes = new Set();
 
 let headerCartInitializedSelection = false;
+
+let headerCartSyncInFlight = false;
 
 
 /* =========================================================
@@ -532,7 +538,7 @@ function handleMyPageClick() {
 
 
 /* =========================================================
-17. 장바구니 데이터 및 수량(최소 1개) 제어
+17. 장바구니 데이터 및 Supabase 연동 제어
 ========================================================= */
 
 function normalizeCartQty(qty) {
@@ -540,32 +546,237 @@ function normalizeCartQty(qty) {
     return Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
 }
 
+function getHeaderSupabaseClient() {
+    if (window.supabaseClient && typeof window.supabaseClient.from === 'function') {
+        return window.supabaseClient;
+    }
+    if (window._supabase && typeof window._supabase.from === 'function') {
+        return window._supabase;
+    }
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+        window.supabaseClient = window.supabase.createClient(
+            HEADER_SUPABASE_URL,
+            HEADER_SUPABASE_ANON_KEY
+        );
+        return window.supabaseClient;
+    }
+    return null;
+}
+
+function getLoggedInUsernameForCart() {
+    const isLoggedIn =
+        localStorage.getItem('isLoggedIn') === 'true' ||
+        sessionStorage.getItem('isLoggedIn') === 'true';
+
+    if (!isLoggedIn) return '';
+
+    const username =
+        sessionStorage.getItem('userUsername') ||
+        localStorage.getItem('userUsername') ||
+        '';
+
+    return String(username).trim();
+}
+
+function buildCartProductKey(item) {
+    return `${String(item?.name || '').trim()}::${String(item?.option || item?.option_label || item?.brand || '').trim()}`;
+}
+
+function normalizeCartItem(item) {
+    const qty = normalizeCartQty(item?.quantity);
+    const name = String(item?.name || '상품명 없음');
+    const brand = String(item?.brand || 'PetJjang');
+    const option = String(item?.option || item?.option_label || '');
+    return {
+        ...item,
+        name,
+        brand,
+        option,
+        product_key: item?.product_key || buildCartProductKey({ name, brand, option }),
+        price: Number(item?.price) || 0,
+        saved: Number(item?.saved) || 0,
+        quantity: qty,
+        image: String(item?.image || '')
+    };
+}
+
+function mapCartRowFromDb(row) {
+    return normalizeCartItem({
+        id: row.id,
+        product_key: row.product_key,
+        name: row.name,
+        brand: row.brand || 'PetJjang',
+        option: row.option_label || '',
+        price: Number(row.price) || 0,
+        saved: Number(row.saved) || 0,
+        quantity: row.quantity,
+        image: row.image || ''
+    });
+}
+
+function mapCartItemToDbRow(item, username) {
+    const norm = normalizeCartItem(item);
+    return {
+        user_username: username,
+        product_key: norm.product_key,
+        name: norm.name,
+        brand: norm.brand,
+        option_label: norm.option,
+        price: norm.price,
+        saved: norm.saved,
+        quantity: norm.quantity,
+        image: norm.image,
+        updated_at: new Date().toISOString()
+    };
+}
+
+function mergeCartItemLists(primaryList, secondaryList) {
+    const map = new Map();
+
+    (Array.isArray(primaryList) ? primaryList : []).forEach(raw => {
+        const item = normalizeCartItem(raw);
+        map.set(item.product_key, { ...item });
+    });
+
+    (Array.isArray(secondaryList) ? secondaryList : []).forEach(raw => {
+        const item = normalizeCartItem(raw);
+        if (map.has(item.product_key)) {
+            const existing = map.get(item.product_key);
+            existing.quantity = normalizeCartQty(existing.quantity) + normalizeCartQty(item.quantity);
+            map.set(item.product_key, existing);
+        } else {
+            map.set(item.product_key, { ...item });
+        }
+    });
+
+    return Array.from(map.values());
+}
+
 function getHeaderCartItems() {
     try {
         const raw = JSON.parse(localStorage.getItem(HEADER_CART_STORAGE_KEY))
             || JSON.parse(localStorage.getItem('belluna_cart'))
             || [];
-        return Array.isArray(raw)
-            ? raw.map(item => ({
-                ...item,
-                price: Number(item.price) || 0,
-                quantity: normalizeCartQty(item.quantity)
-            }))
-            : [];
+        return Array.isArray(raw) ? raw.map(normalizeCartItem) : [];
     } catch (_) {
         return [];
     }
 }
 
-function saveHeaderCartItems(items) {
-    const normalized = (Array.isArray(items) ? items : []).map(item => ({
-        ...item,
-        price: Number(item.price) || 0,
-        quantity: normalizeCartQty(item.quantity)
-    }));
+async function persistCartItemsToSupabase(items, username) {
+    const client = getHeaderSupabaseClient();
+    if (!client || !username) return;
+
+    const rows = (Array.isArray(items) ? items : []).map(item =>
+        mapCartItemToDbRow(item, username)
+    );
+
+    const { error: deleteError } = await client
+        .from(HEADER_CART_TABLE)
+        .delete()
+        .eq('user_username', username);
+
+    if (deleteError) {
+        console.error('[Cart DB] 기존 장바구니 삭제 오류:', deleteError);
+        return;
+    }
+
+    if (rows.length > 0) {
+        const { error: insertError } = await client
+            .from(HEADER_CART_TABLE)
+            .insert(rows);
+
+        if (insertError) {
+            console.error('[Cart DB] 장바구니 저장 오류:', insertError);
+        }
+    }
+}
+
+function saveHeaderCartItems(items, options = {}) {
+    const skipDb = Boolean(options.skipDb);
+    const normalized = (Array.isArray(items) ? items : []).map(normalizeCartItem);
 
     localStorage.setItem(HEADER_CART_STORAGE_KEY, JSON.stringify(normalized));
     updateHeaderCartBadge(normalized);
+
+    if (!skipDb) {
+        const username = getLoggedInUsernameForCart();
+        if (username) {
+            persistCartItemsToSupabase(normalized, username);
+        }
+    }
+}
+
+async function verifyProfileUsernameExists(username) {
+    const client = getHeaderSupabaseClient();
+    if (!client || !username) return false;
+
+    const { data, error } = await client
+        .from('profiles')
+        .select('username')
+        .eq('username', username)
+        .maybeSingle();
+
+    if (error) {
+        console.error('[Cart DB] profiles 회원 확인 실패:', error);
+        return false;
+    }
+
+    return Boolean(data?.username);
+}
+
+async function syncCartWithSupabase() {
+    if (headerCartSyncInFlight) return;
+    headerCartSyncInFlight = true;
+
+    try {
+        const username = getLoggedInUsernameForCart();
+        const client = getHeaderSupabaseClient();
+        const localItems = getHeaderCartItems();
+
+        if (!username || !client) {
+            updateHeaderCartBadge(localItems);
+            return;
+        }
+
+        const { data, error } = await client
+            .from(HEADER_CART_TABLE)
+            .select('*')
+            .eq('user_username', username)
+            .order('created_at', { ascending: true });
+
+        if (error) {
+            console.error('[Cart DB] 장바구니 조회 오류:', error);
+            updateHeaderCartBadge(localItems);
+            return;
+        }
+
+        const dbItems = Array.isArray(data) ? data.map(mapCartRowFromDb) : [];
+
+        // 로그인 전 로컬에 담아둔 게스트 상품이 있으면 DB 장바구니와 병합 후 동기화
+        const mergedItems = localItems.length > 0
+            ? mergeCartItemLists(dbItems, localItems)
+            : dbItems;
+
+        saveHeaderCartItems(mergedItems, { skipDb: true });
+
+        if (localItems.length > 0) {
+            await persistCartItemsToSupabase(mergedItems, username);
+        }
+
+        if (mergedItems.length > 0) {
+            headerSelectedCartIndexes = new Set(mergedItems.map((_, idx) => idx));
+            headerCartInitializedSelection = true;
+        } else {
+            headerSelectedCartIndexes.clear();
+            headerCartInitializedSelection = false;
+        }
+
+        updateHeaderCartBadge(mergedItems);
+        renderCartModalList();
+    } finally {
+        headerCartSyncInFlight = false;
+    }
 }
 
 function updateHeaderCartBadge(items = null) {
@@ -750,7 +961,9 @@ function renderCartModalList() {
     }
 }
 
-function openCartModal() {
+async function openCartModal() {
+    await syncCartWithSupabase();
+
     const items = getHeaderCartItems();
     syncHeaderCartSelection(items, true);
     headerCartInitializedSelection = true;
@@ -950,6 +1163,7 @@ function initHeaderEvents() {
 ========================================================= */
 
 async function syncHeaderCartOnReady() {
+    await syncCartWithSupabase();
     const items = getHeaderCartItems();
     updateHeaderCartBadge(items);
     if (!headerCartInitializedSelection && items.length > 0) {
@@ -989,6 +1203,12 @@ window.addEventListener('DOMContentLoaded', () => {
     syncHeaderCartOnReady();
 });
 
+window.addEventListener('storage', event => {
+    if (event.key === HEADER_CART_STORAGE_KEY || event.key === 'userUsername' || event.key === 'isLoggedIn') {
+        syncHeaderCartOnReady();
+    }
+});
+
 
 /* =========================================================
 20. 다른 JS 파일에서 사용할 수 있도록 전역 등록
@@ -1018,6 +1238,7 @@ const headerPublicExports = {
     normalizeCartQty,
     getHeaderCartItems,
     saveHeaderCartItems,
+    syncCartWithSupabase,
     updateHeaderCartBadge,
     renderCartModalList,
     openCartModal,
