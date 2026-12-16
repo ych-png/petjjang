@@ -1,68 +1,68 @@
 <section class="max-w-7xl mx-auto px-4 pt-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-8 bg-[#001952] text-white rounded-2xl p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between min-h-[290px] shadow-sm">
-            <div class="banner-slide active flex-col justify-center">
-                <div class="flex flex-wrap items-center gap-2 mb-3">
-                    <span class="bg-amber-400 text-[#001952] text-[11px] font-black px-3 py-1 rounded-full">한국애견연맹 공식 협업</span>
-                    <span class="bg-white/15 text-white text-[11px] font-bold px-3 py-1 rounded-full">All-in-One 펫 라이프 플랫폼</span>
+        <div class="lg:col-span-8 bg-[#f7eae4] rounded-2xl relative overflow-hidden h-[280px] sm:h-[340px] lg:h-[360px] shadow-sm">
+            <!-- 우측 상단 슬라이드 컨트롤러 -->
+            <div class="absolute top-3.5 right-4 sm:top-4 sm:right-6 z-20 flex items-center">
+                <div class="inline-flex items-center gap-2 bg-[#001952]/85 text-white px-3 py-1 rounded-full text-xs shadow-xs">
+                    <button type="button" onclick="changeBanner(-1)" aria-label="이전 슬라이드" class="hover:text-amber-300 transition">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <span id="slide-indicator" class="font-bold px-1">1 / 3</span>
+                    <button type="button" onclick="changeBanner(1)" aria-label="다음 슬라이드" class="hover:text-amber-300 transition">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
                 </div>
-                <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-black leading-tight mb-3">
-                    최저가 쇼핑하고 <span class="text-amber-300">자동 적립 포인트</span>로<br>
-                    펫보험·상조·훈련·미용까지 한 번에!
-                </h1>
-                <p class="text-blue-100 text-xs sm:text-sm mb-6 max-w-xl leading-relaxed">
-                    반려동물 용품부터 집사용 생필품 1,700여 종까지! 구매할 때마다 쌓이는 절약 포인트로 우리 아이 의료·케어 서비스를 누리세요.
-                </p>
-                <div class="flex flex-wrap gap-2.5">
-                    <a href="../shopping/shopping.html" class="bg-white text-[#001952] hover:bg-amber-300 font-black px-6 py-2.5 rounded-full text-xs sm:text-sm transition">
+            </div>
+
+            <!-- 슬라이드 1: banner-1.png -->
+            <div class="banner-slide active relative w-full h-full">
+                <img src="../main/partials/banner-1.png"
+                     alt="한국애견연맹 공식 펫짱 종합 복지몰"
+                     class="w-full h-full object-cover object-center select-none block">
+
+                <!-- 좌측 하단(기존 컨트롤러 자리) 버튼 배치 -->
+                <div class="absolute left-5 sm:left-8 bottom-3.5 sm:bottom-4 z-10 flex flex-wrap gap-2">
+                    <a href="../shopping/shopping.html"
+                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm transition shadow-xs">
                         지금 바로 쇼핑하기
                     </a>
                     <a href="../sign/signup.html" id="banner-action-btn" onclick="handleSignupClick(event)"
-                       class="border border-white/60 hover:bg-white/15 text-white font-extrabold px-5 py-2.5 rounded-full text-xs sm:text-sm transition">
+                       class="bg-white/95 hover:bg-white text-[#001952] border border-[#001952]/25 font-extrabold px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm transition shadow-2xs">
                         정회원 · 준회원 가입
                     </a>
                 </div>
             </div>
 
-            <div class="banner-slide flex-col justify-center">
-                <span class="bg-orange-500 text-white text-[11px] font-black px-3 py-1 rounded-full mb-3 w-fit">🔥 펫짱 장터 · 오늘의 핫딜</span>
-                <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-black leading-tight mb-3">
-                    매일 열리는 <span class="text-amber-300">3일장 · 5일장</span><br>
-                    입점업체 직거래 초특가 핫딜!
-                </h1>
-                <p class="text-blue-100 text-xs sm:text-sm mb-6 max-w-xl leading-relaxed">
-                    본사 추천 특가부터 전국 우수 입점업체가 매일 올리는 한정 수량 할인 상품을 놓치지 마세요.
-                </p>
-                <div class="flex flex-wrap gap-2.5">
-                    <a href="#today-hotdeal" class="bg-amber-400 hover:bg-amber-300 text-[#001952] font-black px-6 py-2.5 rounded-full text-xs sm:text-sm transition">
-                        오늘의 핫딜 구경하기
+            <!-- 슬라이드 2: banner-2.png -->
+            <div class="banner-slide relative w-full h-full">
+                <img src="../main/partials/banner-2.png"
+                     alt="입점업체가 자발적으로 참여하는 경매장터"
+                     class="w-full h-full object-cover object-center select-none block"
+                     onerror="this.style.display='none';">
+
+                <!-- 좌측 하단(기존 컨트롤러 자리) 버튼 배치 -->
+                <div class="absolute left-5 sm:left-8 bottom-3.5 sm:bottom-4 z-10 flex flex-wrap gap-2">
+                    <a href="#today-hotdeal"
+                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm transition shadow-xs">
+                        펫짱 장터 구경하기
                     </a>
                 </div>
             </div>
 
-            <div class="banner-slide flex-col justify-center">
-                <span class="bg-emerald-400 text-[#001952] text-[11px] font-black px-3 py-1 rounded-full mb-3 w-fit">💎 멤버십 리워드</span>
-                <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-black leading-tight mb-3">
-                    쇼핑만 해도 연회비 해결!<br>
-                    <span class="text-amber-300">절약 포인트</span> 100% 활용법
-                </h1>
-                <p class="text-blue-100 text-xs sm:text-sm mb-6 max-w-xl leading-relaxed">
-                    장바구니에서 절약된 금액을 즉시 확인하고, 삼성화재 펫보험·반려동물 상조·애견훈련 프로그램에 바로 사용하세요.
-                </p>
-                <div class="flex flex-wrap gap-2.5">
-                    <a href="membership.html" class="bg-white text-[#001952] hover:bg-blue-50 font-black px-6 py-2.5 rounded-full text-xs sm:text-sm transition">
+            <!-- 슬라이드 3: banner-3.png -->
+            <div class="banner-slide relative w-full h-full">
+                <img src="../main/partials/banner-3.png"
+                     alt="정회원 특별혜택"
+                     class="w-full h-full object-cover object-center select-none block"
+                     onerror="this.style.display='none';">
+
+                <!-- 좌측 하단(기존 컨트롤러 자리) 버튼 배치 -->
+                <div class="absolute left-5 sm:left-8 bottom-3.5 sm:bottom-4 z-10 flex flex-wrap gap-2">
+                    <a href="membership.html"
+                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm transition shadow-xs">
                         정회원·준회원 혜택 보기
                     </a>
                 </div>
-            </div>
-
-            <div class="flex items-center justify-between mt-6 pt-2">
-                <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs">
-                    <button type="button" onclick="changeBanner(-1)" aria-label="이전 슬라이드" class="hover:text-amber-300"><i class="fa-solid fa-chevron-left"></i></button>
-                    <span id="slide-indicator" class="font-bold px-1">1 / 3</span>
-                    <button type="button" onclick="changeBanner(1)" aria-label="다음 슬라이드" class="hover:text-amber-300"><i class="fa-solid fa-chevron-right"></i></button>
-                </div>
-                <span class="text-[11px] text-blue-200 hidden sm:inline">* 좌측 상단 ☰ 버튼으로 전체 카테고리 열기</span>
             </div>
         </div>
 
