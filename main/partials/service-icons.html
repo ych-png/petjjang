@@ -1,69 +1,87 @@
-<section class="grid grid-cols-3 sm:grid-cols-6 gap-4 sm:gap-5 text-center py-2">
+<section class="flex overflow-x-auto sm:grid sm:grid-cols-7 gap-4 sm:gap-5 text-center py-2 px-1 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+    <!-- 1. 쇼핑 바로가기 (신규 추가) -->
+    <a href="../shopping/shopping.html"
+       title="쇼핑 바로가기 - 반려동물·반려인 최저가 쇼핑"
+       class="group shrink-0 w-[72px] sm:w-auto snap-start flex flex-col items-center gap-2 focus:outline-none">
+        <span class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#eaf7f3] group-hover:bg-[#d8f1ea] group-hover:-translate-y-0.5 transition flex items-center justify-center text-2xl sm:text-[26px] shadow-2xs">
+            🛍️
+        </span>
+        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight whitespace-nowrap">
+            쇼핑 바로가기
+        </span>
+    </a>
+
+    <!-- 2. 펫보험 가입 -->
     <a href="../insurance/insurance.html"
        title="펫보험 가입 - 절약포인트 결제"
-       class="group flex flex-col items-center gap-2 focus:outline-none">
+       class="group shrink-0 w-[72px] sm:w-auto snap-start flex flex-col items-center gap-2 focus:outline-none">
         <span class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#eaf7f3] group-hover:bg-[#d8f1ea] group-hover:-translate-y-0.5 transition flex items-center justify-center text-2xl sm:text-[26px] shadow-2xs">
             🛡️
         </span>
-        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight">
+        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight whitespace-nowrap">
             펫보험 가입
         </span>
     </a>
 
+    <!-- 3. 반려동물 상조 -->
     <a href="../mypage/my.html"
        onclick="return handleMyPageClick(event)"
        title="반려동물 상조 - 품격있는 이별케어"
-       class="group flex flex-col items-center gap-2 focus:outline-none">
+       class="group shrink-0 w-[72px] sm:w-auto snap-start flex flex-col items-center gap-2 focus:outline-none">
         <span class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#eaf7f3] group-hover:bg-[#d8f1ea] group-hover:-translate-y-0.5 transition flex items-center justify-center text-2xl sm:text-[26px] shadow-2xs">
             🕊️
         </span>
-        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight">
+        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight whitespace-nowrap">
             반려동물 상조
         </span>
     </a>
 
+    <!-- 4. 애견훈련·미용 -->
     <a href="membership.html"
        title="애견훈련·미용 - 애견연맹 공식제휴"
-       class="group flex flex-col items-center gap-2 focus:outline-none">
+       class="group shrink-0 w-[72px] sm:w-auto snap-start flex flex-col items-center gap-2 focus:outline-none">
         <span class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#eaf7f3] group-hover:bg-[#d8f1ea] group-hover:-translate-y-0.5 transition flex items-center justify-center text-2xl sm:text-[26px] shadow-2xs">
             🎓
         </span>
-        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight">
+        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight whitespace-nowrap">
             애견훈련·미용
         </span>
     </a>
 
+    <!-- 5. 기프트카드 선물 -->
     <button type="button"
             onclick="openGiftCardModal()"
             title="기프트카드 선물 - 반려인 맞춤 선물"
-            class="group flex flex-col items-center gap-2 focus:outline-none">
+            class="group shrink-0 w-[72px] sm:w-auto snap-start flex flex-col items-center gap-2 focus:outline-none">
         <span class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#eaf7f3] group-hover:bg-[#d8f1ea] group-hover:-translate-y-0.5 transition flex items-center justify-center text-2xl sm:text-[26px] shadow-2xs">
             💌
         </span>
-        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight">
+        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight whitespace-nowrap">
             기프트카드 선물
         </span>
     </button>
 
+    <!-- 6. 제휴카드 혜택 -->
     <a href="hanacard.html"
        title="제휴카드 혜택 - 클릭 시 상세안내"
-       class="group flex flex-col items-center gap-2 focus:outline-none">
+       class="group shrink-0 w-[72px] sm:w-auto snap-start flex flex-col items-center gap-2 focus:outline-none">
         <span class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#eaf7f3] group-hover:bg-[#d8f1ea] group-hover:-translate-y-0.5 transition flex items-center justify-center text-2xl sm:text-[26px] shadow-2xs">
             💳
         </span>
-        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight">
+        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight whitespace-nowrap">
             제휴카드 혜택
         </span>
     </a>
 
+    <!-- 7. 입점업체 신청 -->
     <button type="button"
             onclick="openPartnerModal()"
             title="입점업체 신청 - 핫딜 장터 입점등록"
-            class="group flex flex-col items-center gap-2 focus:outline-none">
+            class="group shrink-0 w-[72px] sm:w-auto snap-start flex flex-col items-center gap-2 focus:outline-none">
         <span class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#eaf7f3] group-hover:bg-[#d8f1ea] group-hover:-translate-y-0.5 transition flex items-center justify-center text-2xl sm:text-[26px] shadow-2xs">
             🤝
         </span>
-        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight">
+        <span class="font-medium text-xs sm:text-[13px] text-slate-800 group-hover:text-[#001952] leading-tight whitespace-nowrap">
             입점업체 신청
         </span>
     </button>
