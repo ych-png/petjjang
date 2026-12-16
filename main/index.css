@@ -13,12 +13,14 @@ body {
 /* 메인 히어로 배너 슬라이드 전환 */
 .banner-slide {
     display: none;
+    width: 100%;
+    height: 100%;
     opacity: 0;
     transition: opacity 0.45s ease-in-out;
 }
 
 .banner-slide.active {
-    display: flex;
+    display: block;
     opacity: 1;
 }
 

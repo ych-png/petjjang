@@ -18,27 +18,27 @@
         body { font-family: 'Pretendard', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 pb-20">
+<body class="bg-white text-slate-800 pb-20">
 
-    <!-- 펫짱 네이비 헤더 -->
-    <header class="bg-[#001952] text-white sticky top-0 z-40 shadow-md">
+    <!-- 펫짱 화이트 & 스카이 블루 헤더 -->
+    <header class="bg-white text-slate-800 sticky top-0 z-40 border-b border-sky-100 shadow-2xs">
         <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <a href="../main/index.html" class="flex items-center gap-1.5">
-                    <span class="text-2xl font-black tracking-tight text-white">petjjang</span>
-                    <span class="text-[11px] font-extrabold text-amber-300 border border-amber-300/60 px-1.5 py-0.5 rounded-md">펫짱</span>
+                    <span class="text-2xl font-black tracking-tight text-sky-500">petjjang</span>
+                    <span class="text-[11px] font-extrabold text-sky-600 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-md">펫짱</span>
                 </a>
-                <span class="hidden sm:inline-block text-xs text-blue-200 font-semibold">· 마이페이지</span>
+                <span class="hidden sm:inline-block text-xs text-slate-500 font-semibold">· 마이페이지</span>
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="../main/index.html" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+                <a href="../main/index.html" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
                     홈으로
                 </a>
-                <a href="../shopping/shopping.html" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#001952] text-xs font-black transition">
+                <a href="../shopping/shopping.html" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-black transition">
                     쇼핑하기
                 </a>
-                <button type="button" onclick="handleMyLogout()" class="px-3 py-1.5 rounded-lg border border-white/30 hover:bg-white/10 text-xs font-bold transition">
+                <button type="button" onclick="handleMyLogout()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition">
                     로그아웃
                 </button>
             </div>
@@ -47,78 +47,78 @@
 
     <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
         <!-- MY 대시보드 메인 -->
-        <section class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <section class="bg-white rounded-3xl shadow-xs border border-sky-100 overflow-hidden">
             <!-- 상단 요약 카드 -->
-            <div class="bg-[#001952] text-white p-6 sm:p-7">
+            <div class="bg-gradient-to-r from-sky-50 via-white to-sky-50/70 text-slate-800 p-6 sm:p-7 border-b border-sky-100">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
                     <!-- 사용자 이름 표기 및 회원정보 확인 버튼 -->
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <h1 class="text-xl sm:text-2xl font-black flex items-center">
-                            <i class="fa-solid fa-circle-user mr-2 text-amber-300"></i>
+                        <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center">
+                            <i class="fa-solid fa-circle-user mr-2 text-sky-500"></i>
                             <span id="user-name">불러오는 중...</span> 님
                         </h1>
-                        <button type="button" onclick="openInfoModal()" class="text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1.5 rounded-xl font-bold transition flex items-center">
-                            <i class="fa-solid fa-user-gear mr-1.5 text-amber-300"></i> 회원정보 확인
+                        <button type="button" onclick="openInfoModal()" class="text-xs bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl font-bold transition flex items-center shadow-2xs">
+                            <i class="fa-solid fa-user-gear mr-1.5 text-sky-500"></i> 회원정보 확인
                         </button>
                     </div>
 
-                    <span id="user-grade" class="text-xs font-extrabold bg-amber-400 text-[#001952] px-3 py-1 rounded-full">
+                    <span id="user-grade" class="text-xs font-extrabold bg-sky-500 text-white px-3 py-1 rounded-full">
                         한국애견연맹 제휴 멤버십
                     </span>
                 </div>
 
                 <!-- 포인트 보유 현황 및 사용 안내 카드 -->
-                <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-5 border border-white/15 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-2xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div class="w-full md:w-auto">
-                        <p class="text-xs text-blue-100 font-semibold mb-1">사용 가능한 나의 절약 포인트</p>
-                        <div id="total-saved" class="text-3xl font-black text-amber-300 mb-3">0 P</div>
-                        <div class="grid grid-cols-3 gap-3 text-center text-xs text-blue-100 pt-2 border-t border-white/15">
+                        <p class="text-xs text-slate-500 font-semibold mb-1">사용 가능한 나의 절약 포인트</p>
+                        <div id="total-saved" class="text-3xl font-black text-sky-500 mb-3">0 P</div>
+                        <div class="grid grid-cols-3 gap-3 text-center text-xs text-slate-600 pt-2 border-t border-slate-100">
                             <div>
-                                <span class="block text-blue-200 text-[11px]">회원가 적립</span>
-                                <span id="member-saved" class="font-extrabold text-xs text-white">0P</span>
+                                <span class="block text-slate-400 text-[11px]">회원가 적립</span>
+                                <span id="member-saved" class="font-extrabold text-xs text-slate-800">0P</span>
                             </div>
-                            <div class="border-x border-white/15">
-                                <span class="block text-blue-200 text-[11px]">공동구매 적립</span>
-                                <span id="group-saved" class="font-extrabold text-xs text-white">0P</span>
+                            <div class="border-x border-slate-100">
+                                <span class="block text-slate-400 text-[11px]">공동구매 적립</span>
+                                <span id="group-saved" class="font-extrabold text-xs text-slate-800">0P</span>
                             </div>
                             <div>
-                                <span class="block text-blue-200 text-[11px]">제휴카드 혜택</span>
-                                <span id="card-saved" class="font-extrabold text-xs text-amber-300">0P</span>
+                                <span class="block text-slate-400 text-[11px]">제휴카드 혜택</span>
+                                <span id="card-saved" class="font-extrabold text-xs text-sky-600">0P</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- 포인트로 보험/상조 가입하러 가기 버튼 -->
-                    <button type="button" onclick="openInsuranceModal()" class="w-full md:w-auto bg-amber-400 hover:bg-amber-300 text-[#001952] font-black px-5 py-3.5 rounded-xl text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2 shrink-0">
+                    <button type="button" onclick="openInsuranceModal()" class="w-full md:w-auto bg-sky-500 hover:bg-sky-600 text-white font-black px-5 py-3.5 rounded-xl text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2 shrink-0">
                         <i class="fa-solid fa-shield-heart text-base"></i> 포인트로 보험·상조 가입하기
                     </button>
                 </div>
             </div>
 
             <!-- MY 퀵메뉴 6종 -->
-            <div class="p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 text-center">
-                <a href="../shopping/shopping.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
-                    <i class="fa-solid fa-box-open text-[#001952] text-2xl mb-2"></i>
+            <div class="p-6 bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 text-center">
+                <a href="../shopping/shopping.html" class="p-4 rounded-2xl bg-white hover:bg-sky-50/70 hover:border-sky-300 transition border border-sky-100 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-box-open text-sky-500 text-2xl mb-2"></i>
                     <span class="text-xs font-extrabold text-slate-800">내 주문</span>
                 </a>
-                <a href="membership.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
-                    <i class="fa-solid fa-ticket text-[#001952] text-2xl mb-2"></i>
+                <a href="membership.html" class="p-4 rounded-2xl bg-white hover:bg-sky-50/70 hover:border-sky-300 transition border border-sky-100 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-ticket text-sky-500 text-2xl mb-2"></i>
                     <span class="text-xs font-extrabold text-slate-800">내 쿠폰</span>
                 </a>
-                <a href="membership.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
-                    <i class="fa-solid fa-coins text-[#001952] text-2xl mb-2"></i>
+                <a href="membership.html" class="p-4 rounded-2xl bg-white hover:bg-sky-50/70 hover:border-sky-300 transition border border-sky-100 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-coins text-sky-500 text-2xl mb-2"></i>
                     <span class="text-xs font-extrabold text-slate-800">내 마일리지</span>
                 </a>
-                <a href="membership.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
-                    <i class="fa-solid fa-piggy-bank text-[#001952] text-2xl mb-2"></i>
+                <a href="membership.html" class="p-4 rounded-2xl bg-white hover:bg-sky-50/70 hover:border-sky-300 transition border border-sky-100 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-piggy-bank text-sky-500 text-2xl mb-2"></i>
                     <span class="text-xs font-extrabold text-slate-800">내 절약금액</span>
                 </a>
-                <a href="../main/index.html#today-hotdeal" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
-                    <i class="fa-solid fa-users text-[#001952] text-2xl mb-2"></i>
+                <a href="../main/index.html#today-hotdeal" class="p-4 rounded-2xl bg-white hover:bg-sky-50/70 hover:border-sky-300 transition border border-sky-100 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-users text-sky-500 text-2xl mb-2"></i>
                     <span class="text-xs font-extrabold text-slate-800">내 공동구매</span>
                 </a>
-                <a href="../shopping/shopping.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition border border-slate-200/80 flex flex-col items-center justify-center">
-                    <i class="fa-solid fa-truck-fast text-[#001952] text-2xl mb-2"></i>
+                <a href="../shopping/shopping.html" class="p-4 rounded-2xl bg-white hover:bg-sky-50/70 hover:border-sky-300 transition border border-sky-100 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-truck-fast text-sky-500 text-2xl mb-2"></i>
                     <span class="text-xs font-extrabold text-slate-800">내 배송조회</span>
                 </a>
             </div>
@@ -126,44 +126,44 @@
     </main>
 
     <!-- 포인트로 보험 및 상조 가입 모달 팝업 -->
-    <div id="insuranceModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
+    <div id="insuranceModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-sky-100 rounded-3xl w-full max-w-lg p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
-                <h3 class="text-lg font-black text-[#001952] flex items-center gap-2">
-                    <i class="fa-solid fa-shield-heart text-orange-500"></i> 포인트 보험·상조 간편 가입
+                <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-heart text-sky-500"></i> 포인트 보험·상조 간편 가입
                 </h3>
                 <button type="button" onclick="closeInsuranceModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <div class="space-y-4 text-xs">
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex justify-between items-center">
+                <div class="bg-sky-50/80 p-4 rounded-2xl border border-sky-100 flex justify-between items-center">
                     <span class="text-slate-600 font-bold">보유 포인트 잔액</span>
-                    <span id="modal-user-points" class="text-base font-black text-[#001952]">0 P</span>
+                    <span id="modal-user-points" class="text-base font-black text-sky-600">0 P</span>
                 </div>
 
                 <p class="text-slate-600 font-medium">가입을 원하시는 제휴 상품을 선택해 주세요. 보유하신 포인트로 가입비 및 첫 달 납입금을 결제할 수 있습니다.</p>
 
                 <div class="space-y-3">
                     <!-- 상품 1: 삼성화재 펫보험 -->
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orange-400 transition space-y-2">
+                    <div class="p-4 rounded-2xl bg-white border border-sky-100 hover:border-sky-300 transition space-y-2">
                         <div class="flex justify-between items-center">
-                            <span class="font-extrabold text-sm text-[#001952]">삼성화재 다이렉트 펫보험</span>
-                            <span class="text-orange-600 font-black">월 30,000 P</span>
+                            <span class="font-extrabold text-sm text-slate-900">삼성화재 다이렉트 펫보험</span>
+                            <span class="text-sky-600 font-black">월 30,000 P</span>
                         </div>
                         <p class="text-[11px] text-slate-500">반려견 수술비, 통원비 및 피부병까지 든든하게 보장하는 제휴 안심 플랜입니다.</p>
-                        <button type="button" onclick="applyInsurance('삼성화재 다이렉트 펫보험', 30000)" class="w-full mt-2 py-2.5 bg-[#001952] hover:bg-blue-900 text-white font-extrabold rounded-xl transition">
+                        <button type="button" onclick="applyInsurance('삼성화재 다이렉트 펫보험', 30000)" class="w-full mt-2 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-extrabold rounded-xl transition">
                             포인트로 펫보험 가입하기
                         </button>
                     </div>
 
                     <!-- 상품 2: 반려동물 전용 상조 서비스 -->
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orange-400 transition space-y-2">
+                    <div class="p-4 rounded-2xl bg-white border border-sky-100 hover:border-sky-300 transition space-y-2">
                         <div class="flex justify-between items-center">
-                            <span class="font-extrabold text-sm text-[#001952]">펫짱 반려동물 전용 상조 서비스</span>
-                            <span class="text-orange-600 font-black">월 20,000 P</span>
+                            <span class="font-extrabold text-sm text-slate-900">펫짱 반려동물 전용 상조 서비스</span>
+                            <span class="text-sky-600 font-black">월 20,000 P</span>
                         </div>
                         <p class="text-[11px] text-slate-500">아이와의 아름다운 이별을 준비하는 프리미엄 장례 및 추모 서비스입니다.</p>
-                        <button type="button" onclick="applyInsurance('펫짱 반려동물 전용 상조 서비스', 20000)" class="w-full mt-2 py-2.5 bg-amber-400 hover:bg-amber-300 text-[#001952] font-black rounded-xl transition">
+                        <button type="button" onclick="applyInsurance('펫짱 반려동물 전용 상조 서비스', 20000)" class="w-full mt-2 py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-black rounded-xl transition">
                             포인트로 상조 가입하기
                         </button>
                     </div>
@@ -173,10 +173,10 @@
     </div>
 
     <!-- 회원정보 확인 및 수정 모달 팝업 -->
-    <div id="infoModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
+    <div id="infoModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-sky-100 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
-                <h3 id="modalTitle" class="text-lg font-black text-[#001952]">회원정보 확인</h3>
+                <h3 id="modalTitle" class="text-lg font-black text-slate-900">회원정보 확인</h3>
                 <button type="button" onclick="closeInfoModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
@@ -184,23 +184,23 @@
             <div id="infoViewMode" class="space-y-4 text-sm">
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">아이디</label>
-                    <div id="view-username" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
+                    <div id="view-username" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">이름</label>
-                    <div id="view-name" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
+                    <div id="view-name" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">전화번호</label>
-                    <div id="view-phone" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
+                    <div id="view-phone" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">주소</label>
-                    <div id="view-address" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium min-h-[42px]">-</div>
+                    <div id="view-address" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium min-h-[42px]">-</div>
                 </div>
 
                 <div class="pt-3">
-                    <button type="button" onclick="switchToEditMode()" class="w-full bg-[#001952] hover:bg-blue-900 text-white py-3 rounded-xl text-xs sm:text-sm font-extrabold transition shadow-xs">
+                    <button type="button" onclick="switchToEditMode()" class="w-full bg-sky-500 hover:bg-sky-600 text-white py-3 rounded-xl text-xs sm:text-sm font-extrabold transition shadow-xs">
                         회원정보 수정하기
                     </button>
                 </div>
@@ -214,56 +214,56 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">이름</label>
-                    <input type="text" id="edit-name" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#001952]">
+                    <input type="text" id="edit-name" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">전화번호</label>
-                    <input type="tel" id="edit-phone" required maxlength="13" oninput="formatPhoneNumber(this)" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#001952]">
+                    <input type="tel" id="edit-phone" required maxlength="13" oninput="formatPhoneNumber(this)" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">주소</label>
                     <div class="flex gap-2 mb-1.5">
-                        <input type="text" id="edit-postcode" readonly placeholder="우편번호" class="w-28 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700">
-                        <button type="button" onclick="execDaumPostcode()" class="bg-[#001952] hover:bg-blue-900 text-white text-xs font-bold px-3 rounded-xl transition whitespace-nowrap">
+                        <input type="text" id="edit-postcode" readonly placeholder="우편번호" class="w-28 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700">
+                        <button type="button" onclick="execDaumPostcode()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-3 rounded-xl transition whitespace-nowrap">
                             우편번호 검색
                         </button>
                     </div>
-                    <input type="text" id="edit-address" readonly placeholder="기본 주소" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-700 mb-1.5">
-                    <input type="text" id="edit-detailAddress" placeholder="상세 주소 입력" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#001952]">
+                    <input type="text" id="edit-address" readonly placeholder="기본 주소" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-700 mb-1.5">
+                    <input type="text" id="edit-detailAddress" placeholder="상세 주소 입력" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
                 </div>
                 <div class="border-t border-slate-100 pt-2.5 mt-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">새 비밀번호 (변경 시에만 입력)</label>
-                    <input type="password" id="edit-password" placeholder="6자 이상 입력" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#001952]">
+                    <input type="password" id="edit-password" placeholder="6자 이상 입력" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
                 </div>
 
                 <div class="flex space-x-2 pt-3">
-                    <button type="button" onclick="switchToViewMode()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-xs font-extrabold transition">취소</button>
-                    <button type="submit" id="updateBtn" class="w-1/2 bg-amber-400 hover:bg-amber-300 text-[#001952] py-2.5 rounded-xl text-xs font-black transition">저장하기</button>
+                    <button type="button" onclick="switchToViewMode()" class="w-1/2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 py-2.5 rounded-xl text-xs font-extrabold transition">취소</button>
+                    <button type="submit" id="updateBtn" class="w-1/2 bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl text-xs font-black transition">저장하기</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- 깔끔한 알림 모달 -->
-    <div id="petjjang-notice-modal" class="hidden fixed inset-0 bg-black/50 z-[70] flex items-center justify-center px-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center shadow-2xl border border-slate-200">
-            <p id="petjjang-notice-message" class="text-sm sm:text-base font-extrabold text-[#001952] mb-5"></p>
+    <div id="petjjang-notice-modal" class="hidden fixed inset-0 bg-slate-900/40 z-[70] flex items-center justify-center px-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center shadow-2xl border border-sky-100">
+            <p id="petjjang-notice-message" class="text-sm sm:text-base font-extrabold text-slate-900 mb-5"></p>
             <button type="button" id="petjjang-notice-ok-btn"
-                    class="w-full bg-[#001952] hover:bg-blue-900 text-white text-xs sm:text-sm font-black py-2.5 rounded-xl transition">
+                    class="w-full bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-black py-2.5 rounded-xl transition">
                 확인
             </button>
         </div>
     </div>
 
     <!-- Footer -->
-    <footer class="bg-[#001952] text-blue-100 text-xs py-8 border-t border-blue-950 mt-12">
+    <footer class="bg-sky-50/80 text-slate-600 text-xs py-8 border-t border-sky-100 mt-12">
         <div class="max-w-7xl mx-auto px-4 space-y-2.5">
             <div class="flex items-center gap-2">
-                <span class="text-base font-black text-white">petjjang</span>
-                <span class="text-amber-300 font-bold">펫짱 멤버십 복지몰</span>
+                <span class="text-base font-black text-sky-500">petjjang</span>
+                <span class="text-sky-700 font-bold">펫짱 멤버십 복지몰</span>
             </div>
-            <p class="leading-relaxed text-blue-200">펫짱(PetJjang)은 한국애견연맹과 협력하여 반려인에게 합리적인 쇼핑과 포인트 혜택을 제공하는 멤버십 플랫폼입니다.</p>
-            <p class="text-blue-300/70 pt-1">© PetJjang. All rights reserved.</p>
+            <p class="leading-relaxed text-slate-500">펫짱(PetJjang)은 한국애견연맹과 협력하여 반려인에게 합리적인 쇼핑과 포인트 혜택을 제공하는 멤버십 플랫폼입니다.</p>
+            <p class="text-slate-400 pt-1">© PetJjang. All rights reserved.</p>
         </div>
     </footer>
 
