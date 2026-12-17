@@ -34,7 +34,7 @@
 
     <!-- Signup Form Section -->
     <main class="flex-grow flex items-center justify-center px-4 py-12">
-        <div class="w-full max-w-lg bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="w-full max-w-2xl bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
             <div class="text-center mb-7">
                 <span class="inline-block bg-amber-100 text-[#001952] text-[11px] font-black px-3 py-1 rounded-full mb-2">
                     한국애견연맹 협업 · 반려가구 멤버십
@@ -43,67 +43,90 @@
                 <p class="text-xs text-slate-500 mt-1.5">반려동물 용품 및 생필품 최저가 혜택과 리워드를 이용해 보세요.</p>
             </div>
 
-            <form onsubmit="handleSignUp(event)" class="space-y-4">
-                <!-- 이름 -->
-                <div>
-                    <label for="name" class="block text-xs font-extrabold text-slate-700 mb-1.5">이름</label>
-                    <input type="text" id="name" required oninput="validateForm()" placeholder="홍길동"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+            <form onsubmit="handleSignUp(event)" class="space-y-5">
+                <!-- [필수] 기본 회원정보 -->
+                <div class="space-y-4">
+                    <h2 class="text-sm font-black text-[#001952] border-b border-slate-100 pb-2">필수 회원정보</h2>
+
+                    <!-- 이름 -->
+                    <div>
+                        <label for="name" class="block text-xs font-extrabold text-slate-700 mb-1.5">이름</label>
+                        <input type="text" id="name" required oninput="validateForm()" placeholder="홍길동"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                    </div>
+
+                    <!-- 아이디 및 중복확인 버튼 -->
+                    <div>
+                        <label for="username" class="block text-xs font-extrabold text-slate-700 mb-1.5">아이디</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="username" required oninput="onUsernameInput()" placeholder="영문/숫자 조합 4~12자"
+                                   class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                            <button type="button" onclick="checkUsernameDuplicate()" id="usernameCheckBtn"
+                                    class="bg-[#001952] hover:bg-blue-900 text-amber-300 text-xs font-extrabold px-4 py-3 rounded-xl transition whitespace-nowrap">
+                                중복확인
+                            </button>
+                        </div>
+                        <p id="usernameStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
+                    </div>
+
+                    <!-- 비밀번호 -->
+                    <div>
+                        <label for="password" class="block text-xs font-extrabold text-slate-700 mb-1.5">비밀번호</label>
+                        <input type="password" id="password" required oninput="onPasswordInput()" placeholder="6자 이상, 특수기호 포함 입력"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                        <p id="passwordRuleStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
+                    </div>
+
+                    <!-- 비밀번호 확인 -->
+                    <div>
+                        <label for="confirmPassword" class="block text-xs font-extrabold text-slate-700 mb-1.5">비밀번호 확인</label>
+                        <input type="password" id="confirmPassword" required oninput="onPasswordInput()" placeholder="비밀번호 다시 입력"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                        <p id="passwordMatchStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
+                    </div>
+
+                    <!-- 전화번호 -->
+                    <div>
+                        <label for="phone" class="block text-xs font-extrabold text-slate-700 mb-1.5">전화번호</label>
+                        <input type="tel" id="phone" required maxlength="13" oninput="formatPhoneNumber(this); validateForm();" placeholder="010-1234-5678"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                    </div>
+
+                    <!-- 주소 -->
+                    <div>
+                        <label for="detailAddress" class="block text-xs font-extrabold text-slate-700 mb-1.5">주소</label>
+                        <div class="flex gap-2 mb-2">
+                            <input type="text" id="postcode" readonly placeholder="우편번호"
+                                   class="w-32 bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 font-medium focus:outline-none">
+                            <button type="button" onclick="execDaumPostcode()"
+                                    class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 rounded-xl transition whitespace-nowrap">
+                                <i class="fa-solid fa-magnifying-glass mr-1"></i> 우편번호 검색
+                            </button>
+                        </div>
+                        <input type="text" id="address" readonly placeholder="기본 주소"
+                               class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 font-medium focus:outline-none mb-2">
+                        <input type="text" id="detailAddress" required oninput="validateForm()" placeholder="상세 주소를 입력해 주세요"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                    </div>
                 </div>
 
-                <!-- 아이디 및 중복확인 버튼 -->
-                <div>
-                    <label for="username" class="block text-xs font-extrabold text-slate-700 mb-1.5">아이디</label>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="username" required oninput="onUsernameInput()" placeholder="영문/숫자 조합 4~12자"
-                               class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
-                        <button type="button" onclick="checkUsernameDuplicate()" id="usernameCheckBtn"
-                                class="bg-[#001952] hover:bg-blue-900 text-amber-300 text-xs font-extrabold px-4 py-3 rounded-xl transition whitespace-nowrap">
-                            중복확인
+                <!-- [선택] 펫 정보 입력란 -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-sm font-black text-[#001952]">반려동물(펫) 정보 입력</h2>
+                                <span class="text-[11px] font-bold bg-blue-100 text-[#001952] px-2 py-0.5 rounded-full">선택</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">미입력 시 <strong class="text-slate-700">일반회원(할인율 없음)</strong>으로 가입됩니다. 여러 마리 등록 가능</p>
+                        </div>
+                        <button type="button" onclick="addPetCard()"
+                                class="bg-[#001952] hover:bg-blue-900 text-amber-300 text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> 펫 추가하기
                         </button>
                     </div>
-                    <p id="usernameStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
-                </div>
 
-                <!-- 비밀번호 -->
-                <div>
-                    <label for="password" class="block text-xs font-extrabold text-slate-700 mb-1.5">비밀번호</label>
-                    <input type="password" id="password" required oninput="onPasswordInput()" placeholder="6자 이상, 특수기호 포함 입력"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
-                    <!-- 비밀번호 조건 충족 여부 안내 메시지 -->
-                    <p id="passwordRuleStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
-                </div>
-
-                <!-- 비밀번호 확인 -->
-                <div>
-                    <label for="confirmPassword" class="block text-xs font-extrabold text-slate-700 mb-1.5">비밀번호 확인</label>
-                    <input type="password" id="confirmPassword" required oninput="onPasswordInput()" placeholder="비밀번호 다시 입력"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
-                    <p id="passwordMatchStatus" class="text-xs mt-1.5 hidden flex items-center gap-1 font-semibold"></p>
-                </div>
-
-                <!-- 전화번호 -->
-                <div>
-                    <label for="phone" class="block text-xs font-extrabold text-slate-700 mb-1.5">전화번호</label>
-                    <input type="tel" id="phone" required maxlength="13" oninput="formatPhoneNumber(this); validateForm();" placeholder="010-1234-5678"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
-                </div>
-
-                <!-- 주소 (카카오 우편번호 검색 및 상세주소) -->
-                <div>
-                    <label for="detailAddress" class="block text-xs font-extrabold text-slate-700 mb-1.5">주소</label>
-                    <div class="flex gap-2 mb-2">
-                        <input type="text" id="postcode" readonly placeholder="우편번호"
-                               class="w-32 bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 font-medium focus:outline-none">
-                        <button type="button" onclick="execDaumPostcode()"
-                                class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 rounded-xl transition whitespace-nowrap">
-                            <i class="fa-solid fa-magnifying-glass mr-1"></i> 우편번호 검색
-                        </button>
-                    </div>
-                    <input type="text" id="address" readonly placeholder="기본 주소"
-                           class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 font-medium focus:outline-none mb-2">
-                    <input type="text" id="detailAddress" required oninput="validateForm()" placeholder="상세 주소를 입력해 주세요"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-[#001952] focus:bg-white transition">
+                    <div id="petCardsContainer" class="space-y-4"></div>
                 </div>
 
                 <!-- 필수 항목 완료 전에는 비활성화(disabled)되는 가입 버튼 -->
@@ -131,6 +154,330 @@
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let isUsernameChecked = false;
+        let petCardCount = 0;
+
+        const HEALTH_CONCERNS = ['관절/슬개골', '피부/모질', '소화기/위장', '신장/비뇨기', '심장', '치아', '안구'];
+        const ALLERGY_INGREDIENTS = ['닭고기', '소고기', '연어', '곡물', '유제품'];
+        const SUPPLEMENTS = ['유산균', '관절', '오메가3', '눈물/눈', '종합비타민'];
+        const EXPENSE_ITEMS = ['사료', '간식비', '병원비', '약제비', '위생배변용품(패드/모래)', '미용 목욕비', '유치원 돌봄비', '장난감', '의류'];
+
+        function getAgeStageLabel(birthDateStr) {
+            if (!birthDateStr) return '미입력';
+            const birth = new Date(birthDateStr);
+            if (isNaN(birth.getTime())) return '미입력';
+            const now = new Date();
+            const months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+            if (months < 12) return '퍼피/키튼 (1세 미만)';
+            if (months < 84) return '어덜트 (1~6세)';
+            return '시니어 (7세 이상)';
+        }
+
+        function getCareExperienceLabel(adoptDateStr) {
+            if (!adoptDateStr) return '미입력';
+            const adopt = new Date(adoptDateStr);
+            if (isNaN(adopt.getTime())) return '미입력';
+            const now = new Date();
+            const months = (now.getFullYear() - adopt.getFullYear()) * 12 + (now.getMonth() - adopt.getMonth());
+            return months < 12 ? '초보집사 (1년 미만)' : '베테랑집사 (1년 이상)';
+        }
+
+        function renderCheckboxGroup(name, items, maxSelect = null) {
+            return items.map(item => `
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:bg-white">
+                    <input type="checkbox" name="${name}" value="${item}" ${maxSelect ? `onchange="limitCheckboxSelect(this, ${maxSelect})"` : ''} class="rounded text-[#001952]">
+                    <span>${item}</span>
+                </label>
+            `).join('');
+        }
+
+        function limitCheckboxSelect(checkbox, maxSelect) {
+            const group = checkbox.closest('[data-checkbox-group]');
+            if (!group) return;
+            const checked = group.querySelectorAll('input[type="checkbox"]:checked');
+            if (checked.length > maxSelect) {
+                checkbox.checked = false;
+                alert(`최대 ${maxSelect}개까지만 선택할 수 있습니다.`);
+            }
+        }
+
+        function updatePetDerivedLabels(card) {
+            const birthVal = card.querySelector('.pet-birth')?.value || '';
+            const adoptVal = card.querySelector('.pet-adopt')?.value || '';
+            const ageEl = card.querySelector('.pet-age-stage');
+            const expEl = card.querySelector('.pet-care-exp');
+            if (ageEl) ageEl.textContent = getAgeStageLabel(birthVal);
+            if (expEl) expEl.textContent = getCareExperienceLabel(adoptVal);
+        }
+
+        function addPetCard() {
+            petCardCount += 1;
+            const idx = petCardCount;
+            const container = document.getElementById('petCardsContainer');
+            const card = document.createElement('div');
+            card.className = 'pet-card bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-2xs';
+            card.dataset.petIndex = idx;
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <span class="text-xs font-black text-[#001952]">반려동물 #${idx}</span>
+                    <button type="button" onclick="removePetCard(this)" class="text-xs font-bold text-rose-600 hover:underline">
+                        삭제
+                    </button>
+                </div>
+
+                <!-- 1) 기본프로필 -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-black text-slate-800">1) 기본프로필</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">축종</label>
+                            <select class="pet-species w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="개">개</option>
+                                <option value="고양이">고양이</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">품종 (직접입력 또는 믹스)</label>
+                            <div class="flex gap-1.5">
+                                <input type="text" placeholder="품종 입력" class="pet-breed flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <label class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 px-2">
+                                    <input type="checkbox" class="pet-mix"> 믹스
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">털길이</label>
+                            <select class="pet-fur-length w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="단모">단모</option>
+                                <option value="장모">장모</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">털색</label>
+                            <input type="text" placeholder="예: 크림, 치즈, 블랙" class="pet-fur-color w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">생년월일</label>
+                            <input type="date" onchange="updatePetDerivedLabels(this.closest('.pet-card'))" class="pet-birth w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">입양일</label>
+                            <input type="date" onchange="updatePetDerivedLabels(this.closest('.pet-card'))" class="pet-adopt w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 text-[11px] bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                        <span>연령대 자동분류: <strong class="pet-age-stage text-[#001952]">미입력</strong></span>
+                        <span>·</span>
+                        <span>양육기간: <strong class="pet-care-exp text-[#001952]">미입력</strong></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">현재 몸무게 (kg)</label>
+                            <input type="number" step="0.1" min="0" placeholder="예: 4.5" class="pet-weight w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">크기</label>
+                            <select class="pet-size w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="소형">소형</option>
+                                <option value="중형">중형</option>
+                                <option value="대형">대형</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">비만도 (BCS)</label>
+                            <select class="pet-bcs w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="마름">마름</option>
+                                <option value="적정">적정</option>
+                                <option value="과체중">과체중</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">동물등록번호</label>
+                            <input type="text" placeholder="동물등록번호 입력" class="pet-reg-no w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2) 건강,의료 데이터 -->
+                <div class="space-y-3 pt-2 border-t border-slate-100">
+                    <h3 class="text-xs font-black text-slate-800">2) 건강 · 의료 데이터</h3>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">기저질환 및 취약부위 (다중선택)</label>
+                        <div class="flex flex-wrap gap-1.5" data-checkbox-group>
+                            ${renderCheckboxGroup(`health_${idx}`, HEALTH_CONCERNS)}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">알러지 유발원료 (기피성분)</label>
+                        <div class="flex flex-wrap gap-1.5" data-checkbox-group>
+                            ${renderCheckboxGroup(`allergy_${idx}`, ALLERGY_INGREDIENTS)}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">예방접종 및 구충이력</label>
+                            <input type="text" placeholder="기초접종 완료여부, 심장사상충/내외부 기생충 투약 주기" class="pet-vaccine w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">펫보험 · 펫상조 가입여부 및 보험사</label>
+                            <input type="text" placeholder="예: 펫보험 가입(삼성화재), 상조 미가입" class="pet-insurance w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3) 식습관 및 소비성향 -->
+                <div class="space-y-3 pt-2 border-t border-slate-100">
+                    <h3 class="text-xs font-black text-slate-800">3) 식습관 및 소비성향</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">사료형태 및 주력 브랜드</label>
+                            <input type="text" placeholder="건식/습식/화식·생식/동결건조 + 주력 브랜드" class="pet-food-brand w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">선호간식 및 급여빈도</label>
+                            <input type="text" placeholder="덴탈껌/육포/동결건조/츄르/수제간식 (일·주 횟수)" class="pet-snack-freq w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">급여중인 영양제</label>
+                        <div class="flex flex-wrap gap-1.5" data-checkbox-group>
+                            ${renderCheckboxGroup(`supplement_${idx}`, SUPPLEMENTS)}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">월평균 양육지출액 (사료·간식 등 총지출)</label>
+                        <select class="pet-monthly-spend w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <option value="">선택 안 함</option>
+                            <option value="10만원 미만">10만원 미만</option>
+                            <option value="10~20만원">10~20만원</option>
+                            <option value="20~30만원">20~30만원</option>
+                            <option value="30~50만원">30~50만원</option>
+                            <option value="50만원 이상">50만원 이상</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">주요 지출항목 (상위 2~3개 선택)</label>
+                        <div class="flex flex-wrap gap-1.5" data-checkbox-group>
+                            ${renderCheckboxGroup(`expense_${idx}`, EXPENSE_ITEMS, 3)}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4) 생활환경 및 성향 -->
+                <div class="space-y-3 pt-2 border-t border-slate-100">
+                    <h3 class="text-xs font-black text-slate-800">4) 생활환경 및 성향</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">친화도 · 입질/짖음 · 분리불안</label>
+                            <input type="text" placeholder="사람/다른동물 친화도, 입질·짖음·분리불안 여부" class="pet-temperament w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">주거형태</label>
+                            <select class="pet-housing w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="아파트">아파트</option>
+                                <option value="빌라">빌라</option>
+                                <option value="단독">단독</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">다둥이 여부 (마리 수)</label>
+                            <input type="number" min="1" placeholder="예: 2" class="pet-multi-count w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">주양육자</label>
+                            <select class="pet-caregiver w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="1인가구">1인가구</option>
+                                <option value="가족단위">가족단위</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">주요 활동패턴 (강아지: 산책횟수·시간 / 고양이: 머무는 공간·사냥놀이 빈도)</label>
+                        <input type="text" placeholder="예: 산책 주 5회·회당 30분 / 거실·캣타워, 사냥놀이 주 4회" class="pet-activity w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+        }
+
+        function removePetCard(btn) {
+            const card = btn.closest('.pet-card');
+            if (card) card.remove();
+        }
+
+        function collectPetInfoList() {
+            const cards = Array.from(document.querySelectorAll('.pet-card'));
+            const result = [];
+
+            cards.forEach((card, index) => {
+                const getChecked = (selector) => Array.from(card.querySelectorAll(selector)).map(el => el.value);
+                const birth = card.querySelector('.pet-birth')?.value || '';
+                const adopt = card.querySelector('.pet-adopt')?.value || '';
+
+                const petObj = {
+                    order: index + 1,
+                    basicProfile: {
+                        species: card.querySelector('.pet-species')?.value || '',
+                        breed: card.querySelector('.pet-breed')?.value.trim() || '',
+                        isMix: !!card.querySelector('.pet-mix')?.checked,
+                        furLength: card.querySelector('.pet-fur-length')?.value || '',
+                        furColor: card.querySelector('.pet-fur-color')?.value.trim() || '',
+                        birthDate: birth,
+                        ageStage: getAgeStageLabel(birth),
+                        adoptDate: adopt,
+                        careExperience: getCareExperienceLabel(adopt),
+                        weightKg: card.querySelector('.pet-weight')?.value || '',
+                        size: card.querySelector('.pet-size')?.value || '',
+                        bcs: card.querySelector('.pet-bcs')?.value || '',
+                        registrationNumber: card.querySelector('.pet-reg-no')?.value.trim() || ''
+                    },
+                    healthMedical: {
+                        concerns: getChecked('input[name^="health_"]:checked'),
+                        allergies: getChecked('input[name^="allergy_"]:checked'),
+                        vaccineHistory: card.querySelector('.pet-vaccine')?.value.trim() || '',
+                        insuranceStatus: card.querySelector('.pet-insurance')?.value.trim() || ''
+                    },
+                    dietSpending: {
+                        foodAndBrand: card.querySelector('.pet-food-brand')?.value.trim() || '',
+                        snackAndFrequency: card.querySelector('.pet-snack-freq')?.value.trim() || '',
+                        supplements: getChecked('input[name^="supplement_"]:checked'),
+                        monthlySpend: card.querySelector('.pet-monthly-spend')?.value || '',
+                        topExpenseItems: getChecked('input[name^="expense_"]:checked')
+                    },
+                    lifestyleTemperament: {
+                        temperamentNotes: card.querySelector('.pet-temperament')?.value.trim() || '',
+                        housingType: card.querySelector('.pet-housing')?.value || '',
+                        petCount: card.querySelector('.pet-multi-count')?.value || '',
+                        caregiverType: card.querySelector('.pet-caregiver')?.value || '',
+                        activityPattern: card.querySelector('.pet-activity')?.value.trim() || ''
+                    }
+                };
+
+                const hasAnyValue = JSON.stringify({
+                    ...petObj.basicProfile,
+                    ageStage: '',
+                    careExperience: '',
+                    ...petObj.healthMedical,
+                    ...petObj.dietSpending,
+                    ...petObj.lifestyleTemperament
+                }).replace(/[\[\]"{},:]/g, '').trim().length > 0;
+
+                if (hasAnyValue) {
+                    result.push(petObj);
+                }
+            });
+
+            return result;
+        }
 
         function evaluatePassword(password) {
             const hasMinLength = password.length >= 6;
@@ -323,6 +670,10 @@
             }
 
             const fullAddress = `[${postcode}] ${address} ${detailAddress}`;
+            const petInfoList = collectPetInfoList();
+            const hasPetInfo = petInfoList.length > 0;
+            const memberTier = hasPetInfo ? '펫멤버십회원' : '일반회원';
+            const discountRate = 0; // 정보 미제공자 일반회원, 할인율 없음
 
             try {
                 const { data, error } = await _supabase
@@ -333,7 +684,10 @@
                             name: nameInput,
                             password: passwordInput,
                             phone: phoneInput,
-                            address: fullAddress
+                            address: fullAddress,
+                            member_tier: memberTier,
+                            discount_rate: discountRate,
+                            pet_info: petInfoList
                         }
                     ]);
 
@@ -346,8 +700,10 @@
                 localStorage.setItem('userName', nameInput);
                 localStorage.setItem('userPhone', phoneInput);
                 localStorage.setItem('userUsername', usernameInput);
+                localStorage.setItem('memberTier', memberTier);
+                localStorage.setItem('discountRate', String(discountRate));
 
-                alert('회원가입이 성공적으로 완료되었습니다! 로그인 페이지로 이동합니다.');
+                alert(`회원가입이 성공적으로 완료되었습니다! (${memberTier} · 할인율 ${discountRate}%) 로그인 페이지로 이동합니다.`);
                 window.location.href = 'login.html';
 
             } catch (err) {
