@@ -63,7 +63,7 @@
                     </div>
 
                     <span id="user-grade" class="text-xs font-extrabold bg-sky-500 text-white px-3 py-1 rounded-full">
-                        한국애견연맹 제휴 멤버십
+                        일반회원 · 할인율 0%
                     </span>
                 </div>
 
@@ -174,7 +174,7 @@
 
     <!-- 회원정보 확인 및 수정 모달 팝업 -->
     <div id="infoModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-sky-100 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
+        <div class="bg-white border border-sky-100 rounded-3xl w-full max-w-2xl p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
                 <h3 id="modalTitle" class="text-lg font-black text-slate-900">회원정보 확인</h3>
                 <button type="button" onclick="closeInfoModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -182,43 +182,60 @@
 
             <!-- 1. 정보 확인 뷰 (Read-only) -->
             <div id="infoViewMode" class="space-y-4 text-sm">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1">아이디</label>
-                    <div id="view-username" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1">이름</label>
-                    <div id="view-name" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1">전화번호</label>
-                    <div id="view-phone" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">아이디</label>
+                        <div id="view-username" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">이름</label>
+                        <div id="view-name" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">전화번호</label>
+                        <div id="view-phone" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">-</div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">회원구분 / 할인율</label>
+                        <div id="view-tier" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-semibold">일반회원 · 할인율 0%</div>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">주소</label>
                     <div id="view-address" class="w-full bg-sky-50/50 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium min-h-[42px]">-</div>
                 </div>
 
+                <!-- 펫 정보 확인 영역 -->
+                <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-black text-slate-700">반려동물(펫) 등록 정보</label>
+                        <span id="view-pet-count" class="text-[11px] font-bold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full">0마리</span>
+                    </div>
+                    <div id="view-pets-container" class="space-y-3"></div>
+                </div>
+
                 <div class="pt-3">
                     <button type="button" onclick="switchToEditMode()" class="w-full bg-sky-500 hover:bg-sky-600 text-white py-3 rounded-xl text-xs sm:text-sm font-extrabold transition shadow-xs">
-                        회원정보 수정하기
+                        회원정보 및 펫정보 수정하기
                     </button>
                 </div>
             </div>
 
             <!-- 2. 정보 수정 뷰 (Editable Form) -->
-            <form id="infoEditMode" onsubmit="handleUpdateProfile(event)" class="space-y-3 hidden">
+            <form id="infoEditMode" onsubmit="handleUpdateProfile(event)" class="space-y-4 hidden">
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">아이디 (수정 불가)</label>
                     <input type="text" id="edit-username" disabled class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-500 cursor-not-allowed">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">이름</label>
-                    <input type="text" id="edit-name" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">전화번호</label>
-                    <input type="tel" id="edit-phone" required maxlength="13" oninput="formatPhoneNumber(this)" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">이름</label>
+                        <input type="text" id="edit-name" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">전화번호</label>
+                        <input type="tel" id="edit-phone" required maxlength="13" oninput="formatPhoneNumber(this)" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">주소</label>
@@ -231,9 +248,23 @@
                     <input type="text" id="edit-address" readonly placeholder="기본 주소" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-700 mb-1.5">
                     <input type="text" id="edit-detailAddress" placeholder="상세 주소 입력" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
                 </div>
-                <div class="border-t border-slate-100 pt-2.5 mt-2">
+                <div class="border-t border-slate-100 pt-2.5">
                     <label class="block text-xs font-bold text-slate-700 mb-1">새 비밀번호 (변경 시에만 입력)</label>
                     <input type="password" id="edit-password" placeholder="6자 이상 입력" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
+                </div>
+
+                <!-- 펫 정보 수정 영역 -->
+                <div class="border-t border-slate-100 pt-3 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-xs font-black text-slate-800">반려동물(펫) 정보 수정 (선택)</label>
+                            <p class="text-[11px] text-slate-500">미제공 시 일반회원 · 할인율 없음으로 저장됩니다. 여러 마리 등록/수정 가능</p>
+                        </div>
+                        <button type="button" onclick="addEditPetCard()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> 펫 추가
+                        </button>
+                    </div>
+                    <div id="editPetCardsContainer" class="space-y-3"></div>
                 </div>
 
                 <div class="flex space-x-2 pt-3">
@@ -272,6 +303,25 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_m6B4hq2B-txvZ09ha5bLrQ_CG7HcnhS';
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        const HEALTH_CONCERNS = ['관절/슬개골', '피부/모질', '소화기/위장', '신장/비뇨기', '심장', '치아', '안구'];
+        const ALLERGY_INGREDIENTS = ['닭고기', '소고기', '연어', '곡물', '유제품'];
+        const SUPPLEMENTS = ['유산균', '관절', '오메가3', '눈물/눈', '종합비타민'];
+        const EXPENSE_ITEMS = ['사료', '간식비', '병원비', '약제비', '위생배변용품(패드/모래)', '미용 목욕비', '유치원 돌봄비', '장난감', '의류'];
+
+        let editPetCardCounter = 0;
+
+        let currentUserProfile = {
+            username: '',
+            name: '',
+            phone: '',
+            address: '',
+            member_tier: '일반회원',
+            discount_rate: 0,
+            pet_info: []
+        };
+
+        let currentTotalPoints = 39500;
+
         function resolveUrl(relPath) {
             try {
                 return new URL(relPath, window.location.href).href;
@@ -298,15 +348,6 @@
             };
         }
 
-        let currentUserProfile = {
-            username: '',
-            name: '',
-            phone: '',
-            address: ''
-        };
-
-        let currentTotalPoints = 39500;
-
         function formatPhoneNumber(input) {
             let value = typeof input === 'string' ? input : input.value;
             value = value.replace(/[^0-9]/g, '');
@@ -328,8 +369,377 @@
             return Number(amount || 0).toLocaleString('ko-KR');
         }
 
+        function getAgeStageLabel(birthDateStr) {
+            if (!birthDateStr) return '미입력';
+            const birth = new Date(birthDateStr);
+            if (isNaN(birth.getTime())) return '미입력';
+            const now = new Date();
+            const months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+            if (months < 12) return '퍼피/키튼 (1세 미만)';
+            if (months < 84) return '어덜트 (1~6세)';
+            return '시니어 (7세 이상)';
+        }
+
+        function getCareExperienceLabel(adoptDateStr) {
+            if (!adoptDateStr) return '미입력';
+            const adopt = new Date(adoptDateStr);
+            if (isNaN(adopt.getTime())) return '미입력';
+            const now = new Date();
+            const months = (now.getFullYear() - adopt.getFullYear()) * 12 + (now.getMonth() - adopt.getMonth());
+            return months < 12 ? '초보집사 (1년 미만)' : '베테랑집사 (1년 이상)';
+        }
+
+        function renderCheckboxGroup(name, items, selectedValues = [], maxSelect = null) {
+            const selectedSet = new Set(Array.isArray(selectedValues) ? selectedValues : []);
+            return items.map(item => `
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:bg-sky-50/50">
+                    <input type="checkbox" name="${name}" value="${item}" ${selectedSet.has(item) ? 'checked' : ''} ${maxSelect ? `onchange="limitEditCheckboxSelect(this, ${maxSelect})"` : ''} class="rounded text-sky-500">
+                    <span>${item}</span>
+                </label>
+            `).join('');
+        }
+
+        function limitEditCheckboxSelect(checkbox, maxSelect) {
+            const group = checkbox.closest('[data-checkbox-group]');
+            if (!group) return;
+            const checked = group.querySelectorAll('input[type="checkbox"]:checked');
+            if (checked.length > maxSelect) {
+                checkbox.checked = false;
+                showMyNotice(`최대 ${maxSelect}개까지만 선택할 수 있습니다.`);
+            }
+        }
+
+        function updateEditPetDerivedLabels(card) {
+            const birthVal = card.querySelector('.pet-birth')?.value || '';
+            const adoptVal = card.querySelector('.pet-adopt')?.value || '';
+            const ageEl = card.querySelector('.pet-age-stage');
+            const expEl = card.querySelector('.pet-care-exp');
+            if (ageEl) ageEl.textContent = getAgeStageLabel(birthVal);
+            if (expEl) expEl.textContent = getCareExperienceLabel(adoptVal);
+        }
+
+        function addEditPetCard(petData = null) {
+            editPetCardCounter += 1;
+            const idx = editPetCardCounter;
+            const container = document.getElementById('editPetCardsContainer');
+            const basic = petData?.basicProfile || {};
+            const health = petData?.healthMedical || {};
+            const diet = petData?.dietSpending || {};
+            const life = petData?.lifestyleTemperament || {};
+
+            const card = document.createElement('div');
+            card.className = 'edit-pet-card bg-sky-50/40 border border-sky-100 rounded-2xl p-4 space-y-3';
+            card.innerHTML = `
+                <div class="flex items-center justify-between border-b border-sky-100 pb-2">
+                    <span class="text-xs font-black text-sky-700">반려동물 카드 #${idx}</span>
+                    <button type="button" onclick="this.closest('.edit-pet-card').remove()" class="text-xs font-bold text-rose-600 hover:underline">
+                        삭제
+                    </button>
+                </div>
+
+                <!-- 1) 기본프로필 -->
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-black text-slate-800">1) 기본프로필</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">축종</label>
+                            <select class="pet-species w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="개" ${basic.species === '개' ? 'selected' : ''}>개</option>
+                                <option value="고양이" ${basic.species === '고양이' ? 'selected' : ''}>고양이</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">품종 / 믹스</label>
+                            <div class="flex gap-1.5">
+                                <input type="text" value="${basic.breed || ''}" placeholder="품종 입력" class="pet-breed flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <label class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 px-2">
+                                    <input type="checkbox" class="pet-mix" ${basic.isMix ? 'checked' : ''}> 믹스
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">털길이</label>
+                            <select class="pet-fur-length w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="단모" ${basic.furLength === '단모' ? 'selected' : ''}>단모</option>
+                                <option value="장모" ${basic.furLength === '장모' ? 'selected' : ''}>장모</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">털색</label>
+                            <input type="text" value="${basic.furColor || ''}" placeholder="예: 크림, 치즈, 블랙" class="pet-fur-color w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">생년월일</label>
+                            <input type="date" value="${basic.birthDate || ''}" onchange="updateEditPetDerivedLabels(this.closest('.edit-pet-card'))" class="pet-birth w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">입양일</label>
+                            <input type="date" value="${basic.adoptDate || ''}" onchange="updateEditPetDerivedLabels(this.closest('.edit-pet-card'))" class="pet-adopt w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 text-[11px] bg-white rounded-xl px-3 py-2 border border-sky-100">
+                        <span>연령대 자동분류: <strong class="pet-age-stage text-sky-600">${getAgeStageLabel(basic.birthDate || '')}</strong></span>
+                        <span>·</span>
+                        <span>양육기간: <strong class="pet-care-exp text-sky-600">${getCareExperienceLabel(basic.adoptDate || '')}</strong></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">현재 몸무게 (kg)</label>
+                            <input type="number" step="0.1" min="0" value="${basic.weightKg || ''}" placeholder="예: 4.5" class="pet-weight w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">크기</label>
+                            <select class="pet-size w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="소형" ${basic.size === '소형' ? 'selected' : ''}>소형</option>
+                                <option value="중형" ${basic.size === '중형' ? 'selected' : ''}>중형</option>
+                                <option value="대형" ${basic.size === '대형' ? 'selected' : ''}>대형</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">비만도 (BCS)</label>
+                            <select class="pet-bcs w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="마름" ${basic.bcs === '마름' ? 'selected' : ''}>마름</option>
+                                <option value="적정" ${basic.bcs === '적정' ? 'selected' : ''}>적정</option>
+                                <option value="과체중" ${basic.bcs === '과체중' ? 'selected' : ''}>과체중</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">동물등록번호</label>
+                            <input type="text" value="${basic.registrationNumber || ''}" placeholder="동물등록번호 입력" class="pet-reg-no w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2) 건강,의료 데이터 -->
+                <div class="space-y-2 pt-2 border-t border-sky-100">
+                    <h4 class="text-xs font-black text-slate-800">2) 건강 · 의료 데이터</h4>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">기저질환 및 취약부위 (다중선택)</label>
+                        <div class="flex flex-wrap gap-1.5" data-checkbox-group>
+                            ${renderCheckboxGroup(`edit_health_${idx}`, HEALTH_CONCERNS, health.concerns)}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">알러지 유발원료 (기피성분)</label>
+                        <div class="flex flex-wrap gap-1.5" data-checkbox-group>
+                            ${renderCheckboxGroup(`edit_allergy_${idx}`, ALLERGY_INGREDIENTS, health.allergies)}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">예방접종 및 구충이력</label>
+                            <input type="text" value="${health.vaccineHistory || ''}" placeholder="기초접종 완료여부, 심장사상충/내외부 기생충 주기" class="pet-vaccine w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">펫보험 · 펫상조 가입여부 및 보험사</label>
+                            <input type="text" value="${health.insuranceStatus || ''}" placeholder="예: 펫보험 가입(삼성화재), 상조 미가입" class="pet-insurance w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3) 식습관 및 소비성향 -->
+                <div class="space-y-2 pt-2 border-t border-sky-100">
+                    <h4 class="text-xs font-black text-slate-800">3) 식습관 및 소비성향</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">사료형태 및 주력 브랜드</label>
+                            <input type="text" value="${diet.foodAndBrand || ''}" placeholder="건식/습식/화식·생식/동결건조 + 주력 브랜드" class="pet-food-brand w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">선호간식 및 급여빈도</label>
+                            <input type="text" value="${diet.snackAndFrequency || ''}" placeholder="덴탈껌/육포/동결건조/츄르/수제간식 (일·주 횟수)" class="pet-snack-freq w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">급여중인 영양제</label>
+                        <div class="flex flex-wrap gap-1.5" data-checkbox-group>
+                            ${renderCheckboxGroup(`edit_supplement_${idx}`, SUPPLEMENTS, diet.supplements)}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">월평균 양육지출액</label>
+                        <select class="pet-monthly-spend w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <option value="">선택 안 함</option>
+                            <option value="10만원 미만" ${diet.monthlySpend === '10만원 미만' ? 'selected' : ''}>10만원 미만</option>
+                            <option value="10~20만원" ${diet.monthlySpend === '10~20만원' ? 'selected' : ''}>10~20만원</option>
+                            <option value="20~30만원" ${diet.monthlySpend === '20~30만원' ? 'selected' : ''}>20~30만원</option>
+                            <option value="30~50만원" ${diet.monthlySpend === '30~50만원' ? 'selected' : ''}>30~50만원</option>
+                            <option value="50만원 이상" ${diet.monthlySpend === '50만원 이상' ? 'selected' : ''}>50만원 이상</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">주요 지출항목 (상위 2~3개 선택)</label>
+                        <div class="flex flex-wrap gap-1.5" data-checkbox-group>
+                            ${renderCheckboxGroup(`edit_expense_${idx}`, EXPENSE_ITEMS, diet.topExpenseItems, 3)}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4) 생활환경 및 성향 -->
+                <div class="space-y-2 pt-2 border-t border-sky-100">
+                    <h4 class="text-xs font-black text-slate-800">4) 생활환경 및 성향</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">친화도 · 입질/짖음 · 분리불안</label>
+                            <input type="text" value="${life.temperamentNotes || ''}" placeholder="사람/다른동물 친화도, 입질·짖음·분리불안 여부" class="pet-temperament w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">주거형태</label>
+                            <select class="pet-housing w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="아파트" ${life.housingType === '아파트' ? 'selected' : ''}>아파트</option>
+                                <option value="빌라" ${life.housingType === '빌라' ? 'selected' : ''}>빌라</option>
+                                <option value="단독" ${life.housingType === '단독' ? 'selected' : ''}>단독</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">다둥이 여부 (마리 수)</label>
+                            <input type="number" min="1" value="${life.petCount || ''}" placeholder="예: 2" class="pet-multi-count w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">주양육자</label>
+                            <select class="pet-caregiver w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">선택 안 함</option>
+                                <option value="1인가구" ${life.caregiverType === '1인가구' ? 'selected' : ''}>1인가구</option>
+                                <option value="가족단위" ${life.caregiverType === '가족단위' ? 'selected' : ''}>가족단위</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">주요 활동패턴 (강아지: 산책횟수·시간 / 고양이: 머무는 공간·사냥놀이 빈도)</label>
+                        <input type="text" value="${life.activityPattern || ''}" placeholder="예: 산책 주 5회·회당 30분 / 거실·캣타워, 사냥놀이 주 4회" class="pet-activity w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+        }
+
+        function collectEditPetInfoList() {
+            const cards = Array.from(document.querySelectorAll('.edit-pet-card'));
+            const result = [];
+
+            cards.forEach((card, index) => {
+                const getChecked = (selector) => Array.from(card.querySelectorAll(selector)).map(el => el.value);
+                const birth = card.querySelector('.pet-birth')?.value || '';
+                const adopt = card.querySelector('.pet-adopt')?.value || '';
+
+                const petObj = {
+                    order: index + 1,
+                    basicProfile: {
+                        species: card.querySelector('.pet-species')?.value || '',
+                        breed: card.querySelector('.pet-breed')?.value.trim() || '',
+                        isMix: !!card.querySelector('.pet-mix')?.checked,
+                        furLength: card.querySelector('.pet-fur-length')?.value || '',
+                        furColor: card.querySelector('.pet-fur-color')?.value.trim() || '',
+                        birthDate: birth,
+                        ageStage: getAgeStageLabel(birth),
+                        adoptDate: adopt,
+                        careExperience: getCareExperienceLabel(adopt),
+                        weightKg: card.querySelector('.pet-weight')?.value || '',
+                        size: card.querySelector('.pet-size')?.value || '',
+                        bcs: card.querySelector('.pet-bcs')?.value || '',
+                        registrationNumber: card.querySelector('.pet-reg-no')?.value.trim() || ''
+                    },
+                    healthMedical: {
+                        concerns: getChecked('input[name^="edit_health_"]:checked'),
+                        allergies: getChecked('input[name^="edit_allergy_"]:checked'),
+                        vaccineHistory: card.querySelector('.pet-vaccine')?.value.trim() || '',
+                        insuranceStatus: card.querySelector('.pet-insurance')?.value.trim() || ''
+                    },
+                    dietSpending: {
+                        foodAndBrand: card.querySelector('.pet-food-brand')?.value.trim() || '',
+                        snackAndFrequency: card.querySelector('.pet-snack-freq')?.value.trim() || '',
+                        supplements: getChecked('input[name^="edit_supplement_"]:checked'),
+                        monthlySpend: card.querySelector('.pet-monthly-spend')?.value || '',
+                        topExpenseItems: getChecked('input[name^="edit_expense_"]:checked')
+                    },
+                    lifestyleTemperament: {
+                        temperamentNotes: card.querySelector('.pet-temperament')?.value.trim() || '',
+                        housingType: card.querySelector('.pet-housing')?.value || '',
+                        petCount: card.querySelector('.pet-multi-count')?.value || '',
+                        caregiverType: card.querySelector('.pet-caregiver')?.value || '',
+                        activityPattern: card.querySelector('.pet-activity')?.value.trim() || ''
+                    }
+                };
+
+                const hasAnyValue = JSON.stringify({
+                    ...petObj.basicProfile,
+                    ageStage: '',
+                    careExperience: '',
+                    ...petObj.healthMedical,
+                    ...petObj.dietSpending,
+                    ...petObj.lifestyleTemperament
+                }).replace(/[\[\]"{},:]/g, '').trim().length > 0;
+
+                if (hasAnyValue) {
+                    result.push(petObj);
+                }
+            });
+
+            return result;
+        }
+
+        function renderViewPets(petList) {
+            const container = document.getElementById('view-pets-container');
+            const countEl = document.getElementById('view-pet-count');
+            const pets = Array.isArray(petList) ? petList : [];
+
+            countEl.textContent = `${pets.length}마리`;
+
+            if (pets.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">
+                        등록된 펫 정보가 없습니다. 현재 <strong>일반회원(할인율 없음)</strong>으로 적용되어 있습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pets.map((pet, idx) => {
+                const basic = pet.basicProfile || {};
+                const health = pet.healthMedical || {};
+                const diet = pet.dietSpending || {};
+                const life = pet.lifestyleTemperament || {};
+
+                return `
+                    <div class="bg-sky-50/40 border border-sky-100 rounded-2xl p-4 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between border-b border-sky-100 pb-2">
+                            <span class="font-black text-sky-700">반려동물 #${idx + 1} ${basic.species ? `(${basic.species})` : ''}</span>
+                            <span class="text-[11px] text-slate-500 font-semibold">${basic.ageStage || ''} · ${basic.careExperience || ''}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+                            <div><span class="text-slate-400 font-semibold">품종/믹스:</span> ${basic.breed || '-'}${basic.isMix ? ' (믹스)' : ''}</div>
+                            <div><span class="text-slate-400 font-semibold">털길이/털색:</span> ${basic.furLength || '-'} / ${basic.furColor || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">생년월일/입양일:</span> ${basic.birthDate || '-'} / ${basic.adoptDate || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">체중/크기/BCS:</span> ${basic.weightKg ? `${basic.weightKg}kg` : '-'} / ${basic.size || '-'} / ${basic.bcs || '-'}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">동물등록번호:</span> ${basic.registrationNumber || '-'}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">기저질환/취약부위:</span> ${(health.concerns || []).join(', ') || '-'}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">알러지 유발원료:</span> ${(health.allergies || []).join(', ') || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">예방접종/구충:</span> ${health.vaccineHistory || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">펫보험/상조:</span> ${health.insuranceStatus || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">사료/브랜드:</span> ${diet.foodAndBrand || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">간식/빈도:</span> ${diet.snackAndFrequency || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">영양제:</span> ${(diet.supplements || []).join(', ') || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">월평균 지출:</span> ${diet.monthlySpend || '-'}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">주요 지출항목:</span> ${(diet.topExpenseItems || []).join(', ') || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">성향/입질/분리불안:</span> ${life.temperamentNotes || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">주거/다둥이/주양육자:</span> ${life.housingType || '-'} / ${life.petCount ? `${life.petCount}마리` : '-'} / ${life.caregiverType || '-'}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">주요 활동패턴:</span> ${life.activityPattern || '-'}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function handleMyLogout() {
-            ['isLoggedIn', 'justLoggedIn', 'userName', 'userPhone', 'userUsername'].forEach(key => {
+            ['isLoggedIn', 'justLoggedIn', 'userName', 'userPhone', 'userUsername', 'memberTier', 'discountRate'].forEach(key => {
                 localStorage.removeItem(key);
                 sessionStorage.removeItem(key);
             });
@@ -364,19 +774,31 @@
                     return;
                 }
 
-                currentUserProfile.username = profileData.username;
-                currentUserProfile.name = profileData.name || localStorage.getItem('userName') || '회원';
-                currentUserProfile.phone = profileData.phone || localStorage.getItem('userPhone') || '-';
-                currentUserProfile.address = profileData.address || '-';
+                const parsedPets = Array.isArray(profileData.pet_info) ? profileData.pet_info : [];
+                const hasPet = parsedPets.length > 0;
+                const tier = hasPet ? (profileData.member_tier || '펫멤버십회원') : '일반회원';
+                const discountRate = Number(profileData.discount_rate ?? 0);
+
+                currentUserProfile = {
+                    username: profileData.username,
+                    name: profileData.name || localStorage.getItem('userName') || '회원',
+                    phone: profileData.phone || localStorage.getItem('userPhone') || '-',
+                    address: profileData.address || '-',
+                    member_tier: tier,
+                    discount_rate: discountRate,
+                    pet_info: parsedPets
+                };
 
                 localStorage.setItem('userName', currentUserProfile.name);
                 if (currentUserProfile.phone !== '-') localStorage.setItem('userPhone', currentUserProfile.phone);
+                localStorage.setItem('memberTier', tier);
+                localStorage.setItem('discountRate', String(discountRate));
 
                 const mockPoints = { member: 12300, group: 18500, card: 8700 };
                 currentTotalPoints = mockPoints.member + mockPoints.group + mockPoints.card;
 
                 document.getElementById('user-name').textContent = currentUserProfile.name;
-                document.getElementById('user-grade').textContent = '한국애견연맹 제휴 멤버십';
+                document.getElementById('user-grade').textContent = `${tier} · 할인율 ${discountRate}%`;
                 document.getElementById('total-saved').textContent = `${formatCurrency(currentTotalPoints)} P`;
                 document.getElementById('member-saved').textContent = `${formatCurrency(mockPoints.member)}P`;
                 document.getElementById('group-saved').textContent = `${formatCurrency(mockPoints.group)}P`;
@@ -414,7 +836,9 @@
             document.getElementById('view-username').textContent = currentUserProfile.username;
             document.getElementById('view-name').textContent = currentUserProfile.name;
             document.getElementById('view-phone').textContent = currentUserProfile.phone;
+            document.getElementById('view-tier').textContent = `${currentUserProfile.member_tier} · 할인율 ${currentUserProfile.discount_rate}%`;
             document.getElementById('view-address').textContent = currentUserProfile.address;
+            renderViewPets(currentUserProfile.pet_info);
 
             switchToViewMode();
             document.getElementById('infoModal').classList.remove('hidden');
@@ -432,7 +856,7 @@
         }
 
         function switchToEditMode() {
-            document.getElementById('modalTitle').textContent = '회원정보 수정';
+            document.getElementById('modalTitle').textContent = '회원정보 및 펫정보 수정';
             document.getElementById('infoViewMode').classList.add('hidden');
             document.getElementById('infoEditMode').classList.remove('hidden');
 
@@ -452,6 +876,14 @@
                 document.getElementById('edit-detailAddress').value = '';
             }
             document.getElementById('edit-password').value = '';
+
+            const editPetContainer = document.getElementById('editPetCardsContainer');
+            editPetContainer.innerHTML = '';
+            editPetCardCounter = 0;
+
+            if (Array.isArray(currentUserProfile.pet_info) && currentUserProfile.pet_info.length > 0) {
+                currentUserProfile.pet_info.forEach(pet => addEditPetCard(pet));
+            }
         }
 
         function execDaumPostcode() {
@@ -477,6 +909,9 @@
             const updateBtn = document.getElementById('updateBtn');
 
             const fullAddress = postcode && address ? `[${postcode}] ${address} ${detailAddress}` : address;
+            const updatedPetInfo = collectEditPetInfoList();
+            const nextTier = updatedPetInfo.length > 0 ? '펫멤버십회원' : '일반회원';
+            const nextDiscountRate = 0; // 정보 미제공자 일반회원, 할인율 없음
 
             updateBtn.disabled = true;
             updateBtn.innerText = '수정 중...';
@@ -493,7 +928,10 @@
                 const updateData = {
                     name: newName,
                     phone: newPhone,
-                    address: fullAddress
+                    address: fullAddress,
+                    member_tier: nextTier,
+                    discount_rate: nextDiscountRate,
+                    pet_info: updatedPetInfo
                 };
 
                 if (newPassword) {
@@ -517,10 +955,12 @@
 
                 localStorage.setItem('userName', newName);
                 localStorage.setItem('userPhone', newPhone);
+                localStorage.setItem('memberTier', nextTier);
+                localStorage.setItem('discountRate', String(nextDiscountRate));
 
                 closeInfoModal();
                 await loadUserDashboardData();
-                showMyNotice('회원정보가 수정되었습니다.');
+                showMyNotice('회원정보 및 펫정보가 수정되었습니다.');
             } catch (err) {
                 console.error('Update Profile Error:', err);
                 showMyNotice('수정 중 오류가 발생했습니다.');
