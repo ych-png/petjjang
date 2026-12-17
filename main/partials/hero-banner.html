@@ -1,9 +1,9 @@
 <section class="max-w-7xl mx-auto px-4 pt-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-8 bg-[#f7eae4] rounded-2xl relative overflow-hidden h-[280px] sm:h-[340px] lg:h-[360px] shadow-sm">
+        <div class="lg:col-span-8 bg-[#f7eae4] rounded-2xl relative overflow-hidden h-auto sm:h-[340px] lg:h-[360px] shadow-sm">
             <!-- 우측 상단 슬라이드 컨트롤러 -->
-            <div class="absolute top-3.5 right-4 sm:top-4 sm:right-6 z-20 flex items-center">
-                <div class="inline-flex items-center gap-2 bg-[#001952]/85 text-white px-3 py-1 rounded-full text-xs shadow-xs">
+            <div class="absolute top-3 right-3 sm:top-4 sm:right-6 z-20 flex items-center">
+                <div class="inline-flex items-center gap-2 bg-[#001952]/85 text-white px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs shadow-xs">
                     <button type="button" onclick="changeBanner(-1)" aria-label="이전 슬라이드" class="hover:text-amber-300 transition">
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
@@ -18,16 +18,16 @@
             <div class="banner-slide active relative w-full h-full">
                 <img src="../main/partials/banner-1.png"
                      alt="한국애견연맹 공식 펫짱 종합 복지몰"
-                     class="w-full h-full object-cover object-center select-none block">
+                     class="w-full h-auto sm:h-full object-contain sm:object-cover object-center select-none block">
 
-                <!-- 좌측 하단(기존 컨트롤러 자리) 버튼 배치 -->
-                <div class="absolute left-5 sm:left-8 bottom-3.5 sm:bottom-4 z-10 flex flex-wrap gap-2">
+                <!-- 좌측 하단 버튼 배치 -->
+                <div class="absolute left-3.5 sm:left-8 bottom-3 sm:bottom-4 z-10 flex flex-wrap gap-1.5 sm:gap-2">
                     <a href="../shopping/shopping.html"
-                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm transition shadow-xs">
+                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full text-[11px] sm:text-sm transition shadow-xs">
                         지금 바로 쇼핑하기
                     </a>
                     <a href="../sign/signup.html" id="banner-action-btn" onclick="handleSignupClick(event)"
-                       class="bg-white/95 hover:bg-white text-[#001952] border border-[#001952]/25 font-extrabold px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm transition shadow-2xs">
+                       class="bg-white/95 hover:bg-white text-[#001952] border border-[#001952]/25 font-extrabold px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full text-[11px] sm:text-sm transition shadow-2xs">
                         정회원 · 준회원 가입
                     </a>
                 </div>
@@ -37,13 +37,13 @@
             <div class="banner-slide relative w-full h-full">
                 <img src="../main/partials/banner-2.png"
                      alt="입점업체가 자발적으로 참여하는 경매장터"
-                     class="w-full h-full object-cover object-center select-none block"
+                     class="w-full h-auto sm:h-full object-contain sm:object-cover object-center select-none block"
                      onerror="this.style.display='none';">
 
-                <!-- 좌측 하단(기존 컨트롤러 자리) 버튼 배치 -->
-                <div class="absolute left-5 sm:left-8 bottom-3.5 sm:bottom-4 z-10 flex flex-wrap gap-2">
+                <!-- 좌측 하단 버튼 배치 -->
+                <div class="absolute left-3.5 sm:left-8 bottom-3 sm:bottom-4 z-10 flex flex-wrap gap-1.5 sm:gap-2">
                     <a href="#today-hotdeal"
-                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm transition shadow-xs">
+                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full text-[11px] sm:text-sm transition shadow-xs">
                         펫짱 장터 구경하기
                     </a>
                 </div>
@@ -53,52 +53,52 @@
             <div class="banner-slide relative w-full h-full">
                 <img src="../main/partials/banner-3.png"
                      alt="정회원 특별혜택"
-                     class="w-full h-full object-cover object-center select-none block"
+                     class="w-full h-auto sm:h-full object-contain sm:object-cover object-center select-none block"
                      onerror="this.style.display='none';">
 
-                <!-- 좌측 하단(기존 컨트롤러 자리) 버튼 배치 -->
-                <div class="absolute left-5 sm:left-8 bottom-3.5 sm:bottom-4 z-10 flex flex-wrap gap-2">
+                <!-- 좌측 하단 버튼 배치 -->
+                <div class="absolute left-3.5 sm:left-8 bottom-3 sm:bottom-4 z-10 flex flex-wrap gap-1.5 sm:gap-2">
                     <a href="membership.html"
-                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm transition shadow-xs">
+                       class="bg-[#001952] hover:bg-blue-950 text-white font-black px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full text-[11px] sm:text-sm transition shadow-xs">
                         정회원·준회원 혜택 보기
                     </a>
                 </div>
             </div>
         </div>
 
-   <div class="lg:col-span-4 flex flex-col gap-4">
-    <!-- 두 번째 박스: 배경색 제거 + 네모 칸 안에 경매장터 바로가기 포함 -->
-    <div class="flex-1 rounded-2xl p-5 flex flex-col justify-between gap-4 border border-slate-200/80">
-        <div class="flex items-start justify-between gap-4">
-            <div class="space-y-2">
-                <span class="inline-block bg-amber-400 text-[#001952] text-[10px] font-black px-2.5 py-0.5 rounded-full">경매장터</span>
-                <h2 class="text-base sm:text-lg font-black leading-snug text-slate-900">입점업체 직거래 특가<br>재미와 경제성을 즐기는 펫짱 “떨이장터”</h2>
-            </div>
-            <div class="w-24 h-24 rounded-2xl bg-amber-50 flex items-center justify-center overflow-hidden border border-slate-200 shrink-0">
-                <img src="partials/market-auction.png" alt="펫짱 떨이장터 일러스트"
-                     class="w-full h-full object-cover"
-                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                <div class="hidden w-full h-full items-center justify-center text-4xl">🛒</div>
-            </div>
-        </div>
-
-        <!-- 네모 칸 안 클릭 박스: 경매장터 바로가기 -->
-        <a href="#today-hotdeal"
-           class="bg-white/80 hover:bg-amber-50 text-[#001952] border border-slate-300/90 hover:border-amber-400 rounded-xl px-4 py-3 flex items-center justify-between gap-3 transition group">
-            <div class="flex items-center gap-3">
-                <span class="w-9 h-9 rounded-lg bg-amber-400 text-[#001952] flex items-center justify-center text-sm font-black shrink-0">
-                    <i class="fa-solid fa-gavel"></i>
-                </span>
-                <div>
-                    <p class="text-sm font-black leading-tight">경매장터 바로가기</p>
-                    <p class="text-[11px] text-slate-600 font-semibold mt-0.5">매일 열리는 떨이장터 구경하기</p>
+        <div class="lg:col-span-4 flex flex-col gap-4">
+            <!-- 두 번째 박스: 배경색 제거 + 네모 칸 안에 경매장터 바로가기 포함 -->
+            <div class="flex-1 rounded-2xl p-5 flex flex-col justify-between gap-4 border border-slate-200/80">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="space-y-2">
+                        <span class="inline-block bg-amber-400 text-[#001952] text-[10px] font-black px-2.5 py-0.5 rounded-full">경매장터</span>
+                        <h2 class="text-base sm:text-lg font-black leading-snug text-slate-900">입점업체 직거래 특가<br>재미와 경제성을 즐기는 펫짱 “떨이장터”</h2>
+                    </div>
+                    <div class="w-24 h-24 rounded-2xl bg-amber-50 flex items-center justify-center overflow-hidden border border-slate-200 shrink-0">
+                        <img src="partials/market-auction.png" alt="펫짱 떨이장터 일러스트"
+                             class="w-full h-full object-cover"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="hidden w-full h-full items-center justify-center text-4xl">🛒</div>
+                    </div>
                 </div>
+
+                <!-- 네모 칸 안 클릭 박스: 경매장터 바로가기 -->
+                <a href="#today-hotdeal"
+                   class="bg-white/80 hover:bg-amber-50 text-[#001952] border border-slate-300/90 hover:border-amber-400 rounded-xl px-4 py-3 flex items-center justify-between gap-3 transition group">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-lg bg-amber-400 text-[#001952] flex items-center justify-center text-sm font-black shrink-0">
+                            <i class="fa-solid fa-gavel"></i>
+                        </span>
+                        <div>
+                            <p class="text-sm font-black leading-tight">경매장터 바로가기</p>
+                            <p class="text-[11px] text-slate-600 font-semibold mt-0.5">매일 열리는 떨이장터 구경하기</p>
+                        </div>
+                    </div>
+                    <span class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-amber-400 text-[#001952] flex items-center justify-center text-xs transition shrink-0">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+                </a>
             </div>
-            <span class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-amber-400 text-[#001952] flex items-center justify-center text-xs transition shrink-0">
-                <i class="fa-solid fa-chevron-right"></i>
-            </span>
-        </a>
-    </div>
 
             <div class="flex-1 bg-[#0f172a] text-white rounded-2xl p-5 flex items-center justify-between gap-4 shadow-sm">
                 <div class="space-y-2">
