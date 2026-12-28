@@ -89,6 +89,41 @@
 
         const CART_STORAGE_KEY = 'petjjang_cart';
         const CART_TABLE = 'cart_items';
+        const AUTH_KEYS = ['isLoggedIn', 'userName', 'userPhone', 'userUsername', 'rememberMe'];
+
+        function clearStorageKeys(storage) {
+            if (!storage) return;
+            AUTH_KEYS.forEach(k => storage.removeItem(k));
+        }
+
+        function saveAuthSession(rememberMe, userInfo, username) {
+            const target = rememberMe ? localStorage : sessionStorage;
+            const other = rememberMe ? sessionStorage : localStorage;
+
+            clearStorageKeys(other);
+
+            target.setItem('isLoggedIn', 'true');
+            target.setItem('userName', userInfo.user_name || '');
+            target.setItem('userPhone', userInfo.user_phone || '');
+            target.setItem('userUsername', username);
+            target.setItem('rememberMe', rememberMe ? 'true' : 'false');
+        }
+
+        function readAuthSession() {
+            for (const storage of [sessionStorage, localStorage]) {
+                if (storage.getItem('isLoggedIn') === 'true') {
+                    return {
+                        storage,
+                        isLoggedIn: true,
+                        userName: storage.getItem('userName') || '',
+                        userPhone: storage.getItem('userPhone') || '',
+                        userUsername: storage.getItem('userUsername') || '',
+                        rememberMe: storage.getItem('rememberMe') === 'true'
+                    };
+                }
+            }
+            return { isLoggedIn: false };
+        }
 
         function getSafeRedirectUrl() {
             const params = new URLSearchParams(window.location.search);
@@ -223,6 +258,19 @@
             }
         }
 
+        // 이미 로그인된 상태라면 체크박스 상태에 맞춰 초기값 반영(필요 시 자동 이동은 페이지 정책에 맞게 조정)
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = readAuthSession();
+            const rememberEl = document.getElementById('remember-me');
+            const usernameEl = document.getElementById('username');
+            if (session.isLoggedIn && rememberEl) {
+                rememberEl.checked = session.rememberMe;
+                if (usernameEl && session.userUsername && !usernameEl.value) {
+                    usernameEl.value = session.userUsername;
+                }
+            }
+        });
+
         async function handleSignIn(e) {
             e.preventDefault();
 
@@ -261,18 +309,7 @@
                 }
 
                 const userInfo = data[0];
-                const storage = rememberMe ? localStorage : sessionStorage;
-
-                storage.setItem('isLoggedIn', 'true');
-                storage.setItem('userName', userInfo.user_name);
-                storage.setItem('userPhone', userInfo.user_phone || '');
-                storage.setItem('userUsername', usernameInput);
-
-                // 기존 호환성을 위해 localStorage에도 동기화
-                localStorage.setItem('isLoggedIn', 'true');
-                localStorage.setItem('userName', userInfo.user_name);
-                localStorage.setItem('userPhone', userInfo.user_phone || '');
-                localStorage.setItem('userUsername', usernameInput);
+                saveAuthSession(rememberMe, userInfo, usernameInput);
 
                 await syncGuestCartOnLogin(usernameInput);
 
