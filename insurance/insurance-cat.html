@@ -40,15 +40,12 @@
 </head>
 <body class="bg-slate-50 text-slate-800 pb-28">
 
-  <!-- 공통 헤더 영역 -->
 <div id="shared-header-container"></div>
 
-<!-- 공통 헤더 JS -->
 <script src="../main/partials/header.js"></script>
 <script src="../main/index.js"></script>
 
 <script>
-    // 공통 헤더 불러오기
     async function loadSharedHeader() {
         const container = document.getElementById('shared-header-container');
 
@@ -69,7 +66,6 @@
         }
     }
 
-    // 보험 페이지 전용 기능
     function scrollToSection(sectionId) {
         const section = document.getElementById(sectionId);
         if (section) {
@@ -96,10 +92,7 @@
     document.addEventListener('DOMContentLoaded', loadSharedHeader);
 </script>
 
-    <!-- Main Content Area -->
     <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
-        
-        <!-- 최상단 반려견 / 반려묘 탭 스위처 (반려견 페이지로 링크 연결) -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 flex space-x-2">
             <a href="insurance.html" id="tab-dog" class="flex-1 py-3 px-4 rounded-xl font-semibold text-base transition duration-200 flex items-center justify-center space-x-2 bg-slate-100 text-slate-500 hover:bg-slate-200">
                 <i class="fa-solid fa-dog"></i>
@@ -111,11 +104,7 @@
             </button>
         </section>
 
-        <!-- ========================================== -->
-        <!-- 2. 반려묘보험 콘텐츠 -->
-        <!-- ========================================== -->
         <div id="content-cat" class="space-y-6">
-            <!-- 상단 서브메뉴 -->
             <div class="max-w-4xl mx-auto w-full">
                 <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
                     <div class="grid grid-cols-2 md:grid-cols-5 gap-2 text-center text-xs font-semibold">
@@ -128,9 +117,7 @@
                 </section>
             </div>
 
-            <!-- 반려묘 본문 영역 -->
             <div class="space-y-6">
-                <!-- 상단 배너 및 일러스트 영역 -->
                 <div class="max-w-4xl mx-auto w-full">
                     <div id="intro-section-cat" class="sf-bg-banner-cat pt-10 pb-20 px-6 text-center relative rounded-3xl overflow-hidden border border-rose-100 scroll-mt-20">
                         <div class="space-y-1 z-10">
@@ -143,7 +130,6 @@
                     </div>
                 </div>
 
-                <!-- 가입 조건 단일 카드 영역 -->
                 <div class="px-4 sm:px-6 max-w-xl mx-auto">
                     <div class="-mt-12 relative z-10 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-100 p-2 space-y-1">
                         <div class="py-3 px-4 flex items-center space-x-4 rounded-xl">
@@ -167,7 +153,6 @@
                     </div>
                 </div>
 
-                <!-- Point 1 -->
                 <div id="point1-section-cat" class="space-y-4 pt-2 border-t border-slate-100 scroll-mt-20">
                     <div class="text-center">
                         <div>
@@ -205,7 +190,6 @@
                     </details>
                 </div>
 
-                <!-- Point 2 -->
                 <div class="space-y-4 pt-6 border-t border-slate-100">
                     <div class="text-center">
                         <div>
@@ -268,7 +252,6 @@
                     </details>
                 </div>
 
-                <!-- Point 3 -->
                 <div class="space-y-4 pt-6 border-t border-slate-100">
                     <div class="text-center">
                         <span class="inline-block sf-badge-point text-xs font-semibold px-2.5 py-1 rounded-md mb-2">Point 3</span>
@@ -364,23 +347,20 @@
                     </div>
                 </div>
 
-                <!-- 반려묘 유의사항 및 아코디언 영역 -->
                 <div id="checkInfo-section-cat" class="space-y-4 pt-6 border-t border-slate-100 scroll-mt-20">
                     <div class="px-4 sm:px-6 max-w-xl mx-auto w-full space-y-3">
                         <div class="grid grid-cols-2 gap-2 w-full">
-                            <!-- 1. 보험금 지급제한사항 버튼 -->
+
                             <button type="button" onclick="openModal('modal_cat_restriction')" class="py-2.5 px-2 border border-blue-600 text-blue-600 bg-white text-[11px] sm:text-xs font-semibold rounded-lg hover:bg-blue-50 transition flex items-center justify-center space-x-1 whitespace-nowrap">
                                 <span>보험금 지급제한사항</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
                             </button>
 
-                            <!-- 2. 가입 시 유의사항 버튼 -->
                             <button type="button" onclick="openModal('modal_cat_signup_note')" class="py-2.5 px-2 border border-blue-600 text-blue-600 bg-white text-[11px] sm:text-xs font-semibold rounded-lg hover:bg-blue-50 transition flex items-center justify-center space-x-1 whitespace-nowrap">
                                 <span>가입 시 유의사항</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
                             </button>
 
-                            <!-- 3. 상품약관 버튼 -->
                             <a href="https://direct.samsungfire.com/CR_MyAnycarWeb/mall/pdf/long_cat.pdf" target="_blank" class="py-2.5 px-4 border border-blue-600 text-blue-600 bg-white text-xs font-semibold rounded-lg hover:bg-blue-50 transition flex items-center justify-center space-x-1">
                                 <span>상품약관</span>
                                 <i class="fa-solid fa-download text-[10px]"></i>
@@ -413,7 +393,6 @@
 
     </main>
 
-    <!-- 하단 고정 CTA 버튼 -->
     <div class="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-t border-slate-200 p-4 shadow-lg">
         <div class="max-w-4xl mx-auto flex justify-center">
             <button onclick="window.open('https://direct.samsungfire.com/ria/product/insurance/petLong/?state=Front&ver=193', '_blank')" class="w-full sm:w-2/3 py-4 sf-primary-bg text-white font-semibold text-base rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-500/20 flex items-center justify-center space-x-2">
@@ -422,7 +401,6 @@
         </div>
     </div>
 
-    <!-- 반려묘 전용 보험금 지급제한사항 모달 창 (독립 관리) -->
     <div id="modal_cat_restriction" class="hidden fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden relative">
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
@@ -481,7 +459,6 @@
         </div>
     </div>
 
-    <!-- 반려묘 전용 가입 시 유의사항 모달 창 -->
     <div id="modal_cat_signup_note" class="hidden fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden relative">
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
@@ -496,7 +473,6 @@
                     보험 가입 시 중요내용을<br>꼭 확인해 주세요
                 </div>
 
-                <!-- 1. 예금자보호 안내 -->
                 <div class="space-y-2">
                     <h4 class="font-bold text-slate-900 text-sm">예금자보호 안내</h4>
                     <div class="flex items-start space-x-3">
@@ -507,7 +483,6 @@
                     </div>
                 </div>
 
-                <!-- 2. 보험계약을 할 때 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">보험계약을 할 때</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -516,7 +491,6 @@
                     </div>
                 </div>
 
-                <!-- 3. 자필서명 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">자필서명</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -525,7 +499,6 @@
                     </div>
                 </div>
 
-                <!-- 4. 무배당 보험 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">무배당 보험</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -534,7 +507,6 @@
                     </div>
                 </div>
 
-                <!-- 5. 가입자의 계약 전 알릴 의무 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">가입자의 계약 전 알릴 의무</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -543,7 +515,6 @@
                     </div>
                 </div>
 
-                <!-- 6. 가입자의 계약 후 알릴 의무 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">가입자의 계약 후 알릴 의무</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -552,7 +523,6 @@
                     </div>
                 </div>
 
-                <!-- 7. 보험료 납입 연체 시 보험계약의 해지 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">보험료 납입 연체 시 보험계약의 해지</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -561,7 +531,6 @@
                     </div>
                 </div>
 
-                <!-- 8. 청약철회제도 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">청약철회제도</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -573,7 +542,6 @@
                     </p>
                 </div>
 
-                <!-- 9. 품질보증제도 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">품질보증제도</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -582,7 +550,6 @@
                     </div>
                 </div>
 
-                <!-- 10. 해약환급금이 납입보험료보다 적거나 없는 이유 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">해약환급금이 납입보험료보다 적거나 없는 이유</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -591,7 +558,6 @@
                     </div>
                 </div>
 
-                <!-- 11. 계약해지 후 다른 보험 계약 시 유의사항 -->
                 <div class="space-y-1">
                     <h4 class="font-bold text-slate-900 text-sm">계약해지 후 다른 보험 계약 시 유의사항</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -600,7 +566,6 @@
                     </div>
                 </div>
 
-                <!-- 12. 보험상담 및 분쟁 해결에 관한 사항 -->
                 <div class="space-y-3">
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
                         <span class="shrink-0">•</span>
@@ -620,7 +585,6 @@
                     </div>
                 </div>
 
-                <!-- 13. 금융감독원 신고센터 안내 -->
                 <div class="space-y-3 pt-2">
                     <h4 class="font-bold text-slate-900 text-sm">금융감독원 신고센터 안내</h4>
                     <div class="flex items-start space-x-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -641,7 +605,6 @@
                     </div>
                 </div>
 
-                <!-- 하단 안내 문구 -->
                 <div class="pt-4 border-t border-slate-200 font-semibold text-blue-600 text-left">
                     보험계약 체결 전 상품설명서 및 약관을 확인해 주세요
                 </div>
@@ -655,7 +618,6 @@
         </div>
     </div>
 
-    <!-- 공통 안내 모달 -->
     <div id="petjjang-notice-modal" class="hidden fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-xs p-6 text-center shadow-2xl space-y-4">
             <p id="petjjang-notice-message" class="text-sm font-bold text-slate-800"></p>
@@ -665,7 +627,6 @@
         </div>
     </div>
 
-    <!-- 공통 헤더·인증·드로어 스크립트 -->
     <script src="../main/index.js"></script>
     <script>
         const TRENDING_SEARCH_ITEMS = [
@@ -814,7 +775,6 @@
             return true;
         }
 
-        // 좌측 슬라이드 카테고리 드로어 제어
         function toggleCategoryDrawer() {
             const drawer = document.getElementById('category-drawer');
             const backdrop = document.getElementById('category-drawer-backdrop');
@@ -848,7 +808,6 @@
             if (icon) icon.classList.toggle('rotate-90');
         }
 
-        // 스크롤 이동 함수
         function scrollToSection(sectionId) {
             const section = document.getElementById(sectionId);
             if (section) {
@@ -856,7 +815,6 @@
             }
         }
 
-        // 모달 열기 함수
         function openModal(modalId) {
             const modal = document.getElementById(modalId);
             if (modal) {
@@ -865,7 +823,6 @@
             }
         }
 
-        // 모달 닫기 함수
         function closeModal(modalId) {
             const modal = document.getElementById(modalId);
             if (modal) {
