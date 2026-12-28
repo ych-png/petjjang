@@ -52,16 +52,16 @@
             if (!rootEl) return;
 
             // index.html은 보통 /main/ 또는 루트 근처에 위치하므로 기준 경로를 일관되게 보정
-            const linkMap = {
-                'index.html': 'index.html',
-                '../main/index.html': 'index.html',
-                'membership.html': 'membership.html',
-                'hanacard.html': 'hanacard.html',
-                'insurance.html': 'insurance.html',
-                'insurance-cat.html': 'insurance-cat.html',
-                'my.html': '../mypage/my.html',
-                'shopping.html': '../shopping/shopping.html'
-            };
+   const linkMap = {
+    'index.html': 'index.html',
+    '../main/index.html': 'index.html',
+    'membership.html': './partials/membership.html',
+    'hanacard.html': 'hanacard.html',
+    'insurance.html': 'insurance.html',
+    'insurance-cat.html': 'insurance-cat.html',
+    'my.html': '../mypage/my.html',
+    'shopping.html': '../shopping/shopping.html'
+};
 
             rootEl.querySelectorAll('a[href]').forEach(a => {
                 const href = a.getAttribute('href');

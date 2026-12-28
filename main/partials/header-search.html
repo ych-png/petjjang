@@ -75,9 +75,12 @@
             <i id="category-menu-icon" class="fa-solid fa-bars"></i>
         </button>
 
-        <a href="../main/index.html" class="flex items-center gap-1 shrink-0 group">
-            <span class="text-lg sm:text-[26px] font-black tracking-tight text-sky-500">petjjang</span>
-            <span class="text-[11px] font-extrabold text-sky-600 border border-sky-400/60 bg-sky-50 px-1.5 py-0.5 rounded-md hidden sm:inline-block">펫짱</span>
+        <a href="../main/index.html" class="flex items-center gap-1.5 shrink-0 group" aria-label="petjjang 펫짱 홈">
+            <img src="../main/partials/petjjang.jpg"
+                 alt="petjjang"
+                 class="h-8 sm:h-11 w-auto object-contain rounded-md"
+                 onerror="if(!this.dataset.s){this.dataset.s=1;this.src='./partials/petjjang.jpg';}else if(this.dataset.s==1){this.dataset.s=2;this.src='./main/partials/petjjang.jpg';}else if(this.dataset.s==2){this.dataset.s=3;this.src='./petjjang.jpg';}else{this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');}">
+            <span data-logo-fallback class="hidden text-lg sm:text-[26px] font-black tracking-tight text-sky-500">petjjang</span>
         </a>
 
         <!-- 중앙 검색창 + 드롭다운 -->
