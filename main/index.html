@@ -66,7 +66,6 @@
         <div id="slot-related-keywords"></div>
     </main>
 
-    <!-- 깔끔한 알림 모달 -->
     <div id="petjjang-notice-modal" class="hidden fixed inset-0 bg-black/50 z-[70] flex items-center justify-center px-4">
         <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center shadow-2xl border border-slate-200">
             <p id="petjjang-notice-message" class="text-sm sm:text-base font-extrabold text-[#001952] mb-5"></p>
@@ -80,7 +79,6 @@
     <div id="layout-modals"></div>
     <div id="layout-footer"></div>
 
-    <!-- 1. 공통 JS 로드 (header.js -> index.js) -->
     <script src="partials/header.js"></script>
     <script src="index.js"></script>
 
@@ -96,7 +94,6 @@
         function normalizeHeaderPartialLinks(rootEl) {
             if (!rootEl) return;
 
-            // index.html은 보통 /main/ 또는 루트 근처에 위치하므로 기준 경로를 일관되게 보정
             const linkMap = {
                 'index.html': 'index.html',
                 '../main/index.html': 'index.html',
@@ -136,7 +133,6 @@
                         return true;
                     }
                 } catch (_) {
-                    // 다음 후보 경로 시도
                 }
             }
             return false;
@@ -157,7 +153,6 @@
                             return window.cachedSearchProducts;
                         }
                     } catch (_) {
-                        // 다음 경로 시도
                     }
                 }
                 window.cachedSearchProducts = [];
@@ -266,7 +261,6 @@
                 initPetjjangApp();
             }
 
-            // 파셜 DOM 주입이 끝난 뒤 header.js 초기화 및 장바구니 동기화 트리거
             document.dispatchEvent(new CustomEvent('header:loaded'));
         });
     </script>

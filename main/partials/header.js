@@ -1,13 +1,3 @@
-/* =========================================================
-   PETJJANG - SHARED HEADER JAVASCRIPT
-   공통 Header 및 장바구니 모달 기능 관리 (Supabase cart_items 연동)
-========================================================= */
-
-
-/* =========================================================
-1. 전역 변수
-========================================================= */
-
 let cachedSearchProducts = null;
 
 let headerSearchRequestId = 0;
@@ -21,16 +11,22 @@ const HEADER_CART_TABLE = 'cart_items';
 const HEADER_SUPABASE_URL = 'https://qemfpmnsywfzuyzozkqj.supabase.co';
 const HEADER_SUPABASE_ANON_KEY = 'sb_publishable_m6B4hq2B-txvZ09ha5bLrQ_CG7HcnhS';
 
+const HEADER_FALLBACK_IMG =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">' +
+        '<rect width="160" height="160" fill="#f1f5f9"/>' +
+        '<text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" ' +
+        'font-family="sans-serif" font-size="18" font-weight="700" fill="#64748b">PetJjang</text>' +
+        '</svg>'
+    );
+
 let headerSelectedCartIndexes = new Set();
 
 let headerCartInitializedSelection = false;
 
-let headerCartSyncInFlight = false;
+let headerCartQueuePromise = Promise.resolve();
 
-
-/* =========================================================
-2. HTML 보안 처리
-========================================================= */
 
 function escapeHtml(value) {
     const div = document.createElement('div');
@@ -59,10 +55,6 @@ function highlightKeyword(text, keyword) {
     );
 }
 
-
-/* =========================================================
-3. 상품 데이터 불러오기
-========================================================= */
 
 async function loadSearchProducts() {
 
@@ -101,11 +93,6 @@ async function loadSearchProducts() {
     return cachedSearchProducts;
 }
 
-
-/* =========================================================
-4. 추천 상품 출력
-========================================================= */
-
 async function renderTrendingProducts(products = null) {
 
     const container = document.getElementById(
@@ -135,7 +122,7 @@ async function renderTrendingProducts(products = null) {
             (Number(item.price) || 0).toLocaleString() + '원';
 
         const safeName = escapeHtml(item.name || '상품명 없음');
-        const safeImg = escapeHtml(item.image || '');
+        const safeImg = escapeHtml(item.image || HEADER_FALLBACK_IMG);
 
         return `
             <a href="../shopping/detail.html?id=${idx}"
@@ -148,7 +135,7 @@ async function renderTrendingProducts(products = null) {
                         <img src="${safeImg}"
                              alt="${safeName}"
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                             onerror="this.src='https://via.placeholder.com/160?text=PetJjang';">
+                             onerror="this.onerror=null;this.src='${HEADER_FALLBACK_IMG}';">
 
                     </div>
 
@@ -166,11 +153,6 @@ async function renderTrendingProducts(products = null) {
 
     }).join('');
 }
-
-
-/* =========================================================
-5. 검색창 열기
-========================================================= */
 
 async function openSearchDropdown() {
 
@@ -194,22 +176,12 @@ async function openSearchDropdown() {
     });
 }
 
-
-/* =========================================================
-6. 검색창 닫기
-========================================================= */
-
 function closeSearchDropdown() {
 
     const dropdown = document.getElementById('search-dropdown');
 
     dropdown?.classList.add('hidden');
 }
-
-
-/* =========================================================
-7. 검색어 초기화
-========================================================= */
 
 function clearSearchInput() {
 
@@ -226,11 +198,6 @@ function clearSearchInput() {
     });
 }
 
-
-/* =========================================================
-8. 추천 검색어 선택
-========================================================= */
-
 function selectSearchKeyword(keyword) {
 
     const input = document.getElementById('header-search-input');
@@ -246,11 +213,6 @@ function selectSearchKeyword(keyword) {
     });
 }
 
-
-/* =========================================================
-9. 전체 검색 페이지 이동
-========================================================= */
-
 function goToFullSearchPage() {
 
     const input = document.getElementById('header-search-input');
@@ -260,11 +222,6 @@ function goToFullSearchPage() {
     window.location.href =
         `../shopping/shopping.html?keyword=${encodeURIComponent(keyword)}`;
 }
-
-
-/* =========================================================
-10. 검색 폼 제출
-========================================================= */
 
 function handleSearchFormSubmit(event) {
 
@@ -276,11 +233,6 @@ function handleSearchFormSubmit(event) {
 
     return false;
 }
-
-
-/* =========================================================
-11. 실시간 검색
-========================================================= */
 
 async function handleLiveSearch(rawValue, event) {
 
@@ -390,7 +342,7 @@ async function handleLiveSearch(rawValue, event) {
             );
 
             const safeAlt = escapeHtml(item.name || '상품');
-            const safeImg = escapeHtml(item.image || '');
+            const safeImg = escapeHtml(item.image || HEADER_FALLBACK_IMG);
 
             return `
                 <a href="../shopping/detail.html?id=${idx}"
@@ -402,7 +354,7 @@ async function handleLiveSearch(rawValue, event) {
                         <img src="${safeImg}"
                              alt="${safeAlt}"
                              class="w-11 h-11 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0"
-                             onerror="this.src='https://via.placeholder.com/100?text=No+Img';">
+                             onerror="this.onerror=null;this.src='${HEADER_FALLBACK_IMG}';">
 
                         <div class="min-w-0">
 
@@ -428,11 +380,6 @@ async function handleLiveSearch(rawValue, event) {
         }).join('');
 }
 
-
-/* =========================================================
-12. 카테고리 메뉴 열기
-========================================================= */
-
 function openCategoryDrawer() {
 
     const drawer = document.getElementById('category-drawer');
@@ -452,11 +399,6 @@ function openCategoryDrawer() {
 
     document.body.style.overflow = 'hidden';
 }
-
-
-/* =========================================================
-13. 카테고리 메뉴 닫기
-========================================================= */
 
 function closeCategoryDrawer() {
 
@@ -478,11 +420,6 @@ function closeCategoryDrawer() {
     document.body.style.overflow = '';
 }
 
-
-/* =========================================================
-14. 카테고리 메뉴 토글
-========================================================= */
-
 function toggleCategoryDrawer() {
 
     const drawer = document.getElementById('category-drawer');
@@ -495,11 +432,6 @@ function toggleCategoryDrawer() {
         closeCategoryDrawer();
     }
 }
-
-
-/* =========================================================
-15. 하위 카테고리 메뉴
-========================================================= */
 
 function toggleSubMenu(subId, btnEl) {
 
@@ -516,11 +448,6 @@ function toggleSubMenu(subId, btnEl) {
     }
 }
 
-
-/* =========================================================
-16. 마이페이지
-========================================================= */
-
 function handleMyPageClick() {
 
     if (typeof window.openMyPage === 'function') {
@@ -535,13 +462,6 @@ function handleMyPageClick() {
 
     console.warn('[Header] 마이페이지 기능이 연결되지 않았습니다.');
 }
-
-
-/* =========================================================
-17. 장바구니 데이터 및 Supabase 동기화 제어 (안정화 버전)
-========================================================= */
-
-let headerCartQueuePromise = Promise.resolve();
 
 function normalizeCartQty(qty) {
     const parsed = parseInt(qty, 10);
@@ -567,8 +487,8 @@ function getHeaderSupabaseClient() {
 
 function getLoggedInUsernameForCart() {
     const isLoggedIn =
-        localStorage.getItem('isLoggedIn') === 'true' ||
-        sessionStorage.getItem('isLoggedIn') === 'true';
+        sessionStorage.getItem('isLoggedIn') === 'true' ||
+        localStorage.getItem('isLoggedIn') === 'true';
 
     if (!isLoggedIn) return '';
 
@@ -630,28 +550,6 @@ function mapCartItemToDbRow(item, username) {
         image: norm.image,
         updated_at: new Date().toISOString()
     };
-}
-
-function mergeCartItemLists(baseList, incomingList) {
-    const map = new Map();
-
-    (Array.isArray(baseList) ? baseList : []).forEach(raw => {
-        const item = normalizeCartItem(raw);
-        map.set(item.product_key, { ...item });
-    });
-
-    (Array.isArray(incomingList) ? incomingList : []).forEach(raw => {
-        const item = normalizeCartItem(raw);
-        if (map.has(item.product_key)) {
-            const existing = map.get(item.product_key);
-            existing.quantity = normalizeCartQty(existing.quantity) + normalizeCartQty(item.quantity);
-            map.set(item.product_key, existing);
-        } else {
-            map.set(item.product_key, { ...item });
-        }
-    });
-
-    return Array.from(map.values());
 }
 
 async function verifyProfileUsernameExists(username) {
@@ -806,7 +704,6 @@ async function syncCartWithSupabase() {
             return localItems;
         }
 
-        // 로그인 상태에서는 DB 데이터를 기준으로 삼고 로컬 캐시를 동기화(2배 합산 방지)
         const dbItems = Array.isArray(data) ? data.map(mapCartRowFromDb) : [];
         writeLocalCartCache(dbItems);
 
@@ -924,7 +821,7 @@ function renderCartModalList() {
         const safeName = escapeHtml(item.name || '상품명 없음');
         const safeBrand = escapeHtml(item.brand || 'PetJjang');
         const safeOption = escapeHtml(item.option || `${safeBrand}, ${qty}개`);
-        const safeImg = escapeHtml(item.image || 'https://via.placeholder.com/160?text=PetJjang');
+        const safeImg = escapeHtml(item.image || HEADER_FALLBACK_IMG);
 
         return `
             <div class="p-4 sm:p-5 flex items-start gap-3 sm:gap-4 bg-white">
@@ -937,7 +834,7 @@ function renderCartModalList() {
                     <img src="${safeImg}"
                          alt="${safeName}"
                          class="w-full h-full object-cover"
-                         onerror="this.src='https://via.placeholder.com/160?text=No+Img';">
+                         onerror="this.onerror=null;this.src='${HEADER_FALLBACK_IMG}';">
                 </div>
 
                 <div class="flex-1 min-w-0 space-y-1.5">
@@ -1066,10 +963,14 @@ async function checkoutOrder() {
     }
 }
 
-
-/* =========================================================
-18. Header 및 장바구니 내부 이벤트 초기화
-========================================================= */
+function resolveHeaderPartialImages() {
+    if (typeof window.__petjjangResolvePartialImg !== 'function') return;
+    document.querySelectorAll('img[data-partial-img]').forEach(img => {
+        if (!img.dataset.loaded) {
+            window.__petjjangResolvePartialImg(img);
+        }
+    });
+}
 
 function initHeaderEvents() {
 
@@ -1211,11 +1112,6 @@ function initHeaderEvents() {
     console.log('[Header] 이벤트 초기화 완료');
 }
 
-
-/* =========================================================
-19. Header 로드 완료 및 DOM 준비 이벤트
-========================================================= */
-
 async function syncHeaderCartOnReady() {
     const items = await syncCartWithSupabase();
     updateHeaderCartBadge(items);
@@ -1231,6 +1127,7 @@ document.addEventListener('header:loaded', async () => {
     console.log('[Header] 공통 Header 로드 확인');
 
     initHeaderEvents();
+    resolveHeaderPartialImages();
 
     const products = await loadSearchProducts();
 
@@ -1261,11 +1158,6 @@ window.addEventListener('storage', event => {
         syncHeaderCartOnReady();
     }
 });
-
-
-/* =========================================================
-20. 다른 JS 파일에서 사용할 수 있도록 전역 등록
-========================================================= */
 
 const headerPublicExports = {
     escapeHtml,

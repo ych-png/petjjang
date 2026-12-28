@@ -51,7 +51,6 @@
             <!-- 상단 요약 카드 -->
             <div class="bg-gradient-to-r from-sky-50 via-white to-sky-50/70 text-slate-800 p-6 sm:p-7 border-b border-sky-100">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
-                    <!-- 사용자 이름 표기 및 회원정보 확인 버튼 -->
                     <div class="flex flex-wrap items-center gap-2.5">
                         <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center">
                             <i class="fa-solid fa-circle-user mr-2 text-sky-500"></i>
@@ -88,7 +87,6 @@
                         </div>
                     </div>
 
-                    <!-- 포인트로 보험/상조 가입하러 가기 버튼 -->
                     <button type="button" onclick="openInsuranceModal()" class="w-full md:w-auto bg-sky-500 hover:bg-sky-600 text-white font-black px-5 py-3.5 rounded-xl text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2 shrink-0">
                         <i class="fa-solid fa-shield-heart text-base"></i> 포인트로 보험·상조 가입하기
                     </button>
@@ -144,7 +142,6 @@
                 <p class="text-slate-600 font-medium">가입을 원하시는 제휴 상품을 선택해 주세요. 보유하신 포인트로 가입비 및 첫 달 납입금을 결제할 수 있습니다.</p>
 
                 <div class="space-y-3">
-                    <!-- 상품 1: 삼성화재 펫보험 -->
                     <div class="p-4 rounded-2xl bg-white border border-sky-100 hover:border-sky-300 transition space-y-2">
                         <div class="flex justify-between items-center">
                             <span class="font-extrabold text-sm text-slate-900">삼성화재 다이렉트 펫보험</span>
@@ -156,7 +153,6 @@
                         </button>
                     </div>
 
-                    <!-- 상품 2: 반려동물 전용 상조 서비스 -->
                     <div class="p-4 rounded-2xl bg-white border border-sky-100 hover:border-sky-300 transition space-y-2">
                         <div class="flex justify-between items-center">
                             <span class="font-extrabold text-sm text-slate-900">펫짱 반려동물 전용 상조 서비스</span>
@@ -180,7 +176,7 @@
                 <button type="button" onclick="closeInfoModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <!-- 1. 정보 확인 뷰 (Read-only) -->
+            <!-- 1. 정보 확인 뷰 -->
             <div id="infoViewMode" class="space-y-4 text-sm">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -221,7 +217,7 @@
                 </div>
             </div>
 
-            <!-- 2. 정보 수정 뷰 (Editable Form) -->
+            <!-- 2. 정보 수정 뷰 -->
             <form id="infoEditMode" onsubmit="handleUpdateProfile(event)" class="space-y-4 hidden">
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">아이디 (수정 불가)</label>
@@ -307,6 +303,7 @@
         const ALLERGY_INGREDIENTS = ['닭고기', '소고기', '연어', '곡물', '유제품'];
         const SUPPLEMENTS = ['유산균', '관절', '오메가3', '눈물/눈', '종합비타민'];
         const EXPENSE_ITEMS = ['사료', '간식비', '병원비', '약제비', '위생배변용품(패드/모래)', '미용 목욕비', '유치원 돌봄비', '장난감', '의류'];
+        const AUTH_KEYS = ['isLoggedIn', 'justLoggedIn', 'userName', 'userPhone', 'userUsername', 'memberTier', 'discountRate', 'rememberMe'];
 
         let editPetCardCounter = 0;
 
@@ -321,6 +318,18 @@
         };
 
         let currentTotalPoints = 39500;
+
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = String(value ?? '');
+            return div.innerHTML;
+        }
+
+        function getAuthStorage() {
+            if (sessionStorage.getItem('isLoggedIn') === 'true') return sessionStorage;
+            if (localStorage.getItem('isLoggedIn') === 'true') return localStorage;
+            return null;
+        }
 
         function resolveUrl(relPath) {
             try {
@@ -393,8 +402,8 @@
             const selectedSet = new Set(Array.isArray(selectedValues) ? selectedValues : []);
             return items.map(item => `
                 <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:bg-sky-50/50">
-                    <input type="checkbox" name="${name}" value="${item}" ${selectedSet.has(item) ? 'checked' : ''} ${maxSelect ? `onchange="limitEditCheckboxSelect(this, ${maxSelect})"` : ''} class="rounded text-sky-500">
-                    <span>${item}</span>
+                    <input type="checkbox" name="${escapeHtml(name)}" value="${escapeHtml(item)}" ${selectedSet.has(item) ? 'checked' : ''} ${maxSelect ? `onchange="limitEditCheckboxSelect(this, ${maxSelect})"` : ''} class="rounded text-sky-500">
+                    <span>${escapeHtml(item)}</span>
                 </label>
             `).join('');
         }
@@ -452,7 +461,7 @@
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">품종 / 믹스</label>
                             <div class="flex gap-1.5">
-                                <input type="text" value="${basic.breed || ''}" placeholder="품종 입력" class="pet-breed flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <input type="text" value="${escapeHtml(basic.breed || '')}" placeholder="품종 입력" class="pet-breed flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                                 <label class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 px-2">
                                     <input type="checkbox" class="pet-mix" ${basic.isMix ? 'checked' : ''}> 믹스
                                 </label>
@@ -468,28 +477,28 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">털색</label>
-                            <input type="text" value="${basic.furColor || ''}" placeholder="예: 크림, 치즈, 블랙" class="pet-fur-color w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" value="${escapeHtml(basic.furColor || '')}" placeholder="예: 크림, 치즈, 블랙" class="pet-fur-color w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">생년월일</label>
-                            <input type="date" value="${basic.birthDate || ''}" onchange="updateEditPetDerivedLabels(this.closest('.edit-pet-card'))" class="pet-birth w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="date" value="${escapeHtml(basic.birthDate || '')}" onchange="updateEditPetDerivedLabels(this.closest('.edit-pet-card'))" class="pet-birth w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">입양일</label>
-                            <input type="date" value="${basic.adoptDate || ''}" onchange="updateEditPetDerivedLabels(this.closest('.edit-pet-card'))" class="pet-adopt w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="date" value="${escapeHtml(basic.adoptDate || '')}" onchange="updateEditPetDerivedLabels(this.closest('.edit-pet-card'))" class="pet-adopt w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                     </div>
 
                     <div class="flex flex-wrap gap-2 text-[11px] bg-white rounded-xl px-3 py-2 border border-sky-100">
-                        <span>연령대 자동분류: <strong class="pet-age-stage text-sky-600">${getAgeStageLabel(basic.birthDate || '')}</strong></span>
+                        <span>연령대 자동분류: <strong class="pet-age-stage text-sky-600">${escapeHtml(getAgeStageLabel(basic.birthDate || ''))}</strong></span>
                         <span>·</span>
-                        <span>양육기간: <strong class="pet-care-exp text-sky-600">${getCareExperienceLabel(basic.adoptDate || '')}</strong></span>
+                        <span>양육기간: <strong class="pet-care-exp text-sky-600">${escapeHtml(getCareExperienceLabel(basic.adoptDate || ''))}</strong></span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">현재 몸무게 (kg)</label>
-                            <input type="number" step="0.1" min="0" value="${basic.weightKg || ''}" placeholder="예: 4.5" class="pet-weight w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="number" step="0.1" min="0" value="${escapeHtml(basic.weightKg || '')}" placeholder="예: 4.5" class="pet-weight w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">크기</label>
@@ -511,7 +520,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">동물등록번호</label>
-                            <input type="text" value="${basic.registrationNumber || ''}" placeholder="동물등록번호 입력" class="pet-reg-no w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" value="${escapeHtml(basic.registrationNumber || '')}" placeholder="동물등록번호 입력" class="pet-reg-no w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                     </div>
                 </div>
@@ -534,11 +543,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">예방접종 및 구충이력</label>
-                            <input type="text" value="${health.vaccineHistory || ''}" placeholder="기초접종 완료여부, 심장사상충/내외부 기생충 주기" class="pet-vaccine w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" value="${escapeHtml(health.vaccineHistory || '')}" placeholder="기초접종 완료여부, 심장사상충/내외부 기생충 주기" class="pet-vaccine w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">펫보험 · 펫상조 가입여부 및 보험사</label>
-                            <input type="text" value="${health.insuranceStatus || ''}" placeholder="예: 펫보험 가입(삼성화재), 상조 미가입" class="pet-insurance w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" value="${escapeHtml(health.insuranceStatus || '')}" placeholder="예: 펫보험 가입(삼성화재), 상조 미가입" class="pet-insurance w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                     </div>
                 </div>
@@ -549,11 +558,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">사료형태 및 주력 브랜드</label>
-                            <input type="text" value="${diet.foodAndBrand || ''}" placeholder="건식/습식/화식·생식/동결건조 + 주력 브랜드" class="pet-food-brand w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" value="${escapeHtml(diet.foodAndBrand || '')}" placeholder="건식/습식/화식·생식/동결건조 + 주력 브랜드" class="pet-food-brand w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">선호간식 및 급여빈도</label>
-                            <input type="text" value="${diet.snackAndFrequency || ''}" placeholder="덴탈껌/육포/동결건조/츄르/수제간식 (일·주 횟수)" class="pet-snack-freq w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" value="${escapeHtml(diet.snackAndFrequency || '')}" placeholder="덴탈껌/육포/동결건조/츄르/수제간식 (일·주 횟수)" class="pet-snack-freq w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                     </div>
                     <div>
@@ -587,7 +596,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">친화도 · 입질/짖음 · 분리불안</label>
-                            <input type="text" value="${life.temperamentNotes || ''}" placeholder="사람/다른동물 친화도, 입질·짖음·분리불안 여부" class="pet-temperament w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" value="${escapeHtml(life.temperamentNotes || '')}" placeholder="사람/다른동물 친화도, 입질·짖음·분리불안 여부" class="pet-temperament w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">주거형태</label>
@@ -600,7 +609,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">다둥이 여부 (마리 수)</label>
-                            <input type="number" min="1" value="${life.petCount || ''}" placeholder="예: 2" class="pet-multi-count w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                            <input type="number" min="1" value="${escapeHtml(life.petCount || '')}" placeholder="예: 2" class="pet-multi-count w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">주양육자</label>
@@ -613,7 +622,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">주요 활동패턴 (강아지: 산책횟수·시간 / 고양이: 머무는 공간·사냥놀이 빈도)</label>
-                        <input type="text" value="${life.activityPattern || ''}" placeholder="예: 산책 주 5회·회당 30분 / 거실·캣타워, 사냥놀이 주 4회" class="pet-activity w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        <input type="text" value="${escapeHtml(life.activityPattern || '')}" placeholder="예: 산책 주 5회·회당 30분 / 거실·캣타워, 사냥놀이 주 4회" class="pet-activity w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
                     </div>
                 </div>
             `;
@@ -711,27 +720,27 @@
                 return `
                     <div class="bg-sky-50/40 border border-sky-100 rounded-2xl p-4 space-y-2.5 text-xs">
                         <div class="flex items-center justify-between border-b border-sky-100 pb-2">
-                            <span class="font-black text-sky-700">반려동물 #${idx + 1} ${basic.species ? `(${basic.species})` : ''}</span>
-                            <span class="text-[11px] text-slate-500 font-semibold">${basic.ageStage || ''} · ${basic.careExperience || ''}</span>
+                            <span class="font-black text-sky-700">반려동물 #${idx + 1} ${basic.species ? `(${escapeHtml(basic.species)})` : ''}</span>
+                            <span class="text-[11px] text-slate-500 font-semibold">${escapeHtml(basic.ageStage || '')} · ${escapeHtml(basic.careExperience || '')}</span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
-                            <div><span class="text-slate-400 font-semibold">품종/믹스:</span> ${basic.breed || '-'}${basic.isMix ? ' (믹스)' : ''}</div>
-                            <div><span class="text-slate-400 font-semibold">털길이/털색:</span> ${basic.furLength || '-'} / ${basic.furColor || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">생년월일/입양일:</span> ${basic.birthDate || '-'} / ${basic.adoptDate || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">체중/크기/BCS:</span> ${basic.weightKg ? `${basic.weightKg}kg` : '-'} / ${basic.size || '-'} / ${basic.bcs || '-'}</div>
-                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">동물등록번호:</span> ${basic.registrationNumber || '-'}</div>
-                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">기저질환/취약부위:</span> ${(health.concerns || []).join(', ') || '-'}</div>
-                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">알러지 유발원료:</span> ${(health.allergies || []).join(', ') || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">예방접종/구충:</span> ${health.vaccineHistory || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">펫보험/상조:</span> ${health.insuranceStatus || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">사료/브랜드:</span> ${diet.foodAndBrand || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">간식/빈도:</span> ${diet.snackAndFrequency || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">영양제:</span> ${(diet.supplements || []).join(', ') || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">월평균 지출:</span> ${diet.monthlySpend || '-'}</div>
-                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">주요 지출항목:</span> ${(diet.topExpenseItems || []).join(', ') || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">성향/입질/분리불안:</span> ${life.temperamentNotes || '-'}</div>
-                            <div><span class="text-slate-400 font-semibold">주거/다둥이/주양육자:</span> ${life.housingType || '-'} / ${life.petCount ? `${life.petCount}마리` : '-'} / ${life.caregiverType || '-'}</div>
-                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">주요 활동패턴:</span> ${life.activityPattern || '-'}</div>
+                            <div><span class="text-slate-400 font-semibold">품종/믹스:</span> ${escapeHtml(basic.breed || '-')}${basic.isMix ? ' (믹스)' : ''}</div>
+                            <div><span class="text-slate-400 font-semibold">털길이/털색:</span> ${escapeHtml(basic.furLength || '-')} / ${escapeHtml(basic.furColor || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">생년월일/입양일:</span> ${escapeHtml(basic.birthDate || '-')} / ${escapeHtml(basic.adoptDate || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">체중/크기/BCS:</span> ${basic.weightKg ? `${escapeHtml(basic.weightKg)}kg` : '-'} / ${escapeHtml(basic.size || '-')} / ${escapeHtml(basic.bcs || '-')}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">동물등록번호:</span> ${escapeHtml(basic.registrationNumber || '-')}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">기저질환/취약부위:</span> ${escapeHtml((health.concerns || []).join(', ') || '-')}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">알러지 유발원료:</span> ${escapeHtml((health.allergies || []).join(', ') || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">예방접종/구충:</span> ${escapeHtml(health.vaccineHistory || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">펫보험/상조:</span> ${escapeHtml(health.insuranceStatus || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">사료/브랜드:</span> ${escapeHtml(diet.foodAndBrand || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">간식/빈도:</span> ${escapeHtml(diet.snackAndFrequency || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">영양제:</span> ${escapeHtml((diet.supplements || []).join(', ') || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">월평균 지출:</span> ${escapeHtml(diet.monthlySpend || '-')}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">주요 지출항목:</span> ${escapeHtml((diet.topExpenseItems || []).join(', ') || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">성향/입질/분리불안:</span> ${escapeHtml(life.temperamentNotes || '-')}</div>
+                            <div><span class="text-slate-400 font-semibold">주거/다둥이/주양육자:</span> ${escapeHtml(life.housingType || '-')} / ${life.petCount ? `${escapeHtml(life.petCount)}마리` : '-'} / ${escapeHtml(life.caregiverType || '-')}</div>
+                            <div class="sm:col-span-2"><span class="text-slate-400 font-semibold">주요 활동패턴:</span> ${escapeHtml(life.activityPattern || '-')}</div>
                         </div>
                     </div>
                 `;
@@ -739,7 +748,7 @@
         }
 
         function handleMyLogout() {
-            ['isLoggedIn', 'justLoggedIn', 'userName', 'userPhone', 'userUsername', 'memberTier', 'discountRate'].forEach(key => {
+            AUTH_KEYS.forEach(key => {
                 localStorage.removeItem(key);
                 sessionStorage.removeItem(key);
             });
@@ -750,10 +759,10 @@
 
         async function loadUserDashboardData() {
             try {
-                const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true' || sessionStorage.getItem('isLoggedIn') === 'true';
-                const username = localStorage.getItem('userUsername') || sessionStorage.getItem('userUsername');
+                const storage = getAuthStorage();
+                const username = storage ? storage.getItem('userUsername') : '';
 
-                if (!isLoggedIn || !username) {
+                if (!storage || !username) {
                     showMyNotice('로그인이 필요합니다.', () => {
                         window.location.href = resolveUrl('../sign/login.html');
                     });
@@ -781,18 +790,18 @@
 
                 currentUserProfile = {
                     username: profileData.username,
-                    name: profileData.name || localStorage.getItem('userName') || '회원',
-                    phone: profileData.phone || localStorage.getItem('userPhone') || '-',
+                    name: profileData.name || storage.getItem('userName') || '회원',
+                    phone: profileData.phone || storage.getItem('userPhone') || '-',
                     address: profileData.address || '-',
                     member_tier: tier,
                     discount_rate: discountRate,
                     pet_info: parsedPets
                 };
 
-                localStorage.setItem('userName', currentUserProfile.name);
-                if (currentUserProfile.phone !== '-') localStorage.setItem('userPhone', currentUserProfile.phone);
-                localStorage.setItem('memberTier', tier);
-                localStorage.setItem('discountRate', String(discountRate));
+                storage.setItem('userName', currentUserProfile.name);
+                if (currentUserProfile.phone !== '-') storage.setItem('userPhone', currentUserProfile.phone);
+                storage.setItem('memberTier', tier);
+                storage.setItem('discountRate', String(discountRate));
 
                 const mockPoints = { member: 12300, group: 18500, card: 8700 };
                 currentTotalPoints = mockPoints.member + mockPoints.group + mockPoints.card;
@@ -911,14 +920,15 @@
             const fullAddress = postcode && address ? `[${postcode}] ${address} ${detailAddress}` : address;
             const updatedPetInfo = collectEditPetInfoList();
             const nextTier = updatedPetInfo.length > 0 ? '펫멤버십회원' : '일반회원';
-            const nextDiscountRate = 0; // 정보 미제공자 일반회원, 할인율 없음
+            const nextDiscountRate = updatedPetInfo.length > 0 ? Number(currentUserProfile.discount_rate ?? 0) : 0;
 
             updateBtn.disabled = true;
             updateBtn.innerText = '수정 중...';
 
             try {
-                const username = localStorage.getItem('userUsername') || sessionStorage.getItem('userUsername');
-                if (!username) {
+                const storage = getAuthStorage();
+                const username = storage ? storage.getItem('userUsername') : '';
+                if (!storage || !username) {
                     showMyNotice('세션이 만료되었습니다.', () => {
                         window.location.href = resolveUrl('../sign/login.html');
                     });
@@ -953,10 +963,10 @@
                     throw profileError;
                 }
 
-                localStorage.setItem('userName', newName);
-                localStorage.setItem('userPhone', newPhone);
-                localStorage.setItem('memberTier', nextTier);
-                localStorage.setItem('discountRate', String(nextDiscountRate));
+                storage.setItem('userName', newName);
+                storage.setItem('userPhone', newPhone);
+                storage.setItem('memberTier', nextTier);
+                storage.setItem('discountRate', String(nextDiscountRate));
 
                 closeInfoModal();
                 await loadUserDashboardData();
