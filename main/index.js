@@ -27,6 +27,23 @@ function resolveRelativeUrl(relativePath) {
     }
 }
 
+// 로그인 후 현재 페이지로 돌아오도록 redirect 쿼리를 붙인 로그인 URL 생성
+function getLoginRedirectUrl() {
+    const loginBase = resolveRelativeUrl('../sign/login.html');
+    if (/\/sign\/(login|signup)\.html/i.test(window.location.pathname)) {
+        return loginBase;
+    }
+
+    try {
+        const url = new URL(loginBase);
+        url.searchParams.set('redirect', window.location.href);
+        return url.toString();
+    } catch (_) {
+        return loginBase;
+    }
+}
+window.getLoginRedirectUrl = getLoginRedirectUrl;
+
 // 깔끔한 문구만 출력하는 알림 모달
 function showNotice(message, onConfirm) {
     const modal = document.getElementById('petjjang-notice-modal');
@@ -91,7 +108,7 @@ function handleMyPageClick(e) {
     }
 
     if (e) e.preventDefault();
-    const loginUrl = resolveRelativeUrl('../sign/login.html');
+    const loginUrl = getLoginRedirectUrl();
     showNotice('로그인이 필요합니다.', () => {
         window.location.href = loginUrl;
     });
@@ -108,7 +125,7 @@ function syncAuthUI() {
     if (headerAuth) {
         const labelText = loggedIn ? `${userName}님` : 'Account';
         const chevronClass = isAccountMenuOpen ? 'fa-chevron-up' : 'fa-chevron-down';
-        const loginHref = resolveRelativeUrl('../sign/login.html');
+        const loginHref = getLoginRedirectUrl();
         const signupHref = resolveRelativeUrl('../sign/signup.html');
         const myPageHref = resolveRelativeUrl('../mypage/my.html');
 
@@ -170,9 +187,10 @@ function syncAuthUI() {
                 </button>
             `;
         } else {
+            const drawerLoginHref = getLoginRedirectUrl();
             drawerAuth.className = "p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2";
             drawerAuth.innerHTML = `
-                <a href="../sign/login.html" onclick="closeCategoryDrawer()"
+                <a href="${drawerLoginHref}" onclick="closeCategoryDrawer()"
                    class="bg-white border border-slate-300 text-[#001952] text-center text-xs font-extrabold py-2.5 rounded-lg hover:bg-slate-100 transition">
                     로그인
                 </a>
@@ -207,7 +225,12 @@ function handleLogout() {
     syncAuthUI();
     updateHeaderCartBadge();
     showNotice('로그아웃되었습니다.', () => {
-        window.location.href = resolveRelativeUrl('index.html');
+        // 마이페이지처럼 로그인 필수 페이지라면 메인으로 보내고, 그 외에는 현재 페이지 유지
+        if (/\/mypage\/my\.html$/i.test(window.location.pathname)) {
+            window.location.href = resolveRelativeUrl('../main/index.html');
+            return;
+        }
+        window.location.reload();
     });
 }
 

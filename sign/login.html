@@ -121,20 +121,39 @@
             return { isLoggedIn: false };
         }
 
+        function isSameSiteUrl(candidateUrl) {
+            try {
+                const target = new URL(candidateUrl, window.location.href);
+                const current = new URL(window.location.href);
+
+                if (/\/sign\/(login|signup)\.html$/i.test(target.pathname)) {
+                    return false;
+                }
+
+                if (current.protocol === 'file:' || target.protocol === 'file:') {
+                    return current.protocol === 'file:' && target.protocol === 'file:';
+                }
+
+                return target.origin === current.origin;
+            } catch (_) {
+                return false;
+            }
+        }
+
         function getSafeRedirectUrl() {
+            const fallback = new URL('../main/index.html', window.location.href).href;
             const params = new URLSearchParams(window.location.search);
             const redirect = params.get('redirect');
-            if (!redirect) return '../main/index.html';
 
-            try {
-                const targetUrl = new URL(redirect, window.location.origin);
-                if (targetUrl.origin === window.location.origin) {
-                    return targetUrl.href;
-                }
-            } catch (_) {
-                // 잘못된 URL 형식인 경우 기본 메인 페이지로 이동
+            if (redirect && isSameSiteUrl(redirect)) {
+                return new URL(redirect, window.location.href).href;
             }
-            return '../main/index.html';
+
+            if (document.referrer && isSameSiteUrl(document.referrer)) {
+                return new URL(document.referrer, window.location.href).href;
+            }
+
+            return fallback;
         }
 
         function normalizeQty(qty) {
@@ -254,7 +273,6 @@
             }
         }
 
-        // 이미 로그인된 상태라면 체크박스 상태에 맞춰 초기값 반영(필요 시 자동 이동은 페이지 정책에 맞게 조정)
         document.addEventListener('DOMContentLoaded', () => {
             const session = readAuthSession();
             const rememberEl = document.getElementById('remember-me');
