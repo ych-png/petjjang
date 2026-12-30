@@ -1,11 +1,17 @@
-<section class="bg-white rounded-3xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-6 pb-24">
+<section class="bg-white rounded-3xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-6">
+    <!-- 상품 준비중 안내 -->
+    <div id="product-coming-soon" class="py-16 text-center space-y-2">
+        <p class="text-base sm:text-lg font-black text-[#001952]">상품이 준비중입니다.</p>
+        <p class="text-xs sm:text-sm text-slate-500">빠른 시일 내에 더 좋은 상품으로 찾아뵙겠습니다.</p>
+    </div>
+
+    <!-- 기존 상품 목록 섹션 주석 처리
     <div id="product-list-top" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
         <div>
             <h2 class="text-lg font-black text-[#001952]">📦 상품 목록</h2>
             <span id="product-count" class="text-xs text-slate-500 font-semibold mt-1 block">총 0개 상품</span>
         </div>
 
-        <!-- 상품 검색 입력창 -->
         <div class="relative w-full sm:w-72">
             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -15,17 +21,17 @@
         </div>
     </div>
 
-    <!-- 상품 카드 그리드 -->
     <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <p class="col-span-full text-center text-slate-400 py-10 text-sm">상품을 불러오는 중입니다...</p>
     </div>
 
-    <!-- 페이지네이션 번호 버튼 영역 (하단 고정) -->
     <div id="pagination-container" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xs border-t border-slate-200 py-3 px-4 z-30 shadow-md flex justify-center items-center">
         <div id="pagination" class="flex justify-center items-center gap-1.5 text-xs max-w-7xl w-full mx-auto"></div>
     </div>
+    -->
 </section>
 
+<!-- 기존 상품 목록 스크립트 주석 처리
 <script>
     (function () {
         const CART_KEY = typeof CART_STORAGE_KEY !== 'undefined' ? CART_STORAGE_KEY : 'petjjang_cart';
@@ -34,13 +40,20 @@
         let currentPage = 1;
         const itemsPerPage = 20;
 
+        function isUserLoggedIn() {
+            return (
+                sessionStorage.getItem('isLoggedIn') === 'true' ||
+                localStorage.getItem('isLoggedIn') === 'true'
+            );
+        }
+
         function escapeAttr(val) {
             return String(val ?? '')
-            .replace(/&/g, '\u0026amp;')
-            .replace(/</g, '\u0026lt;')
-            .replace(/>/g, '\u0026gt;')
-            .replace(/"/g, '\u0026quot;')
-            .replace(/'/g, '\u0026#39;');
+                .replace(/&/g, '\u0026amp;')
+                .replace(/</g, '\u0026lt;')
+                .replace(/>/g, '\u0026gt;')
+                .replace(/"/g, '\u0026quot;')
+                .replace(/'/g, '\u0026#39;');
         }
 
         function readCart() {
@@ -81,6 +94,12 @@
         }
 
         function handleAddProduct(product) {
+            if (!isUserLoggedIn()) {
+                alert('회원가입 또는 로그인 후 이용할 수 있습니다.');
+                window.location.href = '../sign/login.html';
+                return;
+            }
+
             if (typeof window.addToCart === 'function') {
                 window.addToCart(product);
                 writeCart(readCart());
@@ -114,7 +133,6 @@
                         return await res.json();
                     }
                 } catch (_) {
-                    // 다음 후보 경로 시도
                 }
             }
             throw new Error('products.json 경로를 찾을 수 없습니다.');
@@ -209,6 +227,7 @@
             const startIndex = (currentPage - 1) * itemsPerPage;
             const endIndex = startIndex + itemsPerPage;
             const currentItems = filteredProducts.slice(startIndex, endIndex);
+            const loggedIn = isUserLoggedIn();
 
             currentItems.forEach((item) => {
                 const originalIndex = allProducts.indexOf(item);
@@ -219,6 +238,10 @@
                 const itemName = item.name || '상품명 없음';
                 const itemBrand = item.brand || 'PetJjang';
                 const itemImage = item.image || 'https://via.placeholder.com/300?text=No+Image';
+
+                const priceHtml = loggedIn
+                    ? `<span class="text-xs sm:text-sm font-black text-[#001952]">${numericPrice.toLocaleString()}원</span>`
+                    : `<a href="../sign/login.html" class="text-[11px] sm:text-xs font-bold text-orange-600 hover:underline leading-tight"> 후 가격 확인</a>`;
 
                 const card = document.createElement('div');
                 card.className = "bg-white p-2.5 sm:p-4 border border-slate-200/80 rounded-2xl shadow-2xs hover:border-orange-400 hover:shadow-md transition flex flex-col justify-between";
@@ -232,7 +255,7 @@
                         <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">${escapeAttr(itemName)}</h3>
                     </a>
                     <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-1">
-                        <span class="text-xs sm:text-sm font-black text-[#001952]">${numericPrice.toLocaleString()}원</span>
+                        ${priceHtml}
                         <button type="button"
                                 class="add-to-cart-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#001952] text-slate-700 hover:text-white text-[10px] sm:text-[11px] font-bold transition shrink-0"
                                 data-index="${originalIndex}"
@@ -384,6 +407,12 @@
             renderPagination(totalPages);
         });
 
+        window.addEventListener('storage', event => {
+            if (event.key === 'isLoggedIn') {
+                updateDisplay();
+            }
+        });
+
         const searchInput = document.getElementById('search-input');
         if (searchInput) {
             searchInput.addEventListener('input', function () {
@@ -394,3 +423,4 @@
         }
     })();
 </script>
+-->
